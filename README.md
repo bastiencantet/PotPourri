@@ -61,4 +61,11 @@ Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèqu
 
 Les fournisseurs déclarés par `com.intellij.platform.rpc.backend.remoteApiProvider` enregistrent leurs fabriques dans la session. Le descripteur généré par le plugin identifie le backend. Le premier appel crée une instance que les appels suivants réutilisent jusqu’à la fermeture de la fenêtre. La passerelle ne démarre aucun transport RPC. Les classes Kotlin de compilation sont exclues de l’archive hôte. Les plugins s’exécutent toujours avec les droits du compte utilisateur et peuvent contacter un serveur.
 
-Le plugin Docker 262.13037.25 demande Java 25. Son backend réserve la création automatique à un nouvel utilisateur d’IDEA Ultimate. Dans Jzedi, utiliser **Add default configuration · Docker**, déplier les deux niveaux Docker, puis **Remove session configuration · Docker** pour retirer la configuration. Les essais sans accès au moteur valident le cycle de vie du serveur en mémoire. Les opérations sur les conteneurs restent à vérifier. Les fournisseurs Minikube, SSH et la suggestion Kubernetes restent incomplets.
+Le plugin Docker 262.13037.25 demande Java 25. Son backend réserve la création automatique à un nouvel utilisateur d’IDEA Ultimate. Dans Jzedi, cliquer sur **+**, déplier le groupe Docker et sélectionner le serveur. Le bouton **−** retire la configuration de la session. Les essais sans accès au moteur valident le cycle de vie du serveur en mémoire. Les opérations sur les conteneurs restent à vérifier. Les fournisseurs Minikube, SSH et la suggestion Kubernetes restent incomplets.
+
+
+### Protocole de la vue Services
+
+La passerelle transporte le rôle de chaque ligne, sa profondeur, son état de sélection et son ouverture indépendamment du libellé. Les contrôles Swing ordinaires restent disponibles dans le volet de détails. Les contrôles Services utilisent les types 8 à 17. Les deux premiers octets de leur contenu donnent la profondeur puis les indicateurs de sélection et d’ouverture. Les actions de sélection et de double-clic sont réservées aux nœuds. Elles utilisent les plages 512–1023 et 1024–1535. La limite existante de 512 contrôles par trame garantit que les indices ne se chevauchent pas.
+
+Les tests du module `services` vérifient notamment qu’un libellé contenant un chevron Unicode reste intact et que deux fenêtres d’une même JVM conservent chacune leur sélection.

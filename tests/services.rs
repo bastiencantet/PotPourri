@@ -1,6 +1,6 @@
 use anyhow::Result;
 use potpourri::{
-    bridge::windows::{Control, Session},
+    bridge::windows::{Control, ServiceRole, ServiceRow, Session},
     contributions::inspect,
 };
 use std::io::Write;
@@ -37,19 +37,35 @@ fn services_expand_select_and_refresh() -> Result<()> {
         .unwrap();
 
     let mut session = Session::open(file.path(), &spec, "Test")?;
-    assert!(
-        session
-            .controls
-            .contains(&Control::Label("Server type · Local engine (local)".into()))
-    );
-    assert!(
-        session
-            .controls
-            .iter()
-            .any(|c| matches!(c, Control::Label(s) if s.contains("missing.Provider")))
-    );
+    let has = |s: &Session, role, text: &str| {
+        s.controls.iter().any(
+            |c| matches!(c, Control::Service(row) if row.role==role && row.label.contains(text)),
+        )
+    };
+    assert!(has(&session, ServiceRole::ServerType, "Local engine"));
+    assert!(has(&session, ServiceRole::Error, "missing.Provider"));
+    assert!(session.service_action(0, true).is_err());
     session.click(1)?;
-    session.click(2)?;
+    assert!(session.controls.iter().any(|c| matches!(
+        c,
+        Control::Service(ServiceRow {
+            role: ServiceRole::Branch,
+            expanded: true,
+            depth: 0,
+            ..
+        })
+    )));
+    session.service_action(2, false)?;
+    assert!(session.controls.iter().any(|c| matches!(
+        c,
+        Control::Service(ServiceRow {
+            role: ServiceRole::Item,
+            selected: true,
+            depth: 1,
+            ..
+        })
+    )));
+    session.service_action(2, true)?;
     let selected = Control::Label("Selected local".into());
     assert!(
         session.controls.contains(&selected),
@@ -58,36 +74,22 @@ fn services_expand_select_and_refresh() -> Result<()> {
     );
     session.click(0)?;
     assert!(!session.controls.contains(&selected));
-    let button = |session: &Session, prefix: &str| {
+    let button = |session: &Session, role| {
         session
             .controls
             .iter()
             .find_map(|control| match control {
-                Control::Button {
-                    index,
-                    label,
-                    enabled: true,
-                } if label.starts_with(prefix) => Some(*index),
+                Control::Service(row) if row.role == role => row.index,
                 _ => None,
             })
             .expect("Server configuration button")
     };
-    session.click(button(&session, "Add default configuration"))?;
+    session.click(button(&session, ServiceRole::Add))?;
     session.click(1)?;
-    assert!(
-        session
-            .controls
-            .iter()
-            .any(|c| matches!(c, Control::Button {label, ..} if label.trim() == "Local engine"))
-    );
-    session.click(button(&session, "Remove session configuration"))?;
+    assert!(has(&session, ServiceRole::Item, "Local engine"));
+    session.click(button(&session, ServiceRole::Remove))?;
     session.click(1)?;
-    assert!(
-        !session
-            .controls
-            .iter()
-            .any(|c| matches!(c, Control::Button {label, ..} if label.trim() == "Local engine"))
-    );
+    assert!(!has(&session, ServiceRole::Item, "Local engine"));
     Ok(())
 }
 
@@ -120,6 +122,45 @@ fn rpc_resolves_only_registered_backends_in_the_current_session() -> Result<()> 
             .arg("RpcTest")
             .status()?
             .success()
+    );
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs two independent service windows in one Java process"]
+fn service_selection_stays_in_its_own_window() -> Result<()> {
+    let mut file = tempfile::Builder::new().suffix(".jar").tempfile()?;
+    file.write_all(include_bytes!(concat!(env!("OUT_DIR"), "/demo.jar")))?;
+    let spec = inspect(file.path())?
+        .windows
+        .into_iter()
+        .find(|s| !s.services.is_empty())
+        .unwrap();
+    let mut first = Session::open_shared(file.path(), &spec, "▸ Test · λ")?;
+    let mut second = Session::open_shared(file.path(), &spec, "Other")?;
+    assert_eq!(first.process_id(), second.process_id());
+    first.click(1)?;
+    first.service_action(2, false)?;
+    assert!(
+        first
+            .controls
+            .iter()
+            .any(|c| matches!(c, Control::Service(r) if r.label == "▸ Test · λ" && r.expanded))
+    );
+    second.service_action(1, false)?;
+    assert!(second.controls.iter().any(
+        |c| matches!(c, Control::Service(r) if r.selected && !r.expanded && r.label == "Other")
+    ));
+    assert!(
+        !second
+            .controls
+            .contains(&Control::Label("Selected local".into()))
+    );
+    first.click(1)?;
+    assert!(
+        !first
+            .controls
+            .contains(&Control::Label("Selected local".into()))
     );
     Ok(())
 }
