@@ -27,9 +27,11 @@ L’API Rust expose import pour les thèmes et bridge::Plugin::load pour les act
 
 ## Fenêtres interactives
 
-`contributions::inspect` lit les menus et les fenêtres déclarées par les descripteurs sans charger Java. Pour une archive approuvée, appeler `bridge::windows::Session::open` hors du fil graphique. La session possède sa JVM et publie ses onglets, libellés, listes, séparateurs et boutons dans `controls`. Appeler `click` avec l’index fourni par un bouton actif pour traiter son écouteur Swing et recevoir une nouvelle vue. Détruire la session après une erreur ou à la fermeture de la fenêtre.
+`contributions::inspect` lit les menus et les fenêtres déclarées par les descripteurs sans charger Java. Pour une archive approuvée, appeler `bridge::windows::Session::open` hors du fil graphique. Par défaut, la session possède sa JVM et publie ses onglets, libellés, listes, séparateurs et boutons dans `controls`. Appeler `click` avec l’index fourni par un bouton actif pour traiter son écouteur Swing et recevoir une nouvelle vue. Détruire la session après une erreur ou à la fermeture de la fenêtre.
 
-Le tas Java est plafonné à 48 Mio. La mémoire totale du processus comprend aussi les classes, les piles et les bibliothèques. Le test `stateful_window` utilise le plugin de démonstration Counter et vérifie les changements d’état entre clics. Exécuter `cargo test --locked --lib stateful_window -- --ignored` avec un JDK 17 ou supérieur.
+Pour partager le processus entre plusieurs fenêtres de confiance, demander un accord explicite pour chaque archive puis utiliser `Session::open_shared`. Chaque fenêtre dispose de son propre chargeur de classes, de son état Swing et de son répertoire de bibliothèques. Le fil Swing et les ressources du processus sont communs. Les objets globaux et les threads créés par un plugin peuvent survivre à la fermeture de sa fenêtre. Une panne JVM ou un dépassement du délai de 10 secondes peut interrompre les autres sessions. Le processus partagé est arrêté 60 secondes après la fermeture de la dernière fenêtre. Une fenêtre ouverte conserve son état même sans interaction.
+
+Le tas Java est plafonné à 48 Mio par JVM. La mémoire totale du processus comprend aussi les classes, les piles et les bibliothèques. Le test `stateful_window` utilise le plugin de démonstration Counter et vérifie les changements d’état entre clics. Exécuter `cargo test --locked --lib stateful_window -- --ignored` avec un JDK 17 ou supérieur.
 
 **Sécurité.** Une action Java s’exécute avec les permissions du compte et reçoit le contenu du document. Le processus séparé ne fournit pas de bac à sable. N’exécuter que des archives de confiance après accord explicite. Aucun plugin tiers n’est inclus.
 
@@ -41,6 +43,10 @@ Licence GPL-3.0-or-later. Projet indépendant de JetBrains.
 
 ## Runtime macOS
 
-Au premier lancement d’un plugin Java, la passerelle cherche un JDK 25 natif avec `/usr/libexec/java_home -F -v 25` et garde le chemin en mémoire. En son absence, elle utilise le lanceur système. Les variables de configuration de la JVM sont isolées dans le processus enfant. Redémarrer l’éditeur après changement de JDK.
+Pour les fenêtres sur macOS, la passerelle utilise en priorité le runtime IBM Semeru OpenJ9 25 installé dans `~/Library/Application Support/Jzedi/runtimes/openj9-25/Contents/Home` avec `-Xquickstart`. Les actions ponctuelles et les fenêtres sans OpenJ9 utilisent le lanceur suivant.
+
+Au premier lancement, la passerelle cherche un JDK 25 natif avec `/usr/libexec/java_home -F -v 25` et garde le chemin en mémoire. En son absence, elle utilise le lanceur système. Les variables de configuration de la JVM sont isolées dans le processus enfant. Redémarrer l’éditeur après changement de JDK.
 
 Pour comparer les profils sur macOS avec Java 25, passer à `script/benchmark-window` le répertoire de compilation contenant `java.jar` et `demo.jar`. Le script mesure cinq exécutions par profil après échauffement, avec 250 clics par fenêtre. Le RSS est relevé après les clics. Il ne représente ni un plafond ni un pic.
+
+Pour comparer les fenêtres dédiées et partagées sur macOS, exécuter `cargo run --locked --example benchmark_pool -- demo.jar demo.jar demo.jar` avec les JAR de démonstration compilés par ce projet. Cette commande exécute réellement le code Java, vérifie les compteurs indépendants puis attend l’arrêt de la JVM. Le RSS cumulé peut comptabiliser plusieurs fois les pages partagées par le système.
