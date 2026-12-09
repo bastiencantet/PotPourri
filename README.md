@@ -7,7 +7,7 @@ PotPourri est une bibliothèque Rust pour les éditeurs qui veulent lire des ext
 - Examiner les descripteurs et bibliothèques d’un ZIP ou JAR sans lancer Java.
 - Convertir les couleurs statiques de thèmes en JSON au format Zed.
 - Reconnaître neuf commandes de String Manipulation. L’éditeur hôte fournit les transformations et l’annulation.
-- Exécuter une action compatible sur une copie de l’arbre syntaxique et renvoyer un panneau en lecture seule. La démonstration File Outline utilise le sous-ensemble PSI et Swing fourni ici.
+- Exécuter une action compatible sur une copie de l’arbre syntaxique et renvoyer un panneau ou proposer une modification du document actif. La démonstration File Outline utilise le sous-ensemble PSI et Swing fourni ici.
 
 ## Essayer
 
@@ -27,7 +27,7 @@ L’API Rust expose import pour les thèmes et bridge::Plugin::load pour les act
 
 ## Contexte des actions
 
-`Snapshot::with_editor` accepte un chemin local facultatif, un texte et des couples de positions UTF-16 (ancre, curseur) avec l’indice de la sélection principale. La version 2 du protocole accepte 4 096 curseurs et 1 Mio de texte. La passerelle Java sait encore lire les messages de version 1. Pour tester une action avec le document actif, suivre [le guide de l’éditeur](docs/developper-un-plugin.md#vérifier-le-contexte-de-léditeur).
+`Snapshot::with_editor` accepte un chemin local facultatif, un texte et des couples de positions UTF-16 (ancre, curseur) avec l’indice de la sélection principale. La version 2 (lecture) et la version 3 (édition explicite) acceptent 4 096 curseurs et 1 Mio de texte. La passerelle Java sait encore lire les messages de version 1. Pour tester une action avec le document actif, suivre [le guide de l’éditeur](docs/developper-un-plugin.md#vérifier-le-contexte-de-léditeur).
 
 ## Fenêtres interactives
 

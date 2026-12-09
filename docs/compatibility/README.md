@@ -22,7 +22,7 @@ Les 100 archives ont été téléchargées et analysées sans exécuter le code 
 
 Le calcul des classes absentes a été refait sur les mêmes archives en soustrayant les nouvelles classes de la passerelle. Vingt symboles auparavant manquants figurent dans 96 archives distinctes. Cette mesure porte sur les noms des classes. Les méthodes disponibles restent partielles.
 
-Un essai distinct de StringManipulation 9.16.0 sur OpenJ9 25, sans réseau ni accès aux dossiers utilisateur, atteint le gestionnaire d’écriture de **Group and Count** après lecture du contexte. Il s’arrête sur la protection du document en lecture seule. La campagne statique reste indépendante de cet essai. Les 180 classes absentes de cette archive contre 197 auparavant ne sont pas toutes nécessaires à cette action.
+Un essai distinct de StringManipulation 9.16.0 sur OpenJ9 25, sans réseau ni accès aux dossiers utilisateur, atteint le gestionnaire d’écriture de **Group and Count** après lecture du contexte. En lecture seule, le document refuse la modification. En mode édition, la sélection complète `alpha\nbeta\nalpha` produit `2 alpha\n1 beta` avec une sélection de 0 à 14. Cet essai valide cette action uniquement. La campagne statique reste indépendante de cet essai. Les 180 classes absentes de cette archive contre 197 auparavant ne sont pas toutes nécessaires à cette action.
 
 ## Priorités de développement
 

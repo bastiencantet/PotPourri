@@ -20,9 +20,18 @@ Dans Jzedi, ouvrir un fichier texte et sélectionner quelques caractères. Utili
 
 Les exemples utilisent [le modèle d’action du SDK JetBrains](https://plugins.jetbrains.com/docs/intellij/working-with-text.html). Le premier lit `CommonDataKeys.EDITOR`, `CARET`, `VIRTUAL_FILE` et `PSI_FILE`. Le second utilise un gestionnaire `EditorActionHandler.ForEachCaret`. Les positions sont exprimées en unités UTF-16. Les sélections sont ordonnées par position, le curseur principal est celui de la sélection la plus récente.
 
-Le chemin peut être absent pour un nouvel onglet. Le document reprend le texte courant, y compris les modifications non enregistrées. La passerelle ne lit pas le fichier sur disque. Un document sans arbre syntaxique reste accessible aux actions de lecture. Les écritures sont refusées. Cette restriction des API ne limite pas les permissions du processus Java.
+Le chemin peut être absent pour un nouvel onglet. Le document reprend le texte courant, y compris les modifications non enregistrées. La passerelle ne lit pas le fichier sur disque. Un document sans arbre syntaxique reste accessible aux actions de lecture. Par défaut, le document refuse les écritures. Cette restriction des API ne limite pas les permissions du processus Java.
 
-Lancer `cargo test --locked --test editor -- --include-ignored` pour vérifier la sélection inversée, les caractères hors du plan multilingue de base, les fins de ligne, les onglets sans chemin, la désactivation d’une action et le refus d’un gestionnaire d’écriture.
+Lancer `cargo test --locked --test editor -- --include-ignored` pour vérifier la sélection inversée, les caractères hors du plan multilingue de base, les fins de ligne, les onglets sans chemin, la désactivation d’une action, le refus sans accord et l’abandon des écritures après une exception.
+
+## Modifier une sélection
+
+Dans Jzedi, sélectionner du texte puis ouvrir **Tools → Run IntelliJ Action…**. Charger le JAR de démonstration et choisir **Wrap Selection** puis **Run and Apply Edits**. Chaque sélection reçoit deux crochets. Sur Mac, ⌘Z annule tous les ajouts ensemble et ⇧⌘Z les rétablit.
+
+[WrapSelection.java](../demo/WrapSelection.java) montre comment dériver une action de `EditorAction` et exécuter un `EditorWriteActionHandler` par curseur. Le document accepte `insertString`, `deleteString`, `replaceString` et `setText` sur le fil de l’action. Les positions Java sont en unités UTF-16. Les fins de ligne insérées sont normalisées en LF. Après modification, le contexte cesse de fournir l’ancien arbre PSI. Il ne recalcule pas le PSI pendant l’action.
+
+Le client Rust appelle `Plugin::execute(index, snapshot, true)` après accord explicite. Le résultat contient un panneau facultatif et, si le texte a changé, un `DocumentEdit` avec le texte final et les sélections en octets UTF-8. Limites de 1 Mio de texte UTF-8, 4 096 curseurs et 16 384 opérations. Le client vérifie la version du document et les sélections avant de valider la transaction. La passerelle ne sauvegarde pas le fichier. Les réglages de sauvegarde automatique de l’éditeur restent actifs.
+
 
 ## Où lire le code
 

@@ -83,7 +83,7 @@ fn editor_context_round_trip() -> Result<()> {
 
 #[test]
 #[ignore = "Compiles a write-action fixture with JDK 17+"]
-fn write_handler_is_never_called() -> Result<()> {
+fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
     let _worker = ACTION.lock().unwrap();
     use std::{io::Write, process::Command};
     let temp = tempfile::tempdir()?;
@@ -110,6 +110,14 @@ fn write_handler_is_never_called() -> Result<()> {
     }
     writer.finish()?;
     drop(writer);
+    let failure = Plugin::load(Some(archive.path()))?
+        .execute(0, Snapshot::new("test", "f", "", 0)?, true)
+        .err()
+        .expect("Failed actions must discard staged edits");
+    assert!(
+        failure.to_string().contains("Failure after insert"),
+        "{failure}"
+    );
     let plugin = Plugin::load(Some(archive.path()))?;
     let failure = plugin
         .run(0, Snapshot::new("test", "f", "", 0)?)
@@ -121,5 +129,25 @@ fn write_handler_is_never_called() -> Result<()> {
             .contains("requires a writable editor document"),
         "{failure}"
     );
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs the bundled Java write action"]
+fn staged_multicaret_writes() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let plugin = Plugin::load(None)?;
+    let index = plugin
+        .actions
+        .iter()
+        .position(|name| name == "demo.WrapSelection")
+        .unwrap();
+    let snapshot = Snapshot::with_editor("test", "f", None, "😀 café", &[(0, 2), (7, 3)], 1)?;
+    let result = plugin.execute(index, snapshot, true)?;
+    assert!(result.panel.is_none());
+    let edit = result.edit.unwrap();
+    assert_eq!(edit.text, "[😀] [café]");
+    assert_eq!(edit.selections, [(1, 5), (13, 8)]);
+    assert_eq!(edit.primary, 1);
     Ok(())
 }

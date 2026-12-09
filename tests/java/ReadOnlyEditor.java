@@ -6,7 +6,8 @@ public final class ReadOnlyEditor extends EditorAction {
     public ReadOnlyEditor() {
         super(new EditorWriteActionHandler() {
             public void executeWriteAction(Editor editor, Caret caret, DataContext context) {
-                throw new AssertionError("The bridge dispatched a write");
+                editor.getDocument().insertString(0, "discard");
+                throw new IllegalStateException("Failure after insert");
             }
         });
     }
