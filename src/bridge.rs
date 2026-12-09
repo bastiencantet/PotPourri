@@ -180,38 +180,43 @@ impl Drop for Reservation {
     }
 }
 
+pub mod windows;
+fn libraries(path: Option<&Path>) -> Result<Vec<Vec<u8>>> {
+    let jar = if let Some(path) = path {
+        let file = fs::File::open(path)?;
+        ensure!(file.metadata()?.is_file(), "Select a plugin ZIP or JAR");
+        let mut bytes = Vec::new();
+        file.take(32 * MIB + 1).read_to_end(&mut bytes)?;
+        ensure!(bytes.len() <= 32 * MIB as usize, "Plugin exceeds 32 MiB");
+        bytes
+    } else {
+        DEMO.to_vec()
+    };
+    let mut outer = ZipArchive::new(Cursor::new(&jar)).context("Choose a plugin JAR or ZIP")?;
+    ensure!(outer.len() <= 20000, "Too many archive entries");
+    let jars = if outer.file_names().any(|name| name == DESCRIPTOR) {
+        drop(outer);
+        vec![jar]
+    } else {
+        let names = outer
+            .file_names()
+            .filter(|name| {
+                name.ends_with(".jar") && (name.starts_with("lib/") || name.contains("/lib/"))
+            })
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        ensure!(names.len() <= 128, "Too many plugin libraries");
+        let mut budget = 64 * MIB;
+        names
+            .iter()
+            .map(|name| resource(&mut outer, name, 32 * MIB, &mut budget))
+            .collect::<Result<Vec<_>>>()?
+    };
+    Ok(jars)
+}
 impl Plugin {
     pub fn load(path: Option<&Path>) -> Result<Self> {
-        let jar = if let Some(path) = path {
-            let file = fs::File::open(path)?;
-            ensure!(file.metadata()?.is_file(), "Select a plugin ZIP or JAR");
-            let mut bytes = Vec::new();
-            file.take(32 * MIB + 1).read_to_end(&mut bytes)?;
-            ensure!(bytes.len() <= 32 * MIB as usize, "Plugin exceeds 32 MiB");
-            bytes
-        } else {
-            DEMO.to_vec()
-        };
-        let mut outer = ZipArchive::new(Cursor::new(&jar)).context("Choose a plugin JAR or ZIP")?;
-        ensure!(outer.len() <= 20000, "Too many archive entries");
-        let mut jars = if outer.file_names().any(|name| name == DESCRIPTOR) {
-            drop(outer);
-            vec![jar]
-        } else {
-            let names = outer
-                .file_names()
-                .filter(|name| {
-                    name.ends_with(".jar") && (name.starts_with("lib/") || name.contains("/lib/"))
-                })
-                .map(str::to_owned)
-                .collect::<Vec<_>>();
-            ensure!(names.len() <= 128, "Too many plugin libraries");
-            let mut budget = 64 * MIB;
-            names
-                .iter()
-                .map(|name| resource(&mut outer, name, 32 * MIB, &mut budget))
-                .collect::<Result<Vec<_>>>()?
-        };
+        let mut jars = libraries(path)?;
         let mut descriptor = None;
         let mut entry_count = 0;
         let mut classes = std::collections::HashSet::new();

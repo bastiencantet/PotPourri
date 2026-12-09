@@ -23,7 +23,13 @@ La dernière commande exécute aussi le plugin de démonstration du dépôt. Le 
 
 ## Intégration
 
-L’API Rust expose import pour les thèmes et bridge::Plugin::load pour les actions. Une action détectée peut encore dépendre d’API absentes. Le client gère les permissions, la sélection de l’action, les commandes natives et l’affichage. Pour Java, il construit un bridge::Snapshot avec des positions UTF-16 puis appelle Plugin::run hors du fil graphique. Le processus s’arrête après l’action. Il n’y a pas de JVM persistante ni de JNI dans cette version.
+L’API Rust expose import pour les thèmes et bridge::Plugin::load pour les actions. Une action détectée peut encore dépendre d’API absentes. Le client gère les permissions, la sélection de l’action, les commandes natives et l’affichage. Pour Java, il construit un bridge::Snapshot avec des positions UTF-16 puis appelle Plugin::run hors du fil graphique. Le processus s’arrête après l’action. Les actions ponctuelles ne conservent aucune JVM.
+
+## Fenêtres interactives
+
+`contributions::inspect` lit les menus et les fenêtres déclarées par les descripteurs sans charger Java. Pour une archive approuvée, appeler `bridge::windows::Session::open` hors du fil graphique. La session possède sa JVM et publie ses onglets, libellés, listes, séparateurs et boutons dans `controls`. Appeler `click` avec l’index fourni par un bouton actif pour traiter son écouteur Swing et recevoir une nouvelle vue. Détruire la session après une erreur ou à la fermeture de la fenêtre.
+
+Le tas Java est plafonné à 48 Mio. La mémoire totale du processus comprend aussi les classes, les piles et les bibliothèques. Le test `stateful_window` utilise le plugin de démonstration Counter et vérifie les changements d’état entre clics. Exécuter `cargo test --locked --lib stateful_window -- --ignored` avec un JDK 17 ou supérieur.
 
 **Sécurité.** Une action Java s’exécute avec les permissions du compte et reçoit le contenu du document. Le processus séparé ne fournit pas de bac à sable. N’exécuter que des archives de confiance après accord explicite. Aucun plugin tiers n’est inclus.
 
