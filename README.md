@@ -50,3 +50,11 @@ Au premier lancement, la passerelle cherche un JDK 25 natif avec `/usr/libexec/j
 Pour comparer les profils sur macOS avec Java 25, passer à `script/benchmark-window` le répertoire de compilation contenant `java.jar` et `demo.jar`. Le script mesure cinq exécutions par profil après échauffement, avec 250 clics par fenêtre. Le RSS est relevé après les clics. Il ne représente ni un plafond ni un pic.
 
 Pour comparer les fenêtres dédiées et partagées sur macOS, exécuter `cargo run --locked --example benchmark_pool -- demo.jar demo.jar demo.jar` avec les JAR de démonstration compilés par ce projet. Cette commande exécute réellement le code Java, vérifie les compteurs indépendants puis attend l’arrêt de la JVM. Le RSS cumulé peut comptabiliser plusieurs fois les pages partagées par le système.
+
+## Vue Services
+
+Les déclarations IntelliJ `serviceViewContributor` et `remoteServer.type` alimentent une fenêtre Services par archive. Les fournisseurs sont chargés à l’ouverture après consentement. Les groupes se déplient à la demande. Les détails de sélection, les boutons et le rafraîchissement passent par la même session Java. Les enregistrements de serveurs restent en mémoire pendant la session. La passerelle ne récupère aucune connexion depuis un autre IDE.
+
+Sur macOS, exécuter `script/install-kotlin-mac` pour installer les deux bibliothèques Kotlin facultatives dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
+
+Le plugin Docker 262.13037.25 demande Java 25. Les fournisseurs Docker et Docker Registries renvoient des listes vides dans une session vierge. La découverte automatique dépend de Fleet RPC. La suggestion Kubernetes dépend de PluginId. La manipulation de conteneurs via ce plugin reste indisponible.

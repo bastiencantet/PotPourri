@@ -41,3 +41,39 @@ fn rejects_multiple_plugin_roots() {
         .unwrap();
     assert!(inspect(file.path()).is_err());
 }
+
+#[test]
+fn services_respect_namespaces_and_order_named_extensions() {
+    let bundle = archive(&[(
+        "META-INF/plugin.xml",
+        br#"<idea-plugin>
+      <id>org.sample.inventory</id><name>Inventory</name>
+      <extensionPoints><extensionPoint qualifiedName="org.sample.item"/></extensionPoints>
+      <extensions defaultExtensionNs="com.intellij">
+        <remoteServer.type implementation="sample.Engine"/>
+        <serviceViewContributor implementation="sample.List"/>
+        <serviceViewContributor implementation="sample.List"/>
+      </extensions>
+      <extensions defaultExtensionNs="org.sample">
+        <serviceViewContributor implementation="unrelated.Class"/>
+        <item implementation="sample.Second" order="last"/>
+        <item implementation="sample.First" order="first"/>
+      </extensions>
+    </idea-plugin>"#,
+    )]);
+    let mut file = tempfile::NamedTempFile::new().unwrap();
+    file.write_all(&bundle).unwrap();
+    let result = inspect(file.path()).unwrap();
+    assert_eq!(result.windows.len(), 1);
+    let spec = &result.windows[0];
+    assert_eq!(spec.id, "Services · Inventory");
+    assert_eq!(spec.services, ["sample.List"]);
+    assert_eq!(spec.servers, ["sample.Engine"]);
+    assert_eq!(
+        spec.extensions,
+        vec![
+            ("org.sample.item".into(), "sample.First".into()),
+            ("org.sample.item".into(), "sample.Second".into()),
+        ]
+    );
+}
