@@ -38,3 +38,9 @@ Le tas Java est plafonné à 48 Mio. La mémoire totale du processus comprend au
 Étendre les API Editor et Document, diagnostiquer les dépendances manquantes et mesurer l’intérêt de JNI pour les actions répétées.
 
 Licence GPL-3.0-or-later. Projet indépendant de JetBrains.
+
+## Runtime macOS
+
+Au premier lancement d’un plugin Java, la passerelle cherche un JDK 25 natif avec `/usr/libexec/java_home -F -v 25` et garde le chemin en mémoire. En son absence, elle utilise le lanceur système. Les variables de configuration de la JVM sont isolées dans le processus enfant. Redémarrer l’éditeur après changement de JDK.
+
+Pour comparer les profils sur macOS avec Java 25, passer à `script/benchmark-window` le répertoire de compilation contenant `java.jar` et `demo.jar`. Le script mesure cinq exécutions par profil après échauffement, avec 250 clics par fenêtre. Le RSS est relevé après les clics. Il ne représente ni un plafond ni un pic.

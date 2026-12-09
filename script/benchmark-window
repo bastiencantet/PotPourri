@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Compare macOS JVM profiles with the same interactive Swing fixture."""
+from pathlib import Path
+import random
+import re
+import statistics
+import struct
+import subprocess
+import sys
+import time
+
+root = Path(__file__).resolve().parents[1]
+output = Path(sys.argv[1]).resolve()
+source = (root / "src/bridge.rs").read_text()
+flags = re.findall(r'"(-[^"]+)"', source.split("const OPTIONS:")[1].split("];")[0])
+java = Path(subprocess.check_output(
+    ["/usr/libexec/java_home", "-F", "-v", "25"], text=True
+).strip()) / "bin/java"
+classpath = f"{output / 'java.jar'}:{output / 'demo.jar'}"
+profiles = {
+    "default": [],
+    "potpourri": flags,
+    "compact": flags + ["-XX:+UseCompactObjectHeaders"],
+    "interpreted": flags + ["-Xint"],
+    "tiered": [flag for flag in flags if "TieredStop" not in flag],
+}
+
+
+def frame(process, data):
+    process.stdin.write(data)
+    process.stdin.flush()
+    rows = []
+    while True:
+        kind = process.stdout.read(1)
+        if kind == bytes([255]):
+            return rows
+        if not kind:
+            raise RuntimeError("The fixture stopped unexpectedly")
+        size = struct.unpack(">I", process.stdout.read(4))[0]
+        rows.append((kind[0], process.stdout.read(size).decode()))
+
+
+def sample(options):
+    start = time.perf_counter_ns()
+    command = [java, *options, "-Djava.awt.headless=true", "-cp", classpath,
+               "potpourri.WindowHost", "demo.CounterWindow"]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        first = frame(process, struct.pack(">I4sI7s", 4, b"Demo", 7, b"Counter"))
+        startup = (time.perf_counter_ns() - start) / 1e6
+        assert first[1] == (1, "Count 0")
+        times = []
+        for i in range(250):
+            start = time.perf_counter_ns()
+            reply = frame(process, struct.pack(">I", 0))
+            times.append((time.perf_counter_ns() - start) / 1000)
+            assert reply[1] == (1, f"Count {i+1}")
+        rss = int(subprocess.check_output(["ps", "-o", "rss=", "-p", str(process.pid)])) / 1024
+        return startup, rss, statistics.median(times), sorted(times)[237]
+    finally:
+        process.stdin.close()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+results = {key: [] for key in profiles}
+for run in range(6):
+    order = list(profiles)
+    random.Random(run).shuffle(order)
+    for name in order:
+        measurement = sample(profiles[name])
+        if run:
+            results[name].append(measurement)
+print("Profile | startup ms | RSS MiB | median click us | p95 click us")
+for name, data in results.items():
+    print(name, *[round(statistics.median(series), 2) for series in zip(*data)], sep=" | ")
