@@ -1,0 +1,9 @@
+<idea-plugin>
+  <id>dev.potpourri.outline</id>
+  <name>File Outline</name>
+  <vendor>PotPourri</vendor>
+  <depends>com.intellij.modules.platform</depends>
+  <actions>
+    <action id="PotPourri.FileOutline" class="demo.FileOutline" text="File Outline"/>
+  </actions>
+</idea-plugin>

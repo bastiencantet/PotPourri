@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Compare macOS process peak RSS for identical fresh Java workers."""
+import pathlib
+import re
+import statistics
+import struct
+import subprocess
+import sys
+import time
+
+root = pathlib.Path(__file__).resolve().parents[1]
+output = pathlib.Path(sys.argv[1]).resolve()
+source = (root / "src/bridge.rs").read_text()
+flags = re.findall(r'"(-[^"]+)"', source.split("const OPTIONS:")[1].split("];")[0])
+assert flags and (output / "java.jar").stat().st_size
+def integer(n):
+    return struct.pack(">I", n)
+def string(value):
+    data = value.encode()
+    return integer(len(data)) + data
+
+line = "const number = 42;\n"
+count = 4000
+snapshot = bytearray(b"JZ\x00\x01" + string("test") + integer(0) + string("test.ts") + string(line * count) + integer(count * 5))
+for i in range(count):
+    start = i * len(line)
+    for parent, left, right, kind in [(0, 0, 18, "lexical_declaration"),
+            (i * 5 + 1, 0, 5, "const"), (i * 5 + 1, 6, 12, "identifier"),
+            (i * 5 + 1, 13, 14, "="), (i * 5 + 1, 15, 17, "number")]:
+        snapshot.extend(integer(parent) + integer(start + left) + integer(start + right) + string(kind))
+
+samples = {"default": [], "compact": []}
+reference = None
+for run in range(10):
+    for name in (["default", "compact"] if run % 2 == 0 else ["compact", "default"]):
+        start = time.monotonic()
+        result = subprocess.run(["/usr/bin/time", "-l", "/usr/bin/java",
+            *(flags if name == "compact" else []), "-Djava.awt.headless=true",
+            "-cp", "java.jar:demo.jar", "potpourri.Bridge", "demo.FileOutline"],
+            cwd=output, input=snapshot, capture_output=True, timeout=15, check=True)
+        elapsed = (time.monotonic() - start) * 1000
+        assert result.stdout.endswith(b"\xff") and b"File Outline" in result.stdout
+        if reference is None:
+            reference = result.stdout
+        assert result.stdout == reference
+        peak = int(re.search(rb"(\d+)\s+maximum resident set size", result.stderr)[1])
+        samples[name].append((peak / 2**20, elapsed))
+for name, series in samples.items():
+    rss, elapsed = zip(*series)
+    print(f"{name}: peak RSS median {statistics.median(rss):.2f} MiB ({min(rss):.2f}-{max(rss):.2f}), elapsed median {statistics.median(elapsed):.0f} ms")
+print("JVM flags:", *flags)
