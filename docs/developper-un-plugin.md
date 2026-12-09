@@ -56,3 +56,9 @@ Les classes du répertoire `java/com/intellij` sont des implémentations de comp
 ## Supprimer un élément de syntaxe
 
 Pour un seul document, `PsiDocumentManager.getInstance(project)` permet de retrouver le document associé au fichier PSI et inversement. Dans une action autorisée en écriture, `WriteCommandAction.runWriteCommandAction(project, element::delete)` supprime la plage de cet élément. La racine du fichier ne peut pas être supprimée. Après une modification, les anciens éléments deviennent invalides et le gestionnaire ne renvoie plus l’arbre obsolète. Il faut relancer l’action après la nouvelle analyse par Jzedi. Voir le [test DeleteElement](../tests/java/DeleteElement.java).
+
+## Barre d’actions dans une fenêtre
+
+Le [test ToolbarWindow](../tests/java/ToolbarWindow.java) crée une barre via `ActionManager.createActionToolbar` et rattache un composant cible avec `setTargetComponent`. Chaque rendu de la fenêtre reconstruit les boutons visibles à partir de `ActionGroup.getChildren(event)`. Un groupe popup se déplie dans la barre. Les actions récupèrent les données du composant cible et de ses parents via `UiDataProvider` ou `DataProvider`. Le moteur vérifie l’état du bouton à chaque clic et crée une présentation indépendante de celle du modèle.
+
+Cette adaptation concerne les fenêtres interactives. Elle ne reproduit ni la géométrie Swing ni les menus flottants de la plateforme. L’expansion est limitée à 512 éléments et 32 niveaux.

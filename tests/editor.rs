@@ -82,6 +82,15 @@ fn editor_context_round_trip() -> Result<()> {
 }
 
 fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
+    fixture_with_descriptor(
+        class,
+        &format!(
+            r#"<idea-plugin><id>test.write</id><actions><action id="Test.Write" class="{class}"/></actions></idea-plugin>"#
+        ),
+    )
+}
+
+fn fixture_with_descriptor(class: &str, descriptor: &str) -> Result<tempfile::NamedTempFile> {
     use std::{io::Write, process::Command};
     let temp = tempfile::tempdir()?;
     let host = Path::new(concat!(env!("OUT_DIR"), "/java.jar"));
@@ -99,7 +108,7 @@ fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
     let mut writer = zip::ZipWriter::new(&mut archive);
     let options = zip::write::FileOptions::default();
     writer.start_file("META-INF/plugin.xml", options)?;
-    writer.write_all(format!(r#"<idea-plugin><id>test.write</id><actions><action id="Test.Write" class="{class}"/></actions></idea-plugin>"#).as_bytes())?;
+    writer.write_all(descriptor.as_bytes())?;
     for entry in std::fs::read_dir(temp.path())? {
         let entry = entry?;
         writer.start_file(entry.file_name().to_string_lossy(), options)?;
@@ -171,5 +180,44 @@ fn deletes_a_syntax_node_and_invalidates_old_ranges() -> Result<()> {
     let edit = run(true)?.edit.unwrap();
     assert_eq!(edit.text, "ab");
     assert_eq!(edit.selections, [(1, 1)]);
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs a dynamic action group in a Java tool window"]
+fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture_with_descriptor(
+        "ToolbarWindow",
+        r#"<idea-plugin><id>test.toolbar</id><extensions defaultExtensionNs="com.intellij"><toolWindow id="Tools" factoryClass="ToolbarWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let spec = potpourri::contributions::inspect(archive.path())?
+        .windows
+        .remove(0);
+    let mut session = Session::open(archive.path(), &spec, "Test")?;
+    let button = |index, name: &str, enabled| Control::Button {
+        index,
+        label: name.into(),
+        enabled,
+    };
+    assert_eq!(
+        session.controls,
+        [
+            Control::Tab("Tools".into()),
+            Control::Label("Ready".into()),
+            Control::Separator,
+            button(0, "More", true)
+        ]
+    );
+    session.click(0)?;
+    assert_eq!(session.controls.len(), 5);
+    assert_eq!(session.controls[4], button(1, "Run child", true));
+    session.click(1)?;
+    assert_eq!(session.controls[1], Control::Label("Fixture child".into()));
+    assert_eq!(session.controls[4], button(1, "Run child", false));
+    assert!(session.click(1).is_err());
+    session.click(0)?;
+    assert_eq!(session.controls.len(), 4);
     Ok(())
 }
