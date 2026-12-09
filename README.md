@@ -69,3 +69,7 @@ Le plugin Docker 262.13037.25 demande Java 25. Son backend réserve la création
 La passerelle transporte le rôle de chaque ligne, sa profondeur, son état de sélection et son ouverture indépendamment du libellé. Les contrôles Swing ordinaires restent disponibles dans le volet de détails. Les contrôles Services utilisent les types 8 à 17. Les deux premiers octets de leur contenu donnent la profondeur puis les indicateurs de sélection et d’ouverture. Les actions de sélection et de double-clic sont réservées aux nœuds. Elles utilisent les plages 512–1023 et 1024–1535. La limite existante de 512 contrôles par trame garantit que les indices ne se chevauchent pas.
 
 Les tests du module `services` vérifient notamment qu’un libellé contenant un chevron Unicode reste intact et que deux fenêtres d’une même JVM conservent chacune leur sélection.
+
+## Développement et compatibilité
+
+[Créer et tester un plugin](docs/developper-un-plugin.md) · [Audit des 100 plugins IntelliJ IDEA les plus téléchargés](docs/compatibility/README.md)

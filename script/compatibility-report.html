@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PotPourri · Compatibilité IntelliJ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141618;color:#e5e8ec;font:14px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:36px 4vw}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:.4em 0}
+p,small,th{color:#a7afb9}a{color:#94beff}strong{color:#95d8c0}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:24px 0 16px}
+input,select{background:#22262a;border:1px solid #404750;border-radius:7px;padding:10px;color:inherit;font:inherit}
+input{flex:1;min-width:210px}section{overflow:auto;border:1px solid #34383d;border-radius:10px}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px 13px;border-bottom:1px solid #303439}
+th{background:#202327;font-weight:500;white-space:nowrap}td:nth-child(n+4){font-variant-numeric:tabular-nums}
+tr.plugin:hover,summary:hover{background:#252b33}summary{cursor:pointer;color:#a6cafe}details{max-width:85vw}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto;color:#b9c9de}td.extra{padding-top:0;background:#1a1d21}
+</style>
+<main><small>POTPOURRI　/　INTELLIJ IDEA　/　<span id="date"></span></small>
+<h1>Les 100 plugins les plus téléchargés</h1>
+<p>Analyse statique des archives publiques. La détection d’une contribution ne garantit ni son installation ni son exécution. Les symboles absents sont des pistes à vérifier. Cliquez sur un nom pour afficher les détails.</p>
+<nav><input id="query" type="search" aria-label="Recherche" placeholder="Plugin, classe ou point d’extension…"><select id="filter" aria-label="Filtre du store"><option value="">Tous les résultats</option></select><strong id="count"></strong></nav>
+<section><table><thead><tr><th>Rang</th><th>Plugin</th><th>Filtre Jzedi</th><th>Actions</th><th>Fenêtres</th><th>Classes absentes</th></tr></thead><tbody id="results"></tbody></table></section>
+<p>Un tiret indique un résultat non mesuré. * Analyse partielle. Les nombres d’actions et de fenêtres proviennent du lecteur de Jzedi. Les fenêtres comprennent les vues Services générées.</p></main>
+<script>
+const data=__DATA__;
+const statuses={declarations:'Déclarations détectées',theme:'Thème converti',size:'Taille > 32 Mio',pricing:'Tarification exclue',length:'Taille incohérente',reader:'Limite du lecteur',unknown:'Non mesuré','no-entry':'Aucune entrée reconnue'};
+const byId=id=>document.getElementById(id);
+byId('date').textContent=data.date;
+for(const [id,title] of Object.entries(statuses)) byId('filter').add(new Option(title,id));
+const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+function render(){
+ const q=byId('query').value.toLowerCase().trim(), mode=byId('filter').value;
+ const body=byId('results');body.replaceChildren();let n=0;
+ for(const p of data.rows){
+ if(mode && p.store!==mode)continue;
+ if(q && ![p.name,p.xmlId,...p.missing,...(p.extensions||[])].join(' ').toLowerCase().includes(q))continue;
+ n++;const row=body.insertRow();row.className='plugin';row.insertCell().textContent=p.rank;
+ const summary=make('summary',p.name+(p.partial?' *':''));const detail=make('details','');detail.append(summary);row.insertCell().append(detail);
+ for(const val of [statuses[p.store],p.reader_error?null:p.actions,p.reader_error?null:p.windows,p.absent])row.insertCell().textContent=val??'—';
+ const extra=body.insertRow();extra.hidden=true;const cell=extra.insertCell();cell.colSpan=6;cell.className='extra';
+ detail.ontoggle=()=>{extra.hidden=!detail.open;if(!detail.open||cell.childNodes.length)return;
+ const link=make('a','Marketplace ↗');link.href='https://plugins.jetbrains.com/plugin/'+p.id;link.target='_blank';link.rel='noopener';cell.append(link);
+ cell.append(make('p',[p.xmlId,p.version,p.downloads.toLocaleString('fr-FR')+' téléchargements',p.pricingModel,(p.size/1048576).toFixed(2)+' Mio',p.reader_error||p.error].filter(Boolean).join(' · ')));
+ for(const [title,values] of [['Points d’extension',p.extensions],['Classes absentes de la passerelle',p.missing]]){
+ const block=make('details','');block.append(make('summary',title+' ('+(values||[]).length+')'),make('pre',(values||[]).join('\n')));cell.append(block)}
+ };
+ }
+ byId('count').textContent=n+' / '+data.rows.length;
+}
+byId('query').oninput=render;byId('filter').onchange=render;render();
+</script></html>

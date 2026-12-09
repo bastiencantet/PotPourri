@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Read public Marketplace packages as data. Never load plugin bytecode."""
+import argparse
+import collections
+import concurrent.futures
+import csv
+import datetime
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from urllib.parse import quote
+import zipfile
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs/compatibility"
+MIB = 1024 * 1024
+BASE = "https://plugins.jetbrains.com"
+
+
+def fetch(url, limit, path=None):
+    cmd = ["curl", "-fsSL", "--proto", "=https", "--retry", "2", "--max-time", "180",
+           "--max-filesize", str(limit), url]
+    if path:
+        subprocess.run(cmd + ["-o", str(path)], check=True)
+    else:
+        return json.loads(subprocess.check_output(cmd))
+
+
+def latest(plugin):
+    pid = plugin["id"]
+    u = fetch(f"{BASE}/api/plugins/{pid}/updates?size=1&channel=", 4*MIB)[0]
+    if u["pluginId"] != pid or not u["approve"] or not u["listed"] or u["hidden"] or u["channel"]:
+        raise ValueError(f"No stable public release for {pid}")
+    return {**{k: plugin[k] for k in ("id", "xmlId", "name", "link", "downloads", "pricingModel")},
+            **{k: u[k] for k in ("version", "size", "file", "since", "until")}, "update": u["id"]}
+
+
+def snapshot():
+    plugins = []
+    for offset in range(0, 100, 20):
+        url = f"{BASE}/api/searchPlugins?products=idea&orderBy=downloads&max=20&offset={offset}"
+        plugins.extend(fetch(url, 4*MIB)["plugins"])
+    if len(plugins) != 100 or len({p["id"] for p in plugins}) != 100:
+        raise ValueError("Marketplace ranking changed during pagination, retry")
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        return list(pool.map(latest, plugins))
+
+
+def download(plugin, directory):
+    pid, uid = plugin["id"], plugin["update"]
+    name = plugin["file"].removeprefix(f"{pid}/{uid}/")
+    if not 0 < plugin["size"] <= 1024*MIB:
+        raise ValueError("Package exceeds the audit budget")
+    if "/" in name or not name.lower().endswith((".zip", ".jar")):
+        raise ValueError("Unexpected package path")
+    path = directory / f"{pid}-{uid}.zip"
+    if not path.exists() or path.stat().st_size != plugin["size"]:
+        fetch(f"{BASE}/files/{pid}/{uid}/{quote(name)}", plugin["size"] + MIB, path)
+    if path.stat().st_size == 0:
+        raise ValueError("Incomplete package")
+    return path
+
+# Keep the scope explicit. References from bundled dependencies are included.
+REFERENCE = re.compile(rb"com/intellij/(?:openapi|psi|codeInsight|execution|lang|util|ui|platform|ide|notification|codeInspection|extapi|navigation|icons|refactoring|vcs|testFramework|find|formatting|patterns)/[A-Za-z0-9_$/]+")
+READER = ROOT / "target/debug/examples/audit_package"
+
+
+def inspect(path, host):
+    refs, bundled, points, dependencies, descriptors = set(), set(), set(), set(), set()
+    budget = 768*MIB
+    partial = False
+    maximum = 0
+
+    def scan(archive, nested=False):
+        nonlocal budget, partial, maximum
+        for entry in archive.infolist():
+            name = entry.filename
+            is_jar = not nested and name.endswith(".jar") and "lib/" in name
+            is_class = name.endswith(".class")
+            is_xml = name.endswith(".xml") and (name.startswith("META-INF/") or "/" not in name)
+            if not (is_jar or is_class or is_xml):
+                continue
+            limit = (180 if is_jar else 4)*MIB
+            if entry.file_size > min(limit, budget):
+                partial = True
+                continue
+            budget -= entry.file_size
+            with archive.open(entry) as stream:
+                raw = stream.read(limit+1)
+            if is_jar:
+                with zipfile.ZipFile(io.BytesIO(raw)) as jar:
+                    scan(jar, True)
+            elif is_class and raw.startswith(b"\xca\xfe\xba\xbe"):
+                bundled.add(name[:-6])
+                maximum = max(maximum, int.from_bytes(raw[6:8], "big"))
+                refs.update(s.decode("ascii") for s in REFERENCE.findall(raw))
+            elif is_xml and b"<idea-plugin" in raw and b"<!DOCTYPE" not in raw:
+                try:
+                    root = ET.fromstring(raw)
+                except ET.ParseError:
+                    partial = True
+                    continue
+                if root.tag != "idea-plugin":
+                    continue
+                if name == "META-INF/plugin.xml":
+                    descriptors.add(root.findtext("id") or root.findtext("name") or "")
+                for node in root.findall("depends"):
+                    if node.text and node.get("optional") != "true":
+                        dependencies.add(node.text.strip())
+                for group in root.findall("extensions"):
+                    ns = group.get("defaultExtensionNs", "")
+                    for child in group:
+                        points.add((ns+"." if ns else "")+child.tag)
+    with zipfile.ZipFile(path) as archive:
+        scan(archive)
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    result = json.loads(subprocess.check_output([READER, path], timeout=45))
+    external = refs - bundled
+    return dict(result, sha256=digest, actual_bytes=path.stat().st_size, partial=partial,
+                descriptors=sorted(descriptors), max_class_version=maximum,
+                extensions=sorted(points), dependencies=sorted(dependencies),
+                references=len(external), missing=sorted(s.replace("/", ".") for s in external-host))
+
+
+def audit(plugin, directory, host):
+    pid = plugin["id"]
+    path = directory / f"{pid}-{plugin['update']}.zip"
+    try:
+        data = inspect(download(plugin, directory), host)
+        return {**plugin, **data}
+    except Exception as error:
+        print(pid, error, flush=True)
+        return {**plugin, "error": type(error).__name__}
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def run(plugins, directory, host):
+    for rank, plugin in enumerate(plugins, 1):
+        output = directory / f"{plugin['id']}.json"
+        if not output.exists():
+            print(rank, plugin["name"], flush=True)
+            data = audit(plugin, directory, host)
+            output.write_text(json.dumps(data, ensure_ascii=False))
+
+
+def store_status(row):
+    if row["pricingModel"] != "FREE":
+        return "pricing"
+    if row["size"] > 32*MIB:
+        return "size"
+    if "error" in row:
+        return "unknown"
+    if row["size"] != row["actual_bytes"]:
+        return "length"
+    if row["themes"]:
+        return "theme"
+    if row.get("reader_error"):
+        return "reader"
+    return "declarations" if row["actions"] or row["windows"] else "no-entry"
+
+
+def write_csv(name, fields, records):
+    with (OUT/name).open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fields, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        for row in records:
+            writer.writerow({k: ("'"+v if isinstance(v, str) and v.startswith(("=", "+", "-", "@")) else v)
+                             for k, v in row.items()})
+
+
+def report(plugins, directory):
+    matrix, missing, points = [], collections.defaultdict(list), collections.defaultdict(list)
+    for rank, plugin in enumerate(plugins, 1):
+        data = json.loads((directory / f"{plugin['id']}.json").read_text())
+        if data["update"] != plugin["update"]:
+            raise ValueError("Mismatched snapshot")
+        data["missing"] = [s for s in data.get("missing", []) if not s.endswith(".")]
+        for value in data["missing"]:
+            missing[value].append(rank)
+        for value in data.get("extensions", []):
+            points[value].append(rank)
+        matrix.append(dict(data, rank=rank, store=store_status(data),
+                           absent=len(data.get("missing", [])) if "error" not in data else None,
+                           descriptor_ids=" ".join(data.get("descriptors", [])),
+                           dependencies=" ".join(data.get("dependencies", [])),
+                           url=BASE+data["link"], runtime="not-tested"))
+    fields = "rank name id xmlId version update downloads pricingModel size actual_bytes store actions windows providers candidates themes references absent partial max_class_version runtime since until descriptor_ids dependencies reader_error error url sha256"
+    write_csv("plugins.csv", fields.split(), matrix)
+    for name, mapping in [("missing-classes", missing), ("extension-points", points)]:
+        records = [dict(symbol=k, plugins=len(v), ranks=" ".join(map(str, v)))
+                   for k, v in sorted(mapping.items(), key=lambda item: (-len(item[1]), item[0]))]
+        write_csv(name+".csv", ["symbol", "plugins", "ranks"], records)
+    template = (ROOT/"script/compatibility-report.html").read_text()
+    payload = json.dumps({"date":plugins[0].get("snapshot_date", ""), "rows":matrix}, ensure_ascii=False)
+    (OUT/"index.html").write_text(template.replace("__DATA__", payload.replace("<", r"\u003c")))
+    print(collections.Counter(p["store"] for p in matrix))
+    print("Incomplete scans:", [p["name"] for p in matrix if p.get("partial") or p.get("error")])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh", action="store_true", help="Replace the pinned top 100 with the current ranking")
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    pinned = OUT/"snapshot.json"
+    plugins = snapshot() if args.refresh else json.loads(pinned.read_text())
+    if args.refresh:
+        for plugin in plugins:
+            plugin["snapshot_date"] = datetime.date.today().isoformat()
+    global READER
+    build = subprocess.run(["cargo", "build", "--locked", "--example", "audit_package", "--message-format=json"],
+                           cwd=ROOT, check=True, capture_output=True, text=True)
+    artifacts = [json.loads(line) for line in build.stdout.splitlines()]
+    READER = Path(next(a["executable"] for a in artifacts if a.get("executable") and a["target"]["name"] == "audit_package"))
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        host = set(json.loads(subprocess.check_output([READER, "--host-classes"])))
+        run(sorted(plugins, key=lambda p: p["size"]), folder, host)
+        report(plugins, folder)
+        if args.refresh:
+            pinned.write_text(json.dumps(plugins, ensure_ascii=False, indent=2)+"\n")
+
+
+if __name__ == "__main__":
+    main()

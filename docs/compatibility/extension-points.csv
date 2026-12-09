@@ -1,0 +1,2197 @@
+symbol,plugins,ranks
+com.intellij.applicationService,72,1 2 3 4 8 9 10 11 12 13 14 15 16 17 18 20 22 23 25 26 27 28 29 30 31 32 33 34 35 37 38 39 40 42 43 44 45 46 47 48 49 52 55 56 58 59 64 66 68 70 72 73 74 78 79 81 82 83 84 86 87 88 89 90 92 93 95 96 97 98 99 100
+com.intellij.notificationGroup,68,1 2 3 4 7 8 9 11 12 14 15 16 17 18 19 20 21 22 23 25 26 27 28 29 30 31 32 33 34 35 38 40 42 43 45 46 48 49 50 52 53 54 57 58 59 62 66 68 70 72 73 74 75 81 82 83 84 85 87 89 90 92 93 94 95 96 98 100
+com.intellij.projectService,59,1 2 3 4 8 11 12 13 15 17 18 22 25 27 28 29 32 33 34 36 38 39 40 42 43 45 46 47 48 49 50 52 55 56 58 59 64 66 67 69 70 72 73 76 78 79 81 82 83 86 87 88 89 90 92 93 96 98 100
+com.intellij.registryKey,58,1 3 4 7 8 9 11 12 13 14 15 17 18 19 20 21 22 23 24 25 27 29 30 31 32 34 35 36 37 38 39 40 42 45 46 47 48 49 50 52 53 54 58 59 62 70 73 76 78 79 82 83 84 86 87 93 96 100
+com.intellij.completion.contributor,56,1 2 8 9 10 11 12 13 14 15 17 18 19 20 22 24 25 26 27 29 32 34 35 38 39 40 44 46 48 50 53 59 61 66 70 71 73 76 77 78 79 80 82 83 84 88 89 90 91 92 93 95 96 98 99 100
+com.intellij.projectConfigurable,53,1 3 4 8 9 11 12 13 14 15 18 19 25 28 29 32 33 35 36 38 40 42 46 49 50 53 55 57 58 59 61 62 64 66 67 70 71 72 73 75 76 78 79 83 84 87 88 91 92 93 96 98 100
+com.intellij.postStartupActivity,51,1 2 4 8 9 11 15 16 17 18 19 20 22 23 25 27 28 29 31 33 35 38 40 42 43 45 46 49 50 53 56 57 58 66 68 70 72 73 76 78 79 81 82 87 93 94 96 97 98 99 100
+com.intellij.fileType,50,1 8 9 10 11 12 13 14 18 19 24 25 26 27 30 31 32 33 34 35 38 39 40 43 44 46 47 59 61 62 64 65 66 70 71 73 77 79 80 82 83 84 90 91 92 93 96 98 99 100
+com.intellij.localInspection,49,1 8 9 10 11 12 13 14 18 19 21 24 25 26 27 32 34 35 38 39 40 42 43 44 46 50 59 61 65 66 69 70 71 72 73 76 77 79 80 82 83 88 89 90 91 92 93 96 100
+com.intellij.intentionAction,47,1 2 8 9 11 12 13 14 17 18 19 24 25 27 32 34 35 37 38 39 40 42 43 44 46 47 50 56 59 66 70 73 76 77 80 83 88 89 90 92 93 95 96 97 98 99 100
+com.intellij.lang.parserDefinition,45,1 8 9 10 11 12 13 14 18 19 24 26 29 32 34 35 38 39 40 43 44 46 47 59 61 64 65 66 71 73 77 78 79 80 82 83 84 90 91 92 93 95 96 98 100
+com.intellij.annotator,39,2 8 9 11 16 18 24 25 28 32 34 35 38 39 40 42 44 46 59 61 66 70 71 73 76 77 79 80 83 84 88 89 90 91 92 93 96 98 100
+com.intellij.applicationConfigurable,39,1 2 8 9 10 16 17 20 22 23 28 29 30 33 40 42 45 46 47 49 52 53 56 57 58 67 68 72 76 81 82 89 92 93 94 95 97 99 100
+com.intellij.colorSettingsPage,39,8 9 11 13 14 17 18 24 25 26 28 29 32 33 34 35 38 39 40 43 44 53 59 61 65 66 71 73 77 79 80 83 90 91 92 93 96 98 100
+com.intellij.psi.referenceContributor,38,8 9 11 12 18 19 24 25 26 27 32 35 38 39 40 43 44 46 50 58 59 61 66 69 70 73 76 77 80 82 83 88 89 90 92 93 96 100
+com.intellij.typedHandler,38,1 2 8 10 11 12 13 18 19 20 22 25 29 32 34 35 38 39 40 42 46 59 61 66 70 73 77 78 79 80 83 90 91 92 93 95 96 100
+com.intellij.statistics.counterUsagesCollector,37,1 7 8 9 12 13 17 18 20 21 22 23 25 27 29 30 31 32 34 35 38 40 42 46 47 50 62 70 73 78 82 83 84 87 90 93 100
+com.intellij.projectSettings,36,1 2 3 8 9 12 13 19 20 21 29 31 34 35 36 38 40 44 46 50 55 57 61 62 64 67 70 71 73 75 76 79 83 87 93 100
+com.intellij.toolWindow,36,1 2 7 11 12 13 15 17 18 20 28 29 33 38 40 46 49 52 54 56 58 68 71 72 73 78 79 82 87 93 95 96 97 98 99 100
+com.intellij.applicationSettings,35,1 2 3 8 9 10 12 13 17 20 23 27 29 30 35 37 38 39 40 42 44 46 47 57 64 70 73 74 76 78 84 86 87 93 100
+com.intellij.editorNotificationProvider,35,1 4 8 9 11 15 16 18 22 25 26 32 34 38 40 47 49 52 53 56 58 59 61 66 73 75 76 79 82 90 92 93 96 98 100
+com.intellij.lang.commenter,35,8 9 10 11 14 18 24 26 32 34 35 38 39 40 43 44 46 61 64 65 71 73 77 79 80 82 83 90 91 92 93 95 96 98 100
+com.intellij.codeInsight.lineMarkerProvider,33,8 9 11 12 15 18 25 26 27 29 32 34 35 38 40 42 46 50 58 59 61 64 66 73 76 79 82 88 89 92 93 96 100
+com.intellij.lang.foldingBuilder,33,1 8 9 10 11 18 24 25 32 34 35 38 39 40 44 46 59 61 65 66 71 73 77 79 80 83 90 91 92 93 96 98 100
+com.intellij.lang.elementManipulator,30,1 8 9 11 18 19 24 26 29 32 34 35 38 39 40 44 46 59 71 73 77 79 80 83 90 92 93 95 96 100
+com.intellij.fileBasedIndex,29,1 8 10 11 14 18 19 26 32 34 38 40 44 46 50 58 59 61 66 73 76 77 79 83 88 92 93 96 100
+com.intellij.fileEditorProvider,29,1 2 8 12 13 20 25 29 30 31 32 34 35 43 46 47 49 50 52 56 58 73 78 81 82 92 95 98 100
+com.intellij.lang.psiStructureViewFactory,29,8 9 11 18 29 32 34 35 38 39 40 44 46 61 65 71 73 77 79 80 83 90 91 92 93 95 96 98 100
+com.intellij.lang.formatter,28,8 11 18 19 24 29 32 34 35 38 39 40 43 44 46 61 65 73 77 79 80 83 89 91 93 96 98 100
+com.intellij.lang.syntaxHighlighterFactory,28,1 8 10 13 14 18 19 26 32 34 38 39 40 43 46 61 65 66 71 73 79 80 83 84 92 93 98 100
+com.intellij.additionalTextAttributes,27,8 9 15 16 17 18 26 29 32 33 35 38 39 40 42 43 46 53 73 79 80 82 90 92 96 98 100
+com.intellij.lang.braceMatcher,27,8 9 11 12 18 19 24 26 34 38 39 40 59 61 64 66 71 77 79 82 83 84 90 93 96 98 100
+com.intellij.lang.documentationProvider,27,8 9 11 18 25 27 32 34 37 38 39 40 43 44 50 59 66 70 73 77 79 90 92 93 96 98 100
+com.intellij.liveTemplateContext,27,8 11 15 18 19 25 32 35 38 40 44 50 59 61 70 73 80 82 83 90 91 92 93 95 96 98 100
+com.intellij.spellchecker.support,27,1 8 11 18 34 35 38 39 40 42 43 44 46 61 65 71 73 79 80 83 90 92 93 95 96 98 100
+com.intellij.defaultLiveTemplates,26,8 11 15 18 19 25 32 37 38 40 46 50 59 70 73 82 83 89 90 91 92 93 95 96 98 100
+com.intellij.langCodeStyleSettingsProvider,25,8 11 18 19 24 32 34 35 38 39 40 43 44 61 71 73 77 79 80 83 90 92 93 96 100
+com.intellij.configurationType,24,8 11 15 18 31 32 38 40 46 48 50 58 66 69 70 71 73 82 83 90 93 96 98 100
+com.intellij.internalFileTemplate,24,8 9 11 12 18 19 25 29 32 35 38 40 44 46 50 71 73 76 79 83 88 93 96 100
+com.intellij.lang.findUsagesProvider,24,8 9 11 18 24 32 34 38 39 40 44 61 71 73 77 79 80 83 90 92 93 95 96 100
+com.intellij.lang.inspectionSuppressor,24,1 8 14 18 25 32 34 35 38 39 40 43 44 59 65 73 76 79 80 83 93 95 96 100
+com.intellij.advancedSetting,23,1 8 9 12 13 17 25 27 31 32 35 38 40 54 67 70 73 78 79 83 93 96 100
+com.intellij.iconProvider,23,9 11 12 15 18 25 38 40 43 44 46 50 57 62 66 73 79 88 89 91 93 96 100
+com.intellij.runConfigurationProducer,23,8 9 11 15 18 31 32 38 40 46 48 50 58 66 69 70 71 73 82 90 93 96 100
+com.intellij.runLineMarkerContributor,22,8 9 15 18 27 32 35 38 40 46 48 50 58 66 71 73 80 83 90 93 96 100
+com.intellij.backgroundPostStartupActivity,21,1 8 11 12 15 20 23 28 29 37 38 40 42 46 50 52 73 85 87 93 100
+com.intellij.programRunner,21,8 9 11 15 18 31 32 38 40 46 48 50 58 69 70 73 90 93 96 98 100
+com.intellij.statusBarWidgetFactory,21,1 2 4 17 18 22 23 28 40 49 52 53 56 58 64 66 73 82 87 96 98
+com.intellij.dependencySupport,20,3 9 14 19 22 25 36 37 58 59 61 62 64 69 75 76 77 79 83 91
+com.intellij.enterHandlerDelegate,20,1 8 9 11 18 32 34 35 38 39 40 44 61 73 80 91 92 93 96 100
+com.intellij.multiHostInjector,20,8 11 18 19 25 29 32 35 38 40 59 66 71 73 79 80 92 93 96 100
+com.intellij.statistics.projectUsagesCollector,20,1 3 8 9 12 13 18 20 25 38 40 46 67 70 73 83 84 87 93 100
+com.intellij.gotoDeclarationHandler,19,1 8 10 11 18 32 35 38 39 40 44 46 61 66 73 83 88 89 93
+com.intellij.renameHandler,19,8 11 14 18 25 29 34 35 38 40 50 59 70 73 77 80 90 93 100
+com.intellij.editorActionHandler,18,1 2 9 17 22 28 29 33 35 40 73 78 79 82 92 93 96 99
+com.intellij.elementDescriptionProvider,18,8 9 11 18 25 34 38 39 40 44 59 61 70 73 92 93 96 100
+com.intellij.renamePsiElementProcessor,18,8 11 14 18 32 37 38 39 40 44 73 77 80 82 93 96 98 100
+com.intellij.statistics.applicationUsagesCollector,18,1 9 12 13 17 22 23 25 38 40 42 67 73 74 78 82 93 100
+com.intellij.breadcrumbsInfoProvider,17,8 18 29 34 35 38 39 40 61 73 77 83 92 93 96 98 100
+com.intellij.consoleFilterProvider,17,1 8 11 17 18 25 31 40 47 48 59 70 73 78 93 94 100
+com.intellij.gotoSymbolContributor,17,8 11 18 32 34 38 40 59 61 65 66 71 73 83 93 96 100
+com.intellij.todoIndexer,17,8 18 19 24 29 32 35 38 40 43 44 59 73 92 93 95 96
+com.intellij.backspaceHandlerDelegate,16,8 12 13 18 25 35 38 39 40 61 70 73 77 92 93 96
+com.intellij.copyPastePostProcessor,16,1 2 8 11 18 19 22 35 38 61 62 73 92 93 96 100
+com.intellij.editorFactoryListener,16,1 2 9 12 13 17 18 20 28 29 35 40 56 70 82 100
+com.intellij.extendWordSelectionHandler,16,8 11 18 24 32 35 38 40 47 73 78 80 83 93 96 100
+com.intellij.findUsagesHandlerFactory,16,8 11 14 18 25 34 38 40 50 59 61 66 73 93 96 100
+com.intellij.highlightErrorFilter,16,8 9 11 18 38 40 46 73 77 78 79 82 90 91 93 100
+com.intellij.search.optionContributor,16,1 2 11 15 16 17 29 35 38 40 42 57 73 76 84 87
+com.intellij.stubIndex,16,8 18 19 35 38 40 44 46 61 65 71 73 92 93 96 100
+JavaScript.JsonSchema.ProviderFactory,15,1 12 25 27 32 35 38 40 48 50 58 62 79 82 96
+com.intellij.checkinHandlerFactory,15,1 17 21 29 33 40 55 72 73 83 84 87 93 96 100
+com.intellij.completion.confidence,15,1 8 10 18 38 40 59 61 66 73 77 88 93 96 100
+com.intellij.copyright.updater,15,8 11 18 19 38 40 44 55 73 83 90 93 96 98 100
+com.intellij.httpRequestHandler,15,4 12 13 20 29 31 32 35 45 46 49 50 53 58 82
+com.intellij.lang.fileViewProviderFactory,15,18 25 29 35 38 39 46 73 77 78 79 83 91 96 98
+com.intellij.lang.refactoringSupport,15,8 9 11 18 38 39 40 44 73 83 92 93 95 96 100
+com.intellij.lang.syntaxHighlighter,15,9 11 12 18 24 40 44 46 59 73 77 90 91 96 100
+com.intellij.quoteHandler,15,1 8 9 11 12 19 35 38 39 40 61 73 77 93 100
+com.intellij.referencesSearch,15,8 18 19 35 38 40 66 70 73 76 89 92 93 96 100
+com.intellij.spellchecker.bundledDictionaryProvider,15,9 11 18 19 22 25 32 38 40 50 59 73 83 96 100
+com.intellij.treeStructureProvider,15,8 11 18 25 29 35 38 40 44 70 73 92 93 96 100
+com.intellij.actionPromoter,14,1 2 17 18 22 29 35 46 49 52 56 78 93 99
+com.intellij.editorHighlighterProvider,14,18 25 29 32 39 40 43 46 47 73 77 83 91 92
+com.intellij.fileIconProvider,14,2 12 13 20 29 52 57 58 66 70 73 92 96 98
+com.intellij.indexPatternBuilder,14,8 18 24 32 35 38 40 73 77 83 93 95 96 100
+com.intellij.moduleBuilder,14,11 15 18 19 37 38 46 48 70 73 75 93 96 100
+com.intellij.platform.rpc.backend.remoteApiProvider,14,1 4 9 17 22 25 29 31 35 37 38 40 78 93
+com.intellij.refactoring.moveHandler,14,8 18 29 32 38 40 44 59 73 82 87 93 96 100
+com.intellij.statementUpDownMover,14,8 11 18 29 34 38 39 40 44 73 83 93 96 100
+com.intellij.statistics.validation.customValidationRule,14,1 7 8 17 23 29 32 38 40 70 73 78 93 100
+com.intellij.usageTypeProvider,14,8 11 18 38 40 46 61 66 73 79 83 93 96 100
+com.intellij.virtualFileSystem,14,2 8 12 13 20 25 29 31 70 73 87 93 96 98
+com.intellij.codeFoldingOptionsProvider,13,11 18 25 35 38 39 40 73 91 92 93 96 100
+com.intellij.codeStyleSettingsProvider,13,8 18 32 34 43 61 71 77 80 83 92 93 98
+com.intellij.copyPastePreProcessor,13,8 11 18 29 32 35 38 39 40 73 92 93 100
+com.intellij.lookup.charFilter,13,8 11 17 18 29 38 70 73 78 79 92 93 100
+com.intellij.rdclient.editorActionHandlerStrategyCustomizer,13,8 9 24 29 34 35 38 39 46 73 90 93 100
+com.intellij.stripTrailingSpacesFilterFactory,13,8 11 34 35 38 39 40 43 44 73 92 93 100
+com.intellij.vetoRenameCondition,13,8 18 19 25 34 35 46 59 70 73 83 92 93
+com.intellij.webHelpProvider,13,1 9 18 28 32 45 49 52 53 58 76 92 98
+com.intellij.codeInsight.parameterInfo,12,11 18 19 38 40 59 73 77 93 96 98 100
+com.intellij.editorTabTitleProvider,12,12 13 18 20 28 52 56 70 79 87 93 96
+com.intellij.externalAnnotator,12,2 8 35 38 40 73 84 90 92 93 95 100
+com.intellij.highlightingPassFactory,12,1 11 16 18 32 35 38 73 82 93 96 100
+com.intellij.implicitUsageProvider,12,14 19 37 38 59 62 66 73 75 76 79 93
+com.intellij.lang.ast.factory,12,1 18 24 35 38 40 44 46 73 91 93 100
+com.intellij.platform.backend.documentation.psiTargetProvider,12,1 8 12 18 19 38 40 52 61 73 83 93
+com.intellij.postFormatProcessor,12,8 11 18 35 38 40 62 73 89 93 96 100
+com.intellij.rdclient.actionCustomization,12,8 9 24 34 35 38 39 46 73 90 93 100
+com.intellij.rdclient.highlighterSuppressionHandler,12,8 9 13 24 35 38 39 46 73 90 93 100
+com.intellij.statistics.notificationIdsHolder,12,12 13 20 29 30 40 42 46 64 70 90 93
+com.intellij.stepsBeforeRunProvider,12,8 18 25 31 38 46 67 70 87 93 96 100
+com.intellij.stubElementTypeHolder,12,18 32 40 44 46 61 65 71 73 93 96 100
+com.intellij.targetElementEvaluator,12,8 9 11 18 32 34 38 40 73 90 93 96
+com.intellij.directoryProjectGenerator,11,11 19 31 37 38 46 48 58 73 75 96
+com.intellij.editorFactoryDocumentListener,11,1 2 11 22 25 30 35 38 93 99 100
+com.intellij.joinLinesHandler,11,8 18 32 35 38 40 44 92 93 96 100
+com.intellij.lang.namesValidator,11,8 18 38 40 44 73 92 93 95 96 100
+com.intellij.lineIndentProvider,11,8 11 18 29 35 38 61 73 90 93 100
+com.intellij.liveTemplateMacro,11,8 11 18 32 38 40 59 73 93 96 100
+com.intellij.nameSuggestionProvider,11,1 8 18 38 40 42 59 73 92 93 100
+com.intellij.navbar,11,8 9 18 35 38 73 79 83 93 96 98
+com.intellij.problemFileHighlightFilter,11,8 11 18 38 40 59 70 73 92 93 100
+com.intellij.qualifiedNameProvider,11,8 18 35 38 39 40 44 73 83 92 93
+com.intellij.typeDeclarationProvider,11,8 18 38 40 59 61 73 77 93 96 100
+com.intellij.useScopeEnlarger,11,8 18 19 35 38 46 59 61 82 83 92
+com.intellij.xdebugger.breakpointType,11,8 11 18 29 31 40 46 73 93 98 100
+com.intellij.automaticRenamerFactory,10,8 18 35 37 38 40 44 73 76 93
+com.intellij.codeInsight.codeVisionSettingsPreviewLanguage,10,2 8 19 38 46 53 73 83 93 100
+com.intellij.codeInsight.daemonBoundCodeVisionProvider,10,8 38 40 46 53 73 83 93 96 100
+com.intellij.codeInsight.gotoSuper,10,8 11 18 34 38 40 73 93 96 100
+com.intellij.codeInsight.inlayProvider,10,8 9 25 35 40 66 73 96 99 100
+com.intellij.codeInsight.template.postfixTemplateProvider,10,8 11 14 18 38 40 73 93 96 100
+com.intellij.coverageEngine,10,15 18 31 38 46 48 69 73 96 100
+com.intellij.coverageRunner,10,15 18 31 38 46 48 69 73 96 100
+com.intellij.definitionsScopedSearch,10,8 11 34 38 44 73 89 93 96 100
+com.intellij.fileStructureGroupRuleProvider,10,8 11 18 38 40 59 73 93 96 100
+com.intellij.grazie.textExtractor,10,1 8 18 24 38 40 42 92 96 100
+com.intellij.highlightUsagesHandlerFactory,10,8 11 18 38 40 73 90 93 96 100
+com.intellij.highlightVisitor,10,8 16 18 32 38 40 73 93 96 100
+com.intellij.inlineActionHandler,10,8 11 14 18 38 40 73 93 96 100
+com.intellij.lang.floatingToolbar,10,1 9 32 38 39 44 73 83 90 93
+com.intellij.readWriteAccessDetector,10,8 14 18 38 39 40 73 93 96 100
+com.intellij.renameInputValidator,10,8 25 38 39 44 59 73 83 93 100
+com.intellij.writingAccessProvider,10,8 9 18 29 73 79 82 93 96 98
+com.intellij.completion.ml.model,9,8 18 38 40 73 78 93 96 100
+com.intellij.config.codeVisionGroupSettingProvider,9,1 2 8 11 38 46 53 93 100
+com.intellij.daemon.highlightInfoFilter,9,1 35 38 73 76 77 79 90 93
+com.intellij.editorSmartKeysConfigurable,9,8 18 35 37 38 39 40 73 93
+com.intellij.errorHandler,9,2 11 15 33 43 66 68 88 98
+com.intellij.feedback.idleFeedbackSurvey,9,1 8 17 25 29 46 73 78 93
+com.intellij.fileIndentOptionsProvider,9,18 19 25 32 34 39 46 73 91
+com.intellij.gotoClassContributor,9,8 11 18 38 40 73 93 96 100
+com.intellij.iconMapper,9,9 15 18 40 52 68 82 91 96
+com.intellij.lang.importOptimizer,9,11 18 38 40 61 73 93 96 100
+com.intellij.lang.lineWrapStrategy,9,1 11 18 35 38 40 73 93 100
+com.intellij.lang.smartEnterProcessor,9,8 11 18 38 40 73 93 96 100
+com.intellij.lang.substitutor,9,8 18 30 38 46 62 79 91 100
+com.intellij.lang.surroundDescriptor,9,8 11 18 38 40 73 93 96 100
+com.intellij.lang.whiteSpaceFormattingStrategy,9,18 29 38 39 40 46 73 77 93
+com.intellij.languageInjector,9,1 8 9 18 40 46 70 83 100
+com.intellij.moveFileHandler,9,8 11 18 38 40 66 92 93 100
+com.intellij.syntaxHighlighter,9,8 18 32 35 38 73 77 93 98
+com.intellij.vcs.codeVisionLanguageContext,9,8 18 38 40 73 83 93 96 100
+com.intellij.virtualFileCustomDataProvider,9,8 24 38 39 40 73 90 93 100
+com.intellij.weigher,9,8 11 18 40 70 73 78 93 100
+com.jetbrains.performancePlugin.commandProvider,9,1 8 18 38 46 60 70 73 93
+org.intellij.intelliLang.injectionConfig,9,8 18 38 40 59 73 89 93 100
+com.intellij.autoImportOptionsProvider,8,8 11 18 38 40 73 93 96
+com.intellij.callHierarchyProvider,8,8 11 18 38 40 73 93 100
+com.intellij.codeInsight.implementMethod,8,8 11 18 40 73 93 96 100
+com.intellij.codeInsight.parameterNameHints,8,19 38 40 66 73 93 96 100
+com.intellij.completion.ml.elementFeatures,8,8 18 29 40 73 93 96 100
+com.intellij.declarationRangeHandler,8,8 11 18 38 40 93 96 100
+com.intellij.duplicateScope,8,8 18 38 46 73 93 96 100
+com.intellij.enterBetweenBracesDelegate,8,8 11 24 38 40 61 79 96
+com.intellij.formattingService,8,11 40 62 73 83 90 96 100
+com.intellij.generatedSourcesFilter,8,8 9 31 38 79 93 96 100
+com.intellij.globalInspection,8,8 18 21 44 73 93 96 100
+com.intellij.grazie.problemFilter,8,8 18 38 40 42 70 92 100
+com.intellij.idIndexer,8,8 19 29 38 40 44 59 93
+com.intellij.importFilteringRule,8,8 18 38 40 73 93 96 100
+com.intellij.inspection.basicVisitor,8,8 38 39 40 59 73 93 100
+com.intellij.languageInjectionContributor,8,8 12 13 32 35 39 59 76
+com.intellij.library.type,8,8 11 15 18 38 40 73 93
+com.intellij.pluginSuggestionProvider,8,8 9 12 35 38 39 40 93
+com.intellij.rdct.remoteSettingProvider,8,29 38 39 40 57 73 78 93
+com.intellij.runAnything.executionProvider,8,18 32 38 40 48 66 70 96
+com.intellij.structuralsearch.profile,8,8 18 38 44 73 93 96 100
+com.intellij.stubElementRegistryExtension,8,18 19 32 35 38 44 73 93
+com.intellij.testFinder,8,8 11 18 38 40 73 93 100
+com.intellij.typeHierarchyProvider,8,8 11 18 38 40 73 93 100
+com.intellij.vfs.asyncListener,8,2 8 11 18 38 83 93 96
+com.intellij.virtualFileCustomDataConsumer,8,24 39 44 46 73 90 93 100
+com.intellij.workspaceModel.fileIndexContributor,8,8 19 38 40 73 79 93 100
+com.intellij.basicWordSelectionFilter,7,8 11 18 38 40 78 93
+com.intellij.codeInsight.declarativeInlayProvider,7,8 11 38 40 46 70 93
+com.intellij.codeInsight.overrideMethod,7,8 11 18 38 40 73 93
+com.intellij.codeInsight.typeInfo,7,38 40 73 83 93 96 100
+com.intellij.codeInsight.wordCompletionFilter,7,8 18 39 44 73 93 100
+com.intellij.completion.ml.contextFeatures,7,8 18 29 40 73 93 96
+com.intellij.createFromTemplateHandler,7,8 19 29 38 40 93 100
+com.intellij.daemon.changeLocalityDetector,7,18 38 40 61 79 93 100
+com.intellij.diagram.Provider,7,38 46 54 59 73 98 100
+com.intellij.fileTypeUsageSchemaDescriptor,7,8 12 13 39 70 83 93
+com.intellij.gotoRelatedProvider,7,8 38 44 59 66 73 80
+com.intellij.gotoTargetPresentationProvider,7,8 18 46 73 89 93 100
+com.intellij.highlightRangeExtension,7,8 26 40 46 73 96 100
+com.intellij.lang.quoteHandler,7,18 24 59 79 83 90 96
+com.intellij.lang.unwrapDescriptor,7,8 18 38 40 73 93 100
+com.intellij.mcpServer.mcpToolset,7,8 23 29 40 73 93 100
+com.intellij.microservices.endpointsProvider,7,32 38 46 50 66 79 100
+com.intellij.moduleService,7,18 33 46 58 72 92 100
+com.intellij.moveLeftRightHandler,7,8 18 34 38 93 96 100
+com.intellij.platform.backend.documentation.targetProvider,7,1 8 11 12 32 40 66
+com.intellij.projectTemplatesFactory,7,19 31 37 38 48 58 75
+com.intellij.psi.fileReferenceHelper,7,19 29 31 38 46 59 73
+com.intellij.refactoring.changeSignatureUsageProcessor,7,8 18 40 73 93 96 100
+com.intellij.refactoring.safeDeleteProcessor,7,8 18 38 44 73 89 93
+com.intellij.searcher,7,8 10 11 13 29 35 93
+com.intellij.xdebugger.settings,7,8 18 31 40 93 96 98
+org.intellij.intelliLang.languageSupport,7,8 18 38 40 73 93 100
+com.intellij.braceMatcher,6,9 32 35 73 91 92
+com.intellij.cachesInvalidator,6,1 8 11 12 53 96
+com.intellij.codeInsight.codeVisionProvider,6,1 2 8 11 38 93
+com.intellij.codeInsight.linkHandler,6,8 21 38 40 93 100
+com.intellij.customizableActionGroupProvider,6,28 29 30 35 38 97
+com.intellij.defaultHighlightingSettingProvider,6,8 18 31 38 98 100
+com.intellij.diff.DiffExtension,6,1 12 13 20 93 94
+com.intellij.documentationProvider,6,24 32 58 59 61 71
+com.intellij.focusModeProvider,6,8 35 38 73 93 96
+com.intellij.indexedRootsProvider,6,8 32 38 73 79 96
+com.intellij.iw.actionProvider,6,1 2 18 33 52 73
+com.intellij.lang.implementationTextSelectioner,6,11 38 73 93 96 100
+com.intellij.languageStubDefinition,6,18 19 38 44 73 93
+com.intellij.listSplitJoinContext,6,18 38 40 73 93 100
+com.intellij.macro,6,40 73 83 87 93 100
+com.intellij.methodHierarchyProvider,6,8 11 18 38 73 93
+com.intellij.moduleConfigurationEditorProvider,6,8 18 40 72 73 93
+com.intellij.moduleType,6,18 38 40 92 93 96
+com.intellij.newProjectWizard.languageGenerator,6,8 18 40 73 93 100
+com.intellij.patterns.patternClass,6,18 38 40 73 93 100
+com.intellij.platform.backend.documentation.linkHandler,6,8 40 52 61 66 93
+com.intellij.preFormatProcessor,6,8 18 40 73 93 96
+com.intellij.projectViewNodeDecorator,6,11 28 38 53 57 82
+com.intellij.refactoring.copyHandler,6,8 18 44 73 87 93
+com.intellij.refactoring.elementListenerProvider,6,17 18 38 89 92 93
+com.intellij.regExpLanguageHost,6,8 18 38 40 93 100
+com.intellij.runConfigurationExtension,6,4 8 18 58 70 93
+com.intellij.scratch.creationHelper,6,8 18 32 73 93 100
+com.intellij.suggestedRefactoringSupport,6,8 18 40 93 96 100
+com.intellij.testCreator,6,8 18 40 73 93 100
+org.intellij.markdown.fenceLanguageProvider,6,18 19 35 38 40 66
+org.jetbrains.plugins.terminal.commandSpecsProvider,6,38 66 73 78 93 100
+com.intellij.buildProcess.parametersProvider,5,8 14 18 70 93
+com.intellij.codeCompletionConfigurable,5,11 38 40 93 96
+com.intellij.codeInsight.completion.command.provider,5,1 8 18 44 93
+com.intellij.codeInsight.unresolvedReferenceQuickFixProvider,5,8 59 70 76 93
+com.intellij.commandLineInspectionProjectConfigurator,5,18 38 70 96 100
+com.intellij.console.folding,5,11 15 93 96 100
+com.intellij.dependencyCollector,5,38 40 70 93 100
+com.intellij.directoryProjectConfigurator,5,38 40 46 62 100
+com.intellij.experimentalFeature,5,18 67 78 82 96
+com.intellij.fileDocumentManagerListener,5,29 90 92 96 98
+com.intellij.filePasteProvider,5,8 18 29 87 93
+com.intellij.filePropertyPusher,5,1 18 38 40 93
+com.intellij.fileTemplateGroup,5,8 59 70 89 98
+com.intellij.fileTypeDetector,5,9 31 48 93 100
+com.intellij.headlessRenamePsiElementProcessor,5,8 14 39 44 93
+com.intellij.ide.dynamicPluginVetoer,5,18 74 76 82 87
+com.intellij.inline.completion.provider,5,2 9 17 49 56
+com.intellij.lang.rearranger,5,18 19 38 73 93
+com.intellij.languageInjectionPerformer,5,8 12 35 39 93
+com.intellij.methodNavigationOffsetProvider,5,38 40 73 93 100
+com.intellij.methodReferencesSearch,5,8 18 76 77 93
+com.intellij.microservices.urlResolverFactory,5,32 38 46 50 100
+com.intellij.multiLangCommenter,5,19 29 38 46 61
+com.intellij.openapi.vcs.ui.cloneDialog.VcsCloneDialogExtension,5,12 13 20 36 58
+com.intellij.platform.backend.documentation.inlineDocumentationProvider,5,8 18 32 52 93
+com.intellij.problemHighlightFilter,5,8 18 70 93 100
+com.intellij.projectStructureDetector,5,15 18 40 93 96
+com.intellij.projectTaskRunner,5,8 18 70 93 96
+com.intellij.projectView.externalLibraries.workspaceModelNodesProvider,5,8 38 73 79 100
+com.intellij.readerModeMatcher,5,2 11 15 73 100
+com.intellij.resolveScopeProvider,5,8 18 38 90 93
+com.intellij.scratch.rootType,5,9 25 40 50 96
+com.intellij.search.topHitProvider,5,8 18 28 38 57
+com.intellij.selectInTarget,5,59 70 78 87 93
+com.intellij.semContributor,5,32 46 59 93 100
+com.intellij.statistics.collectorExtension,5,17 38 48 73 78
+com.intellij.themeMetadataProvider,5,1 20 31 67 82
+com.intellij.xml.xmlExtension,5,19 38 46 66 70
+org.jetbrains.kotlin.supportsKotlinPluginMode,5,2 16 28 53 89
+org.jetbrains.plugins.terminal.shellExecOptionsCustomizer,5,38 40 73 93 100
+org.jetbrains.plugins.terminal.terminalSettingsProvider,5,38 40 73 93 100
+Git4Idea.GitHttpAuthDataProvider,4,12 13 20 58
+JavaScript.frameworkIndexingHandler,4,19 32 37 38
+JavaScript.moduleReferenceContributor,4,37 38 73 75
+JavaScript.nodeRunConfigurationExtension,4,31 38 48 86
+Pythonid.inspectionExtension,4,29 40 46 82
+Pythonid.visitorFilter,4,1 29 40 46
+com.intellij.actionConfigurationCustomizer,4,8 78 93 100
+com.intellij.actionOnSaveInfoProvider,4,55 62 87 93
+com.intellij.additionalLibraryRootsProvider,4,38 93 96 100
+com.intellij.analyzeStacktraceFilter,4,40 73 96 100
+com.intellij.attachSourcesProvider,4,8 18 70 93
+com.intellij.codeInsight.completion.command.factory,4,8 18 44 93
+com.intellij.codeInsight.fillParagraph,4,35 38 40 100
+com.intellij.compileServer.plugin,4,18 20 70 93
+com.intellij.compiler.task,4,8 18 70 93
+com.intellij.debugger.positionManagerFactory,4,8 18 93 98
+com.intellij.defaultTemplatePropertiesProvider,4,18 19 93 100
+com.intellij.definitionsSearch,4,18 38 40 79
+com.intellij.diff.DiffTool,4,1 3 29 43
+com.intellij.diff.lang.DiffIgnoredRangeProvider,4,8 73 93 100
+com.intellij.duplicates.presentation,4,38 46 73 93
+com.intellij.duplicates.profile,4,38 46 73 93
+com.intellij.executionTargetLanguageRuntimeType,4,40 70 96 100
+com.intellij.externalProjectDataService,4,8 18 72 93
+com.intellij.facetType,4,8 40 46 59
+com.intellij.fileEditor.fileSizeChecker,4,29 38 47 100
+com.intellij.fileType.fileViewProviderFactory,4,8 18 46 93
+com.intellij.fileTypeOverrider,4,10 38 40 96
+com.intellij.filetype.stubBuilder,4,8 18 61 93
+com.intellij.gotoFileContributor,4,34 38 66 70
+com.intellij.gotoTargetRendererProvider,4,34 38 40 96
+com.intellij.headlessRenameSupportedLanguage,4,8 39 44 93
+com.intellij.jbProtocolCommand,4,1 2 17 20
+com.intellij.json.jsonSchemaEnabler,4,24 38 39 62
+com.intellij.lang.refactoringSupport.classMembersRefactoringSupport,4,38 40 73 93
+com.intellij.liveTemplateOptionalProcessor,4,8 38 73 93
+com.intellij.lookup.actionProvider,4,18 73 93 100
+com.intellij.nonProjectFileWritingAccessExtension,4,11 25 38 93
+com.intellij.platform.rpc.applicationRemoteTopicListener,4,1 4 17 40
+com.intellij.platform.rpc.projectRemoteTopicListener,4,1 22 40 93
+com.intellij.predefinedCodeStyle,4,8 38 40 73
+com.intellij.projectViewNestingRulesProvider,4,11 38 79 100
+com.intellij.psi.declarationProvider,4,10 13 35 66
+com.intellij.psi.symbolReferenceProvider,4,10 13 35 93
+com.intellij.psi.treeChangePreprocessor,4,8 38 93 100
+com.intellij.refactoring.moveDirectoryWithClassesHelper,4,8 18 92 93
+com.intellij.referenceImporter,4,38 93 96 100
+com.intellij.sdkType,4,8 40 73 93
+com.intellij.search.projectOptionsTopHitProvider,4,3 28 36 64
+com.intellij.searchEverywhereResultsEqualityProvider,4,8 11 18 93
+com.intellij.statistician,4,8 18 38 93
+com.intellij.testSourcesFilter,4,11 38 96 100
+com.intellij.toolWindowAllowlist,4,25 32 38 70
+com.intellij.troubleInfoCollector,4,4 73 87 100
+com.intellij.usageTargetProvider,4,40 66 70 93
+com.intellij.vcsAnnotationGutterActionProvider,4,12 13 20 53
+com.intellij.vcsCheckinHandlerFactory,4,3 29 36 53
+com.intellij.workspaceModel.customImlComponentNameContributor,4,40 46 70 100
+com.intellij.xdebugger.attachDebuggerProvider,4,8 40 93 100
+com.intellij.xml.xmlSuppressionProvider,4,19 38 66 82
+com.intellij.xml.zenCodingGenerator,4,18 38 46 91
+com.jetbrains.javaScriptDebugAware,4,8 18 19 31
+training.ift.language.extension,4,8 40 93 100
+training.ift.learning.course,4,8 40 93 100
+Git4Idea.gitCurrentBranchPresenter,3,12 13 20
+JavaScript.elementScopeProvider,3,19 32 38
+JavaScript.frameworkSpecificHandler,3,19 37 38
+JavaScript.handlersFactory,3,19 32 38
+JavaScript.importCandidatesFactory,3,19 37 38
+JavaScript.runConfigurationBuilder,3,31 38 69
+JavaScript.testFrameworkDetector,3,38 48 69
+Pythonid.importResolver,3,40 46 82
+Pythonid.pyModuleMembersProvider,3,40 46 61
+Pythonid.typeCheckerExtension,3,40 46 61
+Pythonid.typeProvider,3,40 46 61
+com.intellij.aboutPopupDescriptionProvider,3,4 8 18
+com.intellij.actionOnSave,3,40 55 62
+com.intellij.activityTracker,3,38 73 100
+com.intellij.annotatedElementsSearch,3,8 18 93
+com.intellij.annotationSupport,3,8 18 93
+com.intellij.appStarter,3,17 23 82
+com.intellij.applicationInitializedListener,3,1 17 45
+com.intellij.checkoutProvider,3,3 36 64
+com.intellij.codeBlockSupportHandler,3,18 40 71
+com.intellij.codeInsight.delegateMethods,3,18 38 93
+com.intellij.codeInsight.inlayActionHandler,3,8 40 93
+com.intellij.codeInspection.InspectionExtension,3,73 93 100
+com.intellij.codeStyleSettingsModifier,3,34 62 73
+com.intellij.codeUsageScopeOptimizer,3,8 18 93
+com.intellij.compiler.isUpToDateCheckConsumer,3,8 18 93
+com.intellij.completion.ml.ranking.features.policy,3,18 38 96
+com.intellij.completion.plainTextSymbol,3,8 18 93
+com.intellij.constantExpressionEvaluator,3,8 18 93
+com.intellij.controlFlowProvider,3,38 40 100
+com.intellij.createDirectoryCompletionContributor,3,12 18 70
+com.intellij.customPasteProvider,3,1 13 35
+com.intellij.customUsageSearcher,3,18 38 46
+com.intellij.deadCode,3,8 18 93
+com.intellij.debugger.compoundRendererProvider,3,8 18 93
+com.intellij.debugger.jvmSmartStepIntoHandler,3,8 18 93
+com.intellij.debugger.simplePropertyGetterProvider,3,8 18 93
+com.intellij.debugger.sourcePositionHighlighter,3,8 18 93
+com.intellij.debugger.sourcePositionProvider,3,8 18 93
+com.intellij.debugger.syntheticProvider,3,8 18 93
+com.intellij.debuggerEditorTextProvider,3,8 18 93
+com.intellij.directClassInheritorsSearch,3,8 18 93
+com.intellij.dynamicActionConfigurationCustomizer,3,28 58 67
+com.intellij.editor.backspaceModeOverride,3,39 40 90
+com.intellij.editorFileSwapper,3,8 18 93
+com.intellij.editorFloatingToolbarProvider,3,8 22 93
+com.intellij.environmentKeyProvider,3,38 73 93
+com.intellij.errorQuickFixProvider,3,1 8 93
+com.intellij.exceptionFilter,3,8 18 93
+com.intellij.externalExecutionAware,3,8 18 67
+com.intellij.externalIconProvider,3,18 70 96
+com.intellij.externalSystemTaskNotificationListener,3,8 15 18
+com.intellij.fileDropHandler,3,29 32 35
+com.intellij.filetype.decompiler,3,8 18 93
+com.intellij.flipCommaIntention.flipper,3,38 93 100
+com.intellij.globalIndexFilter,3,8 38 96
+com.intellij.groupConfigurable,3,29 40 76
+com.intellij.ignoredFileProvider,3,32 35 38
+com.intellij.importBlockRangeProvider,3,8 73 93
+com.intellij.inspectionElementsMerger,3,38 40 93
+com.intellij.internal.statistic.libraryUsageImportProcessor,3,8 18 93
+com.intellij.jarRepositoryAuthenticationDataProvider,3,8 20 93
+com.intellij.java.elementFinder,3,14 18 93
+com.intellij.java.shortNamesCache,3,8 18 93
+com.intellij.json.jsonLikePsiWalkerFactory,3,24 38 39
+com.intellij.jvm.declarationSearcher,3,8 18 93
+com.intellij.keymapExtension,3,1 67 93
+com.intellij.lang.logicalStructureElementsProvider,3,59 76 93
+com.intellij.lang.sliceProvider,3,8 73 93
+com.intellij.lang.tokenSeparatorGenerator,3,18 34 40
+com.intellij.lang.treePatcher,3,29 38 93
+com.intellij.liveTemplateSubstitutor,3,9 38 93
+com.intellij.lookup.usageDetails,3,17 38 78
+com.intellij.microservices.endpointsSidePanelProvider,3,32 50 54
+com.intellij.moduleRendererFactory,3,1 54 100
+com.intellij.orderEnumerationHandlerFactory,3,18 38 70
+com.intellij.overridingMethodsSearch,3,8 18 93
+com.intellij.pathMacroFilter,3,73 87 93
+com.intellij.platform.lang.lsWidget.itemsProvider,3,11 38 62
+com.intellij.platform.lsp.integrationProvider,3,19 38 40
+com.intellij.plugins.watcher.consumer,3,38 83 100
+com.intellij.polySymbols.context,3,19 38 46
+com.intellij.pom.declarationSearcher,3,19 39 93
+com.intellij.presentationProvider,3,25 59 76
+com.intellij.profiler.statistics.profilerStatisticsAllowedList,3,46 93 100
+com.intellij.project.converterProvider,3,9 18 100
+com.intellij.projectCustomDataSynchronizer,3,73 93 100
+com.intellij.projectFileScanner,3,8 38 83
+com.intellij.projectImportProvider,3,18 70 93
+com.intellij.projectOpenProcessor,3,18 70 96
+com.intellij.properties.implicitPropertyUsageProvider,3,44 59 70
+com.intellij.psi.implicitReferenceProvider,3,8 11 93
+com.intellij.refactoring.helper,3,8 18 93
+com.intellij.refactoring.moveClassHandler,3,8 18 93
+com.intellij.refactoring.moveMemberHandler,3,8 18 93
+com.intellij.resolveScopeEnlarger,3,8 18 93
+com.intellij.searchEverywhereContributor,3,1 39 54
+com.intellij.serviceViewContributor,3,9 23 25
+com.intellij.severitiesProvider,3,42 93 100
+com.intellij.spellchecker.dictionary.runtimeDictionaryProvider,3,40 42 95
+com.intellij.statistics.gotItTooltipAllowlist,3,1 38 100
+com.intellij.templateCompletionProcessor,3,61 73 93
+com.intellij.testGenerator,3,8 18 93
+com.intellij.toolWindowExtractorMode,3,38 40 70
+com.intellij.trafficLightRendererContributor,3,8 18 100
+com.intellij.uiDataRule,3,1 11 93
+com.intellij.usageFilteringRuleProvider,3,38 73 100
+com.intellij.useScopeOptimizer,3,8 38 100
+com.intellij.vcs,3,3 36 64
+com.intellij.vcs.changeListDecorator,3,36 84 93
+com.intellij.vcsPopupProvider,3,3 36 64
+com.intellij.webBrowserUrlProvider,3,73 87 100
+org.jetbrains.idea.maven.importing.afterImportConfigurator,3,8 70 72
+org.jetbrains.idea.maven.importing.workspaceConfigurator,3,8 18 70
+org.jetbrains.plugins.gradle.projectResolve,3,8 18 72
+org.jetbrains.plugins.terminal.localTerminalCustomizer,3,1 2 94
+org.jetbrains.uast.generate.uastCodeGenerationPlugin,3,8 18 93
+org.jetbrains.uast.uastLanguagePlugin,3,8 18 93
+training.ifs.suggesterSupport,3,8 40 93
+Git4Idea.gitBranchReviewPresenter,2,12 13
+Git4Idea.gitPushNotificationCustomizer,2,12 13
+JavaScript.JsonSchema.ContentAwareSchemaFileProvider,2,32 50
+JavaScript.analysisHandlersFactory,2,19 38
+JavaScript.dialectSpecificHandlersFactory,2,19 38
+JavaScript.importModulePathStrategy,2,19 38
+JavaScript.intentionAndInspectionFilter,2,19 32
+JavaScript.jsxCopyPasteActionsProvider,2,37 38
+JavaScript.jsxImplementation,2,37 38
+JavaScript.languageServiceProvider,2,19 38
+JavaScript.moduleExportsProvider,2,19 38
+JavaScript.predefinedLibraryProvider,2,32 38
+JavaScript.scanningFileListenerContributor,2,19 38
+JavaScript.typeScriptCompilerTypeFilter,2,19 38
+JavaScript.unresolvedReferenceErrorUpdater,2,37 38
+Pythonid.breakpointHandler,2,29 46
+Pythonid.canonicalPathProvider,2,40 46
+Pythonid.consoleOptionsProvider,2,40 46
+Pythonid.customClassStubType,2,40 46
+Pythonid.dialectsTokenSetContributor,2,40 46
+Pythonid.implicitAsyncContext,2,29 40
+Pythonid.importCandidateProvider,2,40 46
+Pythonid.keywordArgumentProvider,2,40 46
+Pythonid.knownDecoratorProvider,2,40 46
+Pythonid.pep8ProblemSuppressor,2,40 46
+Pythonid.pyClassMembersProvider,2,40 46
+Pythonid.pyDataclassParametersProvider,2,40 46
+Pythonid.pyReferenceResolveProvider,2,40 46
+Pythonid.pyRootTypeProvider,2,40 46
+Pythonid.pyiStubSuppressor,2,40 46
+Pythonid.pythonCommandLineTargetEnvironmentProvider,2,46 58
+Pythonid.pythonDebugBackendRunner,2,40 46
+Pythonid.pythonSdkReadOnlyProvider,2,40 46
+Pythonid.runConfigurationExtension,2,46 58
+RemoteRun.sshConnectionProvider,2,46 67
+cidr.debugger.languageSupport,2,8 96
+com.goide.runConfigurationExtension,2,58 100
+com.intellij.ai.pasteConvertVetoer,2,1 18
+com.intellij.allOverridingMethodsSearch,2,18 93
+com.intellij.changeSignature.usageProvider,2,8 93
+com.intellij.chatContextProvider,2,1 18
+com.intellij.chatIntentionCandidateProvider,2,1 18
+com.intellij.classInheritorsSearch,2,18 93
+com.intellij.classesWithAnnotatedMembersSearch,2,8 93
+com.intellij.codeContextAttachmentsProvider,2,1 18
+com.intellij.codeContextProvider,2,1 18
+com.intellij.codeInsight.blockingMethodChecker,2,8 93
+com.intellij.codeInsight.codeVision.settings.defaults,2,83 93
+com.intellij.codeInsight.completion.intention.offset.provider,2,8 93
+com.intellij.codeInsight.containerProvider,2,40 93
+com.intellij.codeInsight.declarativeInlayProviderCustomSettingsProvider,2,8 93
+com.intellij.codeInsight.externalLibraryResolver,2,14 93
+com.intellij.codeInsight.inlayProviderFactory,2,11 56
+com.intellij.codeInsight.surroundWithRangeAdjuster,2,8 93
+com.intellij.codeStyle.ReferenceAdjuster,2,18 93
+com.intellij.colorProvider,2,15 93
+com.intellij.compilableFileTypesProvider,2,18 93
+com.intellij.compiler.buildIssueContributor,2,18 70
+com.intellij.compiler.updateResourcesBuildContributor,2,70 93
+com.intellij.completion.preselectionBehaviourProvider,2,38 100
+com.intellij.concatenationAwareInjector,2,89 93
+com.intellij.configuration.ModuleStructureExtension,2,70 93
+com.intellij.consoleHistoryModelProvider,2,40 96
+com.intellij.copyright.variablesProvider,2,18 93
+com.intellij.cron.cronExpressionProvider,2,12 25
+com.intellij.css.inclusionContext,2,19 37
+com.intellij.customPropertyScopeProvider,2,77 93
+com.intellij.customScopesProvider,2,93 100
+com.intellij.daemon.tooltipActionProvider,2,38 56
+com.intellij.database.connectionInterceptor,2,25 58
+com.intellij.database.dataSourceDetector,2,46 59
+com.intellij.dataflowIRProvider,2,8 93
+com.intellij.debugger.dfaAssistProvider,2,8 93
+com.intellij.debugger.dumpItemsProvider,2,8 93
+com.intellij.debugger.extraSteppingFilter,2,8 18
+com.intellij.debugger.hotSwapSourceChangeCompatibilityCheckerProvider,2,8 93
+com.intellij.debugger.javaBreakpointHandlerFactory,2,8 18
+com.intellij.debugger.jvmBreakpointInstrumentationProvider,2,8 93
+com.intellij.debugger.nodeNameAdjuster,2,18 93
+com.intellij.debugger.nodeRenderer,2,18 98
+com.intellij.debuggerClassFilterProvider,2,8 18
+com.intellij.disabledIndentRangesProvider,2,18 73
+com.intellij.docker.remote.dockerComposeCredentialsEditorLanguageContribution,2,46 86
+com.intellij.docker.remote.dockerCredentialsEditorLanguageContribution,2,46 86
+com.intellij.dom.converter,2,59 93
+com.intellij.dom.extender,2,59 70
+com.intellij.dom.fileMetaData,2,70 89
+com.intellij.dynamicApplicationInitializedListener,2,4 27
+com.intellij.editor.injectedFileChangesHandlerProvider,2,73 93
+com.intellij.editorFactoryMouseListener,2,1 73
+com.intellij.editorTabColorProvider,2,1 98
+com.intellij.elementSignatureProvider,2,93 98
+com.intellij.embeddedTokenHighlighter,2,11 38
+com.intellij.embeddedTokenTypesProvider,2,32 38
+com.intellij.equivalenceDescriptorProvider,2,38 73
+com.intellij.eslint.ruleMappersFactory,2,19 62
+com.intellij.executionTargetType,2,9 67
+com.intellij.executor,2,98 100
+com.intellij.externalSystemConfigurationHandler,2,55 93
+com.intellij.externalSystemCrcCalculator,2,18 100
+com.intellij.externalSystemUnlinkedProjectAware,2,18 70
+com.intellij.externalWorkspaceDataService,2,18 93
+com.intellij.featureStatisticsBundle,2,29 59
+com.intellij.fileDocumentSynchronizationVetoer,2,2 100
+com.intellij.fileIconPatcher,2,93 98
+com.intellij.generation.toStringClassFilter,2,18 93
+com.intellij.generation.topLevelFactory,2,18 93
+com.intellij.hierarchy.referenceProcessor,2,8 93
+com.intellij.history.activityPresentationProvider,2,1 64
+com.intellij.html.attributeValueProvider,2,19 37
+com.intellij.html.embeddedContentSupport,2,19 38
+com.intellij.html.scriptContentProvider,2,38 91
+com.intellij.iconLayerProvider,2,92 93
+com.intellij.ideRootPaneNorth,2,28 82
+com.intellij.ideolog.blackListFilterClassProvider,2,1 47
+com.intellij.include.provider,2,19 38
+com.intellij.indexPatternSearch,2,8 96
+com.intellij.indexingFlavor,2,38 93
+com.intellij.inlineCompletionLineRendererCustomization,2,17 29
+com.intellij.inspectionCustomComponent,2,73 93
+com.intellij.intentionMenuContributor,2,1 32
+com.intellij.intentionsOrderProvider,2,38 93
+com.intellij.itemPresentationProvider,2,8 93
+com.intellij.java.errorFixProvider,2,14 93
+com.intellij.java.programPatcher,2,18 93
+com.intellij.javaCoverageEngineExtension,2,8 18
+com.intellij.javaMainMethodProvider,2,8 18
+com.intellij.javascript.json.schema.provider,2,38 62
+com.intellij.jps.plugin,2,8 93
+com.intellij.json.catalog.exclusion,2,9 25
+com.intellij.jvm.logging,2,14 93
+com.intellij.lang.documentation.syntaxHighlightingHandlerFactory,2,38 73
+com.intellij.lang.documentationFixer,2,38 93
+com.intellij.lang.documentationStubProvider,2,18 93
+com.intellij.lang.floatingToolbarCustomizer,2,1 18
+com.intellij.lang.indentStrategy,2,73 100
+com.intellij.lang.inferredAnnotationProvider,2,14 93
+com.intellij.lang.jsgraphql.errorFilter,2,32 79
+com.intellij.lang.jvm.actions.jvmElementActionsFactory,2,8 93
+com.intellij.lang.jvm.annotationPackageSupport,2,14 93
+com.intellij.lang.logicalStructureTreeElementProvider,2,8 93
+com.intellij.lang.psiAugmentProvider,2,14 93
+com.intellij.lang.structureViewExtension,2,14 38
+com.intellij.languageCompilerRefAdapter,2,8 93
+com.intellij.liveTemplatePreprocessor,2,18 40
+com.intellij.longLineInspectionPolicy,2,35 93
+com.intellij.mcpServer.mcpToolsProvider,2,23 66
+com.intellij.mcpServer.projectDependenciesProvider,2,23 38
+com.intellij.metaLanguageProvider,2,19 93
+com.intellij.methodImplementor,2,18 93
+com.intellij.microservices.clientGenerator,2,32 38
+com.intellij.microservices.urlInlayAction,2,32 54
+com.intellij.microservices.urlInlayLanguagesProvider,2,93 100
+com.intellij.minimapInteractionPolicy,2,29 40
+com.intellij.ml.inline.completion.cloudLanguageGroupAffiliation,2,17 18
+com.intellij.ml.inline.completion.fullLineLanguageGroupAffiliation,2,17 18
+com.intellij.ml.inline.completion.languageGroupsProvider,2,17 18
+com.intellij.ml.inline.completion.nextEditLanguageGroupAffiliation,2,17 18
+com.intellij.ml.llm.classContextBuilder,2,1 18
+com.intellij.ml.llm.completion.cloudLanguageKit,2,17 18
+com.intellij.ml.llm.documentationLongLineFormattingSupport,2,1 18
+com.intellij.ml.llm.documentationSupport,2,1 18
+com.intellij.ml.llm.embeddings.indexer.embeddingIndexEntitiesProvider,2,1 18
+com.intellij.ml.llm.fileContextBuilder,2,1 18
+com.intellij.ml.llm.generateTestsSupport,2,1 18
+com.intellij.ml.llm.java.jvmSuperClassCollector,2,1 18
+com.intellij.ml.llm.methodContextBuilder,2,1 18
+com.intellij.ml.llm.nameSuggestionContextProvider,2,1 18
+com.intellij.ml.llm.nextEdits.backend.commentDetector,2,17 18
+com.intellij.ml.llm.nextEdits.backend.higlighting.based.collector,2,17 18
+com.intellij.ml.llm.nextEdits.backend.importStatementDetector,2,17 18
+com.intellij.ml.llm.nextEdits.backend.suggestionHighlighter,2,17 18
+com.intellij.ml.llm.nextEdits.backend.suggestionProvider,2,1 17
+com.intellij.ml.llm.relatedDeclarationsProvider,2,1 18
+com.intellij.ml.llm.testLibrariesProvider,2,1 18
+com.intellij.ml.llm.variableContextBuilder,2,1 18
+com.intellij.modcompletion.completionItemProvider,2,93 100
+com.intellij.moduleExtension,2,70 93
+com.intellij.newProjectWizard.java.buildSystem,2,70 93
+com.intellij.openTelemetryExporterProvider,2,1 4
+com.intellij.openapi.vcs.changes.actions.diff.ChangeDiffRequestProvider,2,3 29
+com.intellij.openapi.vcs.changes.ui.shareProjectAction,2,12 13
+com.intellij.optionController,2,8 93
+com.intellij.optionsApplicabilityFilter,2,38 93
+com.intellij.outerLanguageRangePatcher,2,29 38
+com.intellij.packageChecker.buildFileProvider,2,18 21
+com.intellij.packageChecker.dependencyModel,2,18 21
+com.intellij.packageDependencies.visitor,2,8 93
+com.intellij.pathReferenceProvider,2,35 38
+com.intellij.platform.lsp.documentAdapter,2,29 38
+com.intellij.pluginInstallationCustomization,2,1 17
+com.intellij.pluginReplacement,2,28 92
+com.intellij.polySymbols.codeCompletionItemCustomizer,2,19 38
+com.intellij.polySymbols.contextSourceProximityProvider,2,38 73
+com.intellij.polySymbols.documentationCustomizer,2,19 38
+com.intellij.polySymbols.inspectionToolMapping,2,19 38
+com.intellij.polySymbols.psiLinkedSymbol,2,19 38
+com.intellij.polySymbols.psiReferenceProvider,2,19 38
+com.intellij.polySymbols.queryConfigurator,2,19 38
+com.intellij.polySymbols.queryScopeContributor,2,19 38
+com.intellij.polySymbols.webTypes,2,19 38
+com.intellij.prettierjs.codeStyleInstaller,2,19 62
+com.intellij.productivityFeaturesProvider,2,29 59
+com.intellij.profiler.javaProfilerStarterExtension,2,70 93
+com.intellij.profiler.profilerConfigurationType,2,93 100
+com.intellij.projectFacetListener,2,8 59
+com.intellij.projectImportBuilder,2,18 70
+com.intellij.projectModelModifier,2,70 93
+com.intellij.projectPathMacroContributor,2,8 70
+com.intellij.projectSdkSetupValidator,2,18 93
+com.intellij.projectStructure.sourceRootEditHandler,2,8 93
+com.intellij.projectTechnologiesChatContextProvider,2,1 18
+com.intellij.projectViewPane,2,82 93
+com.intellij.promptLibrary.customizableAIPrompt,2,1 18
+com.intellij.psi.classFileDecompiler,2,18 93
+com.intellij.rdclient.highlighterModelSupport,2,1 29
+com.intellij.refactoring.codeVisionSupport,2,93 100
+com.intellij.refactoring.inlineHandler,2,8 59
+com.intellij.refactoring.introduceParameterMethodUsagesProcessor,2,8 93
+com.intellij.refactoring.invertBoolean,2,40 93
+com.intellij.refactoring.moveAllClassesInFileHandler,2,18 93
+com.intellij.refactoring.moveInnerClassUsagesHandler,2,8 93
+com.intellij.refactoring.moveInnerHandler,2,8 93
+com.intellij.refactoring.overrideMethodProcessor,2,8 93
+com.intellij.refactoring.pullUpHelperFactory,2,8 93
+com.intellij.refactoring.safeDelete.JavaSafeDeleteDelegate,2,8 93
+com.intellij.referenceInjector,2,59 93
+com.intellij.regExpModifierProvider,2,38 93
+com.intellij.remote.credentialsLanguageContribution,2,46 86
+com.intellij.remote.credentialsType,2,9 67
+com.intellij.remote.customDataContextSerializer,2,29 78
+com.intellij.remote.pathMappingProvider,2,46 67
+com.intellij.remoteServer.deploymentSource.type,2,9 93
+com.intellij.requiredForSmartModeStartupActivity,2,93 100
+com.intellij.roots.watchedRootsProvider,2,93 100
+com.intellij.runConfigurationBeforeRunProviderDelegate,2,9 90
+com.intellij.runConfigurationTargetEnvironmentAdjusterFactory,2,9 46
+com.intellij.runDashboardCustomizer,2,32 93
+com.intellij.runMarkerContributionAdditionalCondition,2,38 90
+com.intellij.safeDelete.importSearcher,2,8 93
+com.intellij.schemeExporter,2,34 92
+com.intellij.scientific.tables.tableDataProviderFactory,2,29 46
+com.intellij.searchEverywhere.itemsProviderFactory,2,39 54
+com.intellij.settingsController,2,4 27
+com.intellij.sharedIndexDumpCommand,2,38 100
+com.intellij.smartPointer.anchorProvider,2,38 93
+com.intellij.spellchecker.dictionary.customDictionaryProvider,2,42 85
+com.intellij.stacktrace.fold,2,59 93
+com.intellij.standardResourceProvider,2,59 70
+com.intellij.statistic.eventLog.eventLoggerProvider,2,1 7
+com.intellij.statistics.actionCustomPlaceAllowlist,2,1 13
+com.intellij.structuralsearch.filterProvider,2,8 18
+com.intellij.structureViewBuilder,2,8 93
+com.intellij.syntax.elementTypeConverter,2,39 93
+com.intellij.syntax.syntaxDefinition,2,39 93
+com.intellij.tasks.repositoryType,2,12 84
+com.intellij.testFramework,2,8 18
+com.intellij.textEditorCustomizer,2,30 35
+com.intellij.themeProvider,2,28 51
+com.intellij.tipAndTrick,2,8 93
+com.intellij.trailingSpacesOptionsProvider,2,29 34
+com.intellij.tree.CustomLanguageASTComparator,2,19 38
+com.intellij.treeCopyHandler,2,18 93
+com.intellij.treeGenerator,2,14 93
+com.intellij.updateAddedFileProcessor,2,8 93
+com.intellij.usageContextPanelProvider,2,8 93
+com.intellij.usageFeaturesProvider,2,8 93
+com.intellij.usageToPsiElementProvider,2,8 93
+com.intellij.usageViewElementsListener,2,35 38
+com.intellij.vcs.branchStateProvider,2,3 64
+com.intellij.vcs.envCustomizer,2,38 40
+com.intellij.vcs.github.gistContentsCollector,2,12 29
+com.intellij.vcs.ignoredFilesHolder,2,36 64
+com.intellij.vcsLogCommitStatusProvider,2,12 20
+com.intellij.vcsRootChecker,2,36 64
+com.intellij.vcsSelectionProvider,2,73 93
+com.intellij.xdebugger.configurableProvider,2,74 100
+com.intellij.xdebugger.customXDescriptorSerializerProvider,2,31 93
+com.intellij.xml.elementDescriptorProvider,2,38 70
+com.intellij.xml.fileNSInfoProvider,2,38 73
+com.intellij.xml.tagNameProvider,2,38 66
+com.intellij.xml.xmlAttributeRenameProvider,2,37 38
+com.intellij.xml.xmlTypedHandlersAdditionalSupport,2,11 38
+com.intellij.xml.zenCodingFilter,2,37 38
+com.intellij.yaml.customStructureViewFactory,2,25 50
+com.jetbrains.php.libraryRoot,2,66 73
+com.jetbrains.php.typeProvider4,2,66 73
+com.jetbrains.plugins.remotesdk.usagesProvider,2,46 86
+com.jetbrains.python.console.runnerFactory,2,40 46
+com.jetbrains.python.debugger.numericContainerPopupCustomizer,2,40 46
+com.jetbrains.python.debugger.pyDebugAsyncioCustomizer,2,40 46
+de.espend.idea.php.annotation.PhpAnnotationCompletionProvider,2,66 88
+de.espend.idea.php.annotation.PhpAnnotationReferenceProvider,2,66 88
+org.intellij.intelliLang.fallbackInjectorSuppressor,2,8 93
+org.intellij.markdown.browserPreviewExtensionProvider,2,1 35
+org.intellij.markdown.markdownCompatibilityChecker,2,30 35
+org.jetbrains.completion.full.line.fullLineLanguageSupport,2,17 18
+org.jetbrains.idea.maven.pluginDescriptor,2,8 70
+org.jetbrains.idea.maven.projectResolutionContributor,2,18 70
+org.jetbrains.idea.reposearch.contributor,2,18 70
+org.jetbrains.javaScriptDebuggerStarter,2,31 46
+org.jetbrains.kotlin.projectPostConfigurator,2,8 59
+org.jetbrains.plugins.notebooks.notebookCellSelectionModelProvider,2,29 30
+org.jetbrains.plugins.notebooks.notebookCellSelfManagedController,2,29 30
+org.jetbrains.plugins.terminal.openPredefinedTerminalProvider,2,2 67
+org.jetbrains.plugins.terminal.workingDirectoryCustomizer,2,40 100
+org.jetbrains.uast.analysis.uastAnalysisPlugin,2,8 93
+org.jetbrains.webServerFileHandler,2,31 73
+react.projectGeneratorProvider,2,37 75
+Educational.AIOptionsProvider,1,82
+Educational.aiHintsProcessor,1,82
+Educational.checkListener,1,82
+Educational.communitySubmissionsProvider,1,82
+Educational.compatibilityProvider,1,82
+Educational.configurator,1,82
+Educational.courseMetadataProcessor,1,82
+Educational.courseViewPaneCustomization,1,82
+Educational.coursesPlatformProviderFactory,1,82
+Educational.gradleRefresher,1,82
+Educational.linkedInPluginConfigurator,1,82
+Educational.mainFileProvider,1,82
+Educational.navigateToConfigEntryForEduFile,1,82
+Educational.optionsProvider,1,82
+Educational.pathMacroProvider,1,82
+Educational.postToGithub,1,82
+Educational.remoteTaskChecker,1,82
+Educational.revertTaskExtension,1,82
+Educational.studyItemRefactoringHandler,1,82
+Educational.submissionsProvider,1,82
+Educational.taskNavigationExtension,1,82
+Educational.xPluginConfigurator,1,82
+Educational.yamlActionsHelper,1,82
+Git4Idea.GitCheckinExplicitMovementProvider,1,8
+Git4Idea.gitFetchHandler,1,12
+Git4Idea.gitPostUpdateHandler,1,1
+Git4Idea.gitProtectedBranchProvider,1,12
+Git4Idea.gitRepositoryHostingService,1,12
+Git4Idea.instantGitTokenProvider,1,20
+IdeaVIM.backendPasteAwaiter,1,22
+IdeaVIM.chatInputProvider,1,22
+IdeaVIM.clionNovaProvider,1,22
+IdeaVIM.gitExecutableLocator,1,22
+IdeaVIM.internal.diffTabFiles,1,22
+IdeaVIM.internal.disabler,1,22
+IdeaVIM.remoteApiResolver,1,22
+IdeaVIM.riderProvider,1,22
+IdeaVIM.vimExtension,1,22
+JavaScript.FlowJSAnnotatorCheckerProvider,1,38
+JavaScript.TypeScriptAnnotatorCheckerProvider,1,38
+JavaScript.commonHandlersFactory,1,38
+JavaScript.completionHelper,1,38
+JavaScript.completionPlaceFilter,1,37
+JavaScript.componentUsageProvider,1,19
+JavaScript.elementIndexingDataCalculator,1,38
+JavaScript.frameworkSpecificStructureViewExtension,1,37
+JavaScript.highlightingHandlersFactory,1,38
+JavaScript.iconProvider,1,38
+JavaScript.importCandidatesFilterFactory,1,38
+JavaScript.indexedFileTypeProvider,1,19
+JavaScript.inheritedLanguagesConfigurableProvider,1,19
+JavaScript.jestPackageProvider,1,38
+JavaScript.lang.templates,1,91
+JavaScript.languageServiceQuickFixProvider,1,38
+JavaScript.libraryVersionChecker,1,38
+JavaScript.minifiedFileIndexingProvider,1,73
+JavaScript.nodeModulesIndexableFileNamesProvider,1,38
+JavaScript.resolveHelper,1,38
+JavaScript.runtimeProvider,1,38
+JavaScript.servicePoweredTypeEngineEvaluator,1,38
+JavaScript.smartCompletionContributor,1,38
+JavaScript.spellcheckerProvider,1,38
+JavaScript.testWatchProvider,1,38
+JavaScript.tsConfigCustomizer,1,48
+JavaScript.tsImportResolver,1,19
+JavaScript.tsServiceExtension,1,38
+JavaScript.webBundlerDefinition,1,75
+NodeJS.runConfigurationLocationFilter,1,48
+Perforce.P4ConnectionParametersProvider,1,36
+Pythonid.connectionCredentialsToTargetConfigurationConverter,1,46
+Pythonid.customDecoratorStubType,1,40
+Pythonid.customPackageIdentifier,1,40
+Pythonid.customProcessHandlerProvider,1,46
+Pythonid.customTargetExpressionStubType,1,40
+Pythonid.dataViewPanelFactory,1,46
+Pythonid.dictLiteralPromotionExtension,1,46
+Pythonid.documentationLinkProvider,1,40
+Pythonid.embeddedBrowserProvider,1,40
+Pythonid.evoEnvironmentProvider,1,40
+Pythonid.execService.targetEnvironmentRequestHandler,1,46
+Pythonid.interpreterPresentationProvider,1,40
+Pythonid.interpreterTargetEnvironmentFactory,1,46
+Pythonid.packageInstalledIconProvider,1,40
+Pythonid.projectSdkConfigurationExtension,1,40
+Pythonid.pyBddParametersInspection,1,46
+Pythonid.pyClassInheritorsSearch,1,40
+Pythonid.pyCustomSdkUiProvider,1,46
+Pythonid.pyDependenciesFileProvider,1,40
+Pythonid.pyEnumMemberDeclarationProvider,1,46
+Pythonid.pyLaunchPreparer,1,46
+Pythonid.pyOverridingMethodsSearch,1,40
+Pythonid.pyPregeneratedSkeletonsProvider,1,40
+Pythonid.pyReferenceCustomTargetChecker,1,40
+Pythonid.pyRunToolProvider,1,40
+Pythonid.pySdkProvider,1,40
+Pythonid.pySuperMethodsSearch,1,40
+Pythonid.pyTestConfigurationSelector,1,46
+Pythonid.pyTestFixtureExtension,1,46
+Pythonid.pythonCommandLineEnvironmentProvider,1,46
+Pythonid.pythonDocumentationQuickInfoProvider,1,46
+Pythonid.pythonEnvironmentProvider,1,40
+Pythonid.pythonFlavorProvider,1,40
+Pythonid.pythonPackageManagerProvider,1,40
+Pythonid.pythonSdkFlavor,1,40
+Pythonid.remoteInterpreterManager,1,46
+Pythonid.resolveResultRater,1,40
+Pythonid.runConfigurationEditorExtension,1,40
+Pythonid.scientific.displayMessageHandler,1,46
+Pythonid.statementEffectQuickFixProvider,1,29
+Pythonid.systemPythonProvider,1,40
+Pythonid.targetSupportsFilter,1,46
+Pythonid.templateContextProvider,1,46
+Pythonid.templateLanguageCoreTags,1,46
+Pythonid.templateLanguageSubstitutorDelegate,1,46
+Pythonid.typeEvalTypeEngineProvider,1,40
+Pythonid.typeHintProvider,1,46
+Pythonid.unresolvedReferenceQuickFixProvider,1,29
+RemoteRun.sshTerminalRunnerProvider,1,67
+amazon.q.appFactory,1,49
+amazon.q.codewhisperer.classResolver,1,49
+amazon.q.codewhisperer.importAdder,1,49
+amazon.q.codewhisperer.programmingLanguage,1,49
+amazon.q.connection.pinned.feature,1,49
+amazon.q.credentialProviderFactory,1,49
+amazon.q.sdk.clientCustomizer,1,49
+aws.toolkit.connection.pinned.feature,1,58
+aws.toolkit.core.connection.pinned.feature,1,45
+aws.toolkit.core.credentialProviderFactory,1,45
+aws.toolkit.credentialProviderFactory,1,58
+aws.toolkit.devTools.serviceNode,1,58
+aws.toolkit.executable,1,58
+aws.toolkit.experiment,1,58
+aws.toolkit.explorer.serviceNode,1,58
+aws.toolkit.explorer.treeStructure,1,58
+aws.toolkit.lambda.builder,1,58
+aws.toolkit.lambda.handlerCompletion,1,58
+aws.toolkit.lambda.handlerResolver,1,58
+aws.toolkit.lambda.runtimeGroup,1,58
+aws.toolkit.lambda.sam.imageDebuggerSupport,1,58
+aws.toolkit.lambda.sam.projectWizard,1,58
+aws.toolkit.lambda.sam.runtimeDebugSupport,1,58
+aws.toolkit.sdk.clientCustomizer,1,58
+aws.toolkit.startupAuthFactory,1,58
+aws.toolkit.tool,1,58
+aws.toolkit.toolWindowTab,1,58
+cidr.buildConfigurationProvider,1,96
+cidr.debugger.backendConsoleInjectionHelper,1,96
+cidr.debugger.debugProcessConfigurator,1,96
+cidr.debugger.editorsExtension,1,96
+cidr.debugger.formatters.natvis.provider,1,96
+cidr.debugger.lineBreakpointFileTypesProvider,1,96
+cidr.debugger.valueRendererFactory,1,8
+cn.yiiguxing.plugin.translate.documentation.elementFilter,1,52
+com.chrisrm.idea.MaterialThemeUI.languageAdditionsProvider,1,28
+com.dbn.assistantAdapter,1,98
+com.dbn.assistantModelFactory,1,98
+com.dbn.assistantModelInvoker,1,98
+com.dbn.assistantToolFactory,1,98
+com.dbn.assistantToolFeature,1,98
+com.dbn.cloudConfigProviderHandler,1,98
+com.dbn.dataExportProcessor,1,98
+com.dbn.liquibaseExecutionProcessor,1,98
+com.dbn.objectFactoryAdapter,1,98
+com.dbn.objectFilter,1,98
+com.dbn.objectManagementAdapter,1,98
+com.dbn.objectNavigationInfoProvider,1,98
+com.dbn.objectPropertiesProvider,1,98
+com.dbn.objectSourceCodeAdapter,1,98
+com.dbn.prerequisiteDefinitionProvider,1,98
+com.dbn.prerequisiteRequirementEvaluator,1,98
+com.dbn.presentationProvider,1,98
+com.dbn.userApprovalAdapter,1,98
+com.github.copilot.editorSupport,1,2
+com.github.copilot.languageModelToolProvider,1,2
+com.goide.consoleDecorator,1,100
+com.goide.dfa.api,1,100
+com.goide.dlv.positionConverterFactory,1,100
+com.goide.documentation.additionalDocumentationProvider,1,100
+com.goide.documentation.packageVersionProvider,1,100
+com.goide.execution.defaultTargetEnvironmentProvider,1,100
+com.goide.executorExtension,1,100
+com.goide.fileWatcherBridge,1,100
+com.goide.fileWatcherMigrationHandler,1,100
+com.goide.highlighting.errorAnnotatorSuppressor,1,100
+com.goide.importPathsProvider,1,100
+com.goide.importResolver,1,100
+com.goide.imports.weigher,1,100
+com.goide.importsFilter,1,100
+com.goide.packageFactory,1,100
+com.goide.rootsProvider,1,100
+com.goide.sdk.targetSdkVersionProvider,1,100
+com.goide.sdkProvider,1,100
+com.goide.support,1,100
+com.intellij.OrderRootTypeUI,1,93
+com.intellij.ai.buildErrorContextProvider,1,1
+com.intellij.ai.codeGenerationInteractionProvider,1,1
+com.intellij.ai.convertTransformationsProvider,1,1
+com.intellij.ai.customScriptRunnerProvider,1,1
+com.intellij.ai.findUsagesProvider,1,1
+com.intellij.ai.langPostInsertHandler,1,1
+com.intellij.ai.projectViewLocationProvider,1,1
+com.intellij.ai.psiFeaturesProvider,1,1
+com.intellij.ai.runtimeErrorTraceContextProvider,1,1
+com.intellij.ai.shRunnerProvider,1,1
+com.intellij.ai.testGenerationInteractionProvider,1,1
+com.intellij.aiAssistantConsentExtension,1,1
+com.intellij.aiAssistantInputCompiler,1,1
+com.intellij.aiChatToggleProvider,1,1
+com.intellij.aiDataCollectionExternalSettings,1,1
+com.intellij.aiSearchProvider,1,1
+com.intellij.aiagentextensions.skills.integration,1,1
+com.intellij.aliasingPsiTargetMapper,1,59
+com.intellij.allClassesSearch,1,93
+com.intellij.allowedLogMessage,1,17
+com.intellij.anchorReferenceProvider,1,35
+com.intellij.annotatedPackagesSearch,1,93
+com.intellij.anonymousElementProvider,1,93
+com.intellij.aop.pointcutDescriptor,1,59
+com.intellij.aop.provider,1,59
+com.intellij.applicationActivity,1,8
+com.intellij.assistantKillSwitch,1,1
+com.intellij.assistantScopeProvider,1,1
+com.intellij.authorizationProvider,1,4
+com.intellij.autoHintsSuppressor,1,17
+com.intellij.backedVirtualFileProvider,1,29
+com.intellij.backendServiceViewNavigatableProvider,1,9
+com.intellij.backendServiceViewSelectedItemProvider,1,9
+com.intellij.bidiRegionsSeparator,1,35
+com.intellij.binaryFileSourceProvider,1,93
+com.intellij.bookmarkProvider,1,93
+com.intellij.bspEnvironmentRunnerExtension,1,18
+com.intellij.bspVcsRootExtension,1,18
+com.intellij.buildProgressListenerRegistrar,1,23
+com.intellij.bundledKeymap,1,63
+com.intellij.bundledQuickListsProvider,1,87
+com.intellij.canBeFinal,1,14
+com.intellij.cantBeStatic,1,59
+com.intellij.caretCodeProvider,1,1
+com.intellij.changeListManagerStatusProvider,1,36
+com.intellij.changeSignatureDetector,1,93
+com.intellij.changesGroupingPolicy,1,93
+com.intellij.changesViewContent,1,3
+com.intellij.chatAttachmentEnhancer,1,1
+com.intellij.chatAttachmentRenderer,1,1
+com.intellij.chatCodeSnippetProvider,1,1
+com.intellij.chatContextFilter,1,1
+com.intellij.chatContextItemIdentityExtension,1,1
+com.intellij.chatExampleQueryProvider,1,1
+com.intellij.chatInputDropHandler,1,1
+com.intellij.chatInputFileDropHandler,1,1
+com.intellij.chatInputFileFilter,1,1
+com.intellij.chatIntentionProvider,1,1
+com.intellij.chatMessageHandler,1,1
+com.intellij.chatReferenceCompletionProvider,1,1
+com.intellij.chatUiCodeSnippetLanguageProvider,1,1
+com.intellij.chatUiMessagePartViewExtension,1,1
+com.intellij.chatUiUserMessageTextToHtmlConvertor,1,1
+com.intellij.cherryPicker,1,64
+com.intellij.classTypePointerFactory,1,93
+com.intellij.code.engine.fileFilter,1,1
+com.intellij.code.engine.repomap.everything.everyReferenceProviderFactory,1,1
+com.intellij.code.engine.repomap.imports.importReferenceProviderFactory,1,1
+com.intellij.code.engine.repomap.imports.importResolveProviderFactory,1,1
+com.intellij.codeBlockProvider,1,40
+com.intellij.codeInsight.changeVariableTypeQuickFixProvider,1,93
+com.intellij.codeInsight.completion.command.suffixProvider,1,93
+com.intellij.codeInsight.completion.intention.skipper,1,93
+com.intellij.codeInsight.createFieldFromUsageHelper,1,93
+com.intellij.codeInsight.declarativeInlayProviderFactory,1,40
+com.intellij.codeInsight.folding.collapseBlockHandler,1,93
+com.intellij.codeInsight.implicitSubclassProvider,1,59
+com.intellij.codeInsight.nonBlockingContextChecker,1,8
+com.intellij.codeInsight.parameterHintsExcludeListConfigProvider,1,8
+com.intellij.codeInspection.sourceToSinkProvider,1,93
+com.intellij.codeWithMe.authorizationProvider,1,4
+com.intellij.codeWithMe.serverUrlProvider,1,4
+com.intellij.colorAndFontDescriptorProvider,1,16
+com.intellij.colorAndFontPanelFactory,1,16
+com.intellij.colorPickerListenerFactory,1,74
+com.intellij.commentCompleteHandler,1,18
+com.intellij.commentTokenSetProvider,1,38
+com.intellij.compiler.buildTargetScopeProvider,1,93
+com.intellij.compiler.inspectionValidator,1,59
+com.intellij.completion.frontendFriendlyInsertHandler,1,93
+com.intellij.completion.ml.ranking.policy,1,18
+com.intellij.completion.skip,1,93
+com.intellij.config.inlaySettingsProvider,1,18
+com.intellij.consoleOptionsProvider,1,93
+com.intellij.constructorBodyGenerator,1,93
+com.intellij.contextItemRenderer,1,1
+com.intellij.contextPostProcessorFactory,1,1
+com.intellij.contextRetrieverFactory,1,1
+com.intellij.contextTransformerFactory,1,1
+com.intellij.conversion.rule,1,93
+com.intellij.coursesStorageProvider,1,82
+com.intellij.coverageOptions,1,46
+com.intellij.css.additionalScopeProvider,1,38
+com.intellij.css.classOrIdUsagesProvider,1,38
+com.intellij.css.cssRelatedStylesheetsProvider,1,37
+com.intellij.css.elementDescriptorProvider,1,38
+com.intellij.css.embeddedCssProvider,1,19
+com.intellij.custom.exception.handler,1,14
+com.intellij.customJavadocTagProvider,1,70
+com.intellij.customPushOptionsPanelFactory,1,20
+com.intellij.cutElementMarker,1,87
+com.intellij.daemon.externalAnnotatorsFilter,1,100
+com.intellij.daemon.intentionActionFilter,1,1
+com.intellij.database.datagrid.customToolbarProvider,1,30
+com.intellij.database.datagrid.objectNormalizerProvider,1,30
+com.intellij.database.datagrid.statisticsTableHeaderProvider,1,46
+com.intellij.database.optionProvider,1,25
+com.intellij.database.runConsoleAvailable,1,29
+com.intellij.database.runtimeErrorFixProvider,1,1
+com.intellij.debugger.additionalContextProvider,1,93
+com.intellij.debugger.agentParametersModifier,1,93
+com.intellij.debugger.asyncStackTraceProvider,1,93
+com.intellij.debugger.breakpointThreadDumpCapture,1,93
+com.intellij.debugger.codeFragmentFactory,1,18
+com.intellij.debugger.creationStackTraceProvider,1,8
+com.intellij.debugger.evaluationExpressionConverter,1,8
+com.intellij.debugger.frameExtraVarsProvider,1,18
+com.intellij.debugger.jdiHelperClassLoader,1,93
+com.intellij.debugger.jvmAgentDataCaptureConsumer,1,93
+com.intellij.debugger.jvmBreakpointConsoleNavigationHandler,1,93
+com.intellij.debugger.jvmHotSwapListener,1,93
+com.intellij.debugger.jvmSteppingCommandProvider,1,8
+com.intellij.debugger.specialLineBreakpointCaseProvider,1,93
+com.intellij.debugger.steppingListener,1,93
+com.intellij.deepestSuperMethodsSearch,1,93
+com.intellij.dependencySubstitutionCoordinateContributor,1,93
+com.intellij.diagnostic.freezeListener,1,4
+com.intellij.diagnostic.freezeProfiler,1,93
+com.intellij.diagnostic.specialPathsProvider,1,1
+com.intellij.diagram.changesProvider,1,73
+com.intellij.diff.actions.ShowDiffAction.ExtensionProvider,1,20
+com.intellij.diff.actions.ShowStandaloneDiffAction.ExtensionProvider,1,20
+com.intellij.diff.lang.DiffLangSpecificAdjuster,1,44
+com.intellij.diff.merge.MergeTool,1,29
+com.intellij.diff.merge.conflict.semantic.resolver,1,44
+com.intellij.directoryIndexExcludePolicy,1,38
+com.intellij.docker.connection.configurator,1,9
+com.intellij.docker.containerManagementTool,1,9
+com.intellij.docker.image.completion.provider,1,9
+com.intellij.docker.modelProxyRegistry,1,9
+com.intellij.docker.pull.intention.helper,1,9
+com.intellij.docker.registry.provider,1,9
+com.intellij.docker.registryManagerProxy,1,9
+com.intellij.docker.runConfiguration.pathHandler,1,9
+com.intellij.documentationActionProvider,1,52
+com.intellij.dom.customAnnotationChecker,1,93
+com.intellij.dom.fileDescription,1,59
+com.intellij.dom.gotoSuper,1,70
+com.intellij.dom.implementation,1,59
+com.intellij.dom.uiControlsProvider,1,93
+com.intellij.dynamicContextProvider,1,37
+com.intellij.editChangelistSupport,1,84
+com.intellij.editor.interLineBreakpointConfigurationProvider,1,93
+com.intellij.editor.linePainter,1,92
+com.intellij.editorAppearanceConfigurable,1,73
+com.intellij.editorFactoryMouseMotionListener,1,73
+com.intellij.editorNavigation,1,93
+com.intellij.editorOptionsProvider,1,43
+com.intellij.editorTypedHandler,1,11
+com.intellij.eelEnvironmentInitializer,1,9
+com.intellij.eelMachineResolver,1,9
+com.intellij.elementLookupRenderer,1,93
+com.intellij.elementPreviewProvider,1,31
+com.intellij.encapsulateFields.Helper,1,93
+com.intellij.errorOptionsProvider,1,93
+com.intellij.execution.testDiscoveryVcsHelper,1,93
+com.intellij.expressionConverter,1,93
+com.intellij.externalAnnotationsArtifactsResolver,1,93
+com.intellij.externalSystem.beforeRunTaskImporter,1,93
+com.intellij.externalSystem.debuggerBackend,1,8
+com.intellij.externalSystem.dependencyModifier,1,70
+com.intellij.externalSystem.facetConfigurationImporter,1,59
+com.intellij.externalSystem.modifiableModelsProvider,1,93
+com.intellij.externalSystem.runConfigurationEx,1,93
+com.intellij.externalSystem.runConfigurationImporter,1,93
+com.intellij.externalSystemConfigLocator,1,18
+com.intellij.externalSystemDependencyAnalyzer,1,70
+com.intellij.externalSystemKeymapProvider,1,70
+com.intellij.externalSystemManager,1,18
+com.intellij.externalSystemRecoveryContributor,1,70
+com.intellij.externalSystemSettingsListener,1,18
+com.intellij.externalSystemViewContributor,1,18
+com.intellij.externalTextProvider,1,18
+com.intellij.facetIgnorer,1,40
+com.intellij.favoriteNodeProvider,1,93
+com.intellij.figma.addToChatHandler,1,1
+com.intellij.figma.feedbackActivityCheck,1,1
+com.intellij.figma.mcpInstaller,1,1
+com.intellij.fileBreadcrumbsCollector,1,11
+com.intellij.fileChooserCustomizer,1,9
+com.intellij.fileEditor.textPresentationTransformer,1,29
+com.intellij.fileEncodingProvider,1,34
+com.intellij.fileSystemExplorerCustomization,1,57
+com.intellij.fileTypeFactory,1,95
+com.intellij.filetype.prebuiltStubsProvider,1,96
+com.intellij.findInDirectoryScopeProvider,1,38
+com.intellij.flsConfigurationProvider,1,4
+com.intellij.formatOnSaveOptions.defaultsProvider,1,100
+com.intellij.formatting.caretRestorationDecider,1,93
+com.intellij.formatting.injectedOptions,1,35
+com.intellij.framework.detector,1,59
+com.intellij.framework.type,1,18
+com.intellij.frameworkSupport,1,40
+com.intellij.frontend.splitComponentProvider,1,1
+com.intellij.functionalExpressionSearch,1,93
+com.intellij.gateway.customization.metrics,1,58
+com.intellij.gateway.customization.name,1,58
+com.intellij.gateway.customization.tab,1,58
+com.intellij.generalCodeStyleOptionsProvider,1,34
+com.intellij.generalTroubleInfoCollector,1,18
+com.intellij.generateAccessorProvider,1,93
+com.intellij.genericAuthProvider,1,4
+com.intellij.github.ghShareProjectCompatibilityExtension,1,12
+com.intellij.go.performance.profilerGraphComponentFactory,1,100
+com.intellij.gotoByName.defaultProvider.ignoreLanguage,1,8
+com.intellij.grazie.cloudConnector,1,1
+com.intellij.grazie.disableChecking,1,96
+com.intellij.grazie.grammar.strategy,1,95
+com.intellij.grazie.textChecker,1,42
+com.intellij.gutterMarkPreprocessor,1,100
+com.intellij.heavyBracesHighlighter,1,40
+com.intellij.hierarchy.elementProvider,1,14
+com.intellij.html.codestyle.panel,1,38
+com.intellij.html.htmlScriptInjectionBlocker,1,46
+com.intellij.html.scriptDocumentationProvider,1,38
+com.intellij.html.skipReferenceCheck,1,38
+com.intellij.http.localFileFinder,1,31
+com.intellij.httpClient.addRequestTemplateProvider,1,32
+com.intellij.httpClient.customVariableDeclarationProvider,1,32
+com.intellij.httpClient.debugger,1,73
+com.intellij.httpClient.dynamicVariablesProvider,1,32
+com.intellij.httpClient.embeddedSyntaxHighlighterProvider,1,32
+com.intellij.httpClient.handlerScriptInitializer,1,32
+com.intellij.httpClient.injection.request.customBodyInjector,1,32
+com.intellij.httpClient.injection.request.implicitMimeTypeProvider,1,32
+com.intellij.httpClient.openCollectionExternalProvider,1,32
+com.intellij.httpClient.requestExecutionSupport,1,32
+com.intellij.httpClient.responseCustomPresentation,1,32
+com.intellij.httpClient.scriptBodyBlockProvider,1,32
+com.intellij.httpClient.whatsNewContentProvider,1,32
+com.intellij.iconDescriptionBundle,1,38
+com.intellij.ideolog.defaultLogEditorHighlighterProvider,1,47
+com.intellij.ideolog.dynamicLogFilterServiceClassProvider,1,1
+com.intellij.ideolog.externalPatterns,1,47
+com.intellij.ideolog.ideologContextDetector,1,47
+com.intellij.ignoredFileContentProvider,1,64
+com.intellij.ijent.dashboard.tab,1,27
+com.intellij.implicit.resource.closer,1,14
+com.intellij.implicitClassSearch,1,93
+com.intellij.implicitToStringSearch,1,93
+com.intellij.importFixer,1,17
+com.intellij.importTestOutput,1,93
+com.intellij.inline.completion.editorInsertHandler,1,78
+com.intellij.inline.completion.editorTypeResolver,1,17
+com.intellij.inline.completion.element.manipulator,1,17
+com.intellij.inline.completion.insertActionIdResolver,1,78
+com.intellij.inline.completion.quoteHandlerEx,1,17
+com.intellij.inline.completion.session.logs,1,17
+com.intellij.inline.completion.shortcutHintListener,1,17
+com.intellij.inline.completion.suppress.state.supplier,1,17
+com.intellij.inline.edit.awaiter,1,17
+com.intellij.inlineAiPromptCustomDetector,1,1
+com.intellij.inlineAiPromptDetector,1,1
+com.intellij.inlineCompletionConfigurable,1,17
+com.intellij.inlinePrompt,1,1
+com.intellij.inspectionProblemAddedListener,1,1
+com.intellij.internalHighlightingLayerSupplier,1,1
+com.intellij.jamDeleteHandler,1,93
+com.intellij.java-i18n.i18nizeHandlerProvider,1,77
+com.intellij.java.changeSignature.converter,1,8
+com.intellij.java.consoleDecorator,1,93
+com.intellij.java.createClassActionAvailabilityOverride,1,8
+com.intellij.java.definitions,1,93
+com.intellij.java.effectively.final.fixer,1,93
+com.intellij.java.expressionTypeNullabilityPatcher,1,93
+com.intellij.java.externalAnnotation,1,93
+com.intellij.java.externalAnnotation.locationProvider,1,93
+com.intellij.java.inspection.bulkMethodInfo,1,93
+com.intellij.java.refactoring.chainCallExtractor,1,93
+com.intellij.java.staticMethodNamesCache,1,93
+com.intellij.javaCompilerConfigurationProxy,1,93
+com.intellij.javaExpressionSurrounder,1,93
+com.intellij.javaModuleSearch,1,93
+com.intellij.javaModuleSystem,1,93
+com.intellij.javaee.jpa.entityLineMarkerActionsProvider,1,76
+com.intellij.javaee.jsp.el.customJsfVariableResolver,1,59
+com.intellij.javascript.cssClassNameProvider,1,38
+com.intellij.javascript.cssClassesProcessor,1,38
+com.intellij.javascript.cssDocGenerator,1,38
+com.intellij.javascript.cssFileExtensionProvider,1,38
+com.intellij.javascript.cssIntegrationHelper,1,38
+com.intellij.javascript.cssModuleNameProvider,1,38
+com.intellij.javascript.cssResolveSupport,1,38
+com.intellij.javascript.cssStylesheetDetector,1,38
+com.intellij.javascript.debugger.browserLauncher,1,31
+com.intellij.javascript.debugger.cssSupport,1,31
+com.intellij.javascript.debugger.rpc.hostRequestHandler,1,31
+com.intellij.javascript.extract.interface.extension,1,38
+com.intellij.javascript.introduce.variable.extension,1,38
+com.intellij.javascript.karma.debugSupport,1,69
+com.intellij.javascript.libReferenceSupport,1,38
+com.intellij.javascript.library.externalDefinitionsContributor,1,38
+com.intellij.javascript.nodeCoreSourcesFetcher,1,38
+com.intellij.javascript.nodejs.mochaCoverageSupport,1,48
+com.intellij.javascript.webFileReferenceFileTypeProvider,1,38
+com.intellij.jdkUpdateCheckContributor,1,93
+com.intellij.jinja2.customizationProvider,1,46
+com.intellij.jpa.entityEditorAction.provider,1,76
+com.intellij.jpa.eventDataProvider,1,76
+com.intellij.jpa.languageService,1,76
+com.intellij.jpa.repositoryGenerator,1,76
+com.intellij.jpa.springDataSourceService,1,76
+com.intellij.jpb.beanInjector,1,76
+com.intellij.jpb.dtoDialogProvider,1,76
+com.intellij.jpb.dtoFieldSearcherEp,1,76
+com.intellij.jpb.entityDtoSearcher,1,76
+com.intellij.jpb.errorMessageMutatorEP,1,76
+com.intellij.jpb.errorMessageSuppressorEP,1,76
+com.intellij.jpb.expressionCompletionContributor,1,76
+com.intellij.jpb.hibernateEventProvider,1,76
+com.intellij.jpb.index.dtoProvider,1,76
+com.intellij.jpb.inspectorActionsProvider,1,76
+com.intellij.jpb.inspectorItemLoader,1,76
+com.intellij.jpb.inspectorModelResolver,1,76
+com.intellij.jpb.liquibase.inspectorItemProvider,1,76
+com.intellij.jpb.palette.entityItems,1,76
+com.intellij.jpb.paletteContributor,1,76
+com.intellij.jpb.springAuditingDialogProvider,1,76
+com.intellij.jpb.unresolvedClassReferenceQuickFixProvider,1,76
+com.intellij.jreProvider,1,93
+com.intellij.jsbtFileManagerProvider,1,38
+com.intellij.jsbtService,1,38
+com.intellij.json.customStructureViewFactory,1,50
+com.intellij.json.jsonSchemaGotoDeclarationSuppressor,1,50
+com.intellij.json.jsonStandardComplianceProvider,1,38
+com.intellij.junitPatcher,1,70
+com.intellij.jupyter.cellDataFrameProvider,1,29
+com.intellij.jupyter.core.editor.jupyterRemoteSessionHistoryRetrieverProvider,1,29
+com.intellij.jupyter.core.editor.notebookEditorCreatedCallback,1,29
+com.intellij.jupyter.core.editor.outputs.notebookObjectOutputDataKeyExtractor,1,29
+com.intellij.jupyter.core.editor.outputs.notebookStreamOutputDataKeyExtractor,1,29
+com.intellij.jupyter.core.editor.syntaxHighlighterProvider,1,29
+com.intellij.jupyter.core.fus.tableDataTypeStringValueProvider,1,29
+com.intellij.jupyter.core.jupyter.connections.execution.core.jupyterKernelInterruptHandler,1,29
+com.intellij.jupyter.core.jupyter.connections.execution.core.jupyterServersFactory,1,29
+com.intellij.jupyter.core.jupyter.connections.execution.jupyterCellTaskBuilder,1,29
+com.intellij.jupyter.core.jupyter.csvDropHandler,1,29
+com.intellij.jupyter.core.jupyter.debugger.notificationGroupProvider,1,29
+com.intellij.jupyter.core.jupyter.displayOutputTransformer,1,29
+com.intellij.jupyter.core.jupyter.editorCustomizer,1,29
+com.intellij.jupyter.core.jupyter.nbformat.jupyterNotebookConverter,1,29
+com.intellij.jupyter.core.jupyter.notebookDebugRunnerProvider,1,29
+com.intellij.jupyter.core.jupyter.notebookToolWindowSelector,1,29
+com.intellij.jupyter.core.jupyter.output.error.filters.provider,1,29
+com.intellij.jupyter.core.jupyterEditorActionPromoterExtension,1,29
+com.intellij.jupyter.core.jupyterManagedServerExecutionServiceProvider,1,29
+com.intellij.jupyter.core.jupyterMinimapCellOverlayProvider,1,29
+com.intellij.jupyter.core.jupyterPyHelperProvider,1,29
+com.intellij.jupyter.core.jupyterPythonRemoteFilter,1,29
+com.intellij.jupyter.core.jupyterRuntimeListener,1,29
+com.intellij.jupyter.core.jupyterStructureViewElementsRetriever,1,29
+com.intellij.jupyter.core.jupyterStructureViewFiltersProvider,1,29
+com.intellij.jupyter.core.jupyterTemplateNotebookFileCreator,1,29
+com.intellij.jupyter.core.jupyterThemeChangedListener,1,29
+com.intellij.jupyter.core.jupyterWebViewClientFactory,1,29
+com.intellij.jupyter.core.lang.jupyterDialectProvider,1,29
+com.intellij.jupyter.core.notebookCellLinesEditHelper,1,29
+com.intellij.jupyter.core.notebookEditorRunActionsHandler,1,29
+com.intellij.jupyter.core.notebookLanguageProvider,1,29
+com.intellij.jupyter.core.notebookSessionFactory,1,29
+com.intellij.jupyter.core.notebookSpecification,1,29
+com.intellij.jupyter.core.remote.remoteMetadataUpdater,1,29
+com.intellij.jupyter.core.remote.remoteNotebookCellDropHandler,1,29
+com.intellij.jupyter.core.rfs.jupyterRfsConnectionSetter,1,29
+com.intellij.jupyter.execution.kernel.kernelRunnableFactory,1,29
+com.intellij.jupyter.execution.toolwindow.kernelProcessToolWindowCoordinatorProvider,1,29
+com.intellij.jupyter.jupyterSqlLanguageProvider,1,29
+com.intellij.jupyter.split.common.jupyterConsoleEditorInitializer,1,29
+com.intellij.jupyter.tables.jupyterTableCommandExecutorFactory,1,29
+com.intellij.jvm.exceptionFilter,1,93
+com.intellij.kubernetes.apiProviderProxy,1,25
+com.intellij.kubernetes.deprecatedMonolithActionDelegator,1,25
+com.intellij.kubernetes.helm.customChartSupport,1,25
+com.intellij.kubernetes.helm.goTemplateInfoProvider,1,25
+com.intellij.kubernetes.helm.helmUsageHandler,1,25
+com.intellij.kubernetes.remoteConfigWatcherApi,1,25
+com.intellij.kubernetes.remoteHelmApi,1,25
+com.intellij.kubernetes.remoteLogsApi,1,25
+com.intellij.lang.dumb.mode.supported,1,93
+com.intellij.lang.emacs,1,40
+com.intellij.lang.formatter.alignmentWhitespacePolicy,1,73
+com.intellij.lang.formatter.restriction,1,18
+com.intellij.lang.formatting.extractor,1,93
+com.intellij.lang.implementationTextProcessor,1,73
+com.intellij.lang.java.javaErrorFilter,1,14
+com.intellij.lang.jsgraphql.configCustomLoader,1,79
+com.intellij.lang.jsgraphql.configSearchCustomizer,1,79
+com.intellij.lang.jsgraphql.fileTypeContributor,1,79
+com.intellij.lang.jsgraphql.globalResolveFilter,1,32
+com.intellij.lang.jsgraphql.injectedLanguage,1,79
+com.intellij.lang.jvm.annotations.marker.suppressor,1,93
+com.intellij.lang.jvm.ignoreAnnotationParamSupport,1,14
+com.intellij.lang.jvm.ignoreVariableCanBeFinalSupport,1,14
+com.intellij.lang.jvm.multiReleaseSupport,1,70
+com.intellij.lang.psiElementExternalizer,1,93
+com.intellij.lang.symbolSearchTarget,1,93
+com.intellij.lang.symbolTypeProvider,1,11
+com.intellij.langCodeStyleSettingsContributor,1,100
+com.intellij.languageBundle,1,6
+com.intellij.languageCompilerRefAdapter.directInheritorProvider,1,8
+com.intellij.library.dependencyScopeSuggester,1,93
+com.intellij.library.javaSourceRootDetector,1,93
+com.intellij.library.presentationProvider,1,11
+com.intellij.library.toolWindow,1,76
+com.intellij.libraryDataServiceExtension,1,93
+com.intellij.librarySettingsProvider,1,38
+com.intellij.librarySourcesMismatchSuppressor,1,93
+com.intellij.lineProfilerExtension,1,8
+com.intellij.liquibase.changelogProvider,1,76
+com.intellij.liveTemplateInternalContext,1,38
+com.intellij.llmDiffChangeApplier,1,1
+com.intellij.llmDiffChangeFactory,1,1
+com.intellij.llmInstaller.aiAssistantContentExtension,1,1
+com.intellij.llmInstaller.aiAssistantHubExtension,1,1
+com.intellij.logProvider,1,64
+com.intellij.logsPreprocessor,1,4
+com.intellij.lookup.bottomPanelProvider,1,78
+com.intellij.makefile.runConfigurationCustomizer,1,71
+com.intellij.manifest.parser.provider,1,93
+com.intellij.marketplaceCustomization,1,4
+com.intellij.mcpServer.bundledSkillsProvider,1,1
+com.intellij.mcpServer.elicitationProvider,1,23
+com.intellij.mcpServer.mcpCallOwnerTelemetryProvider,1,1
+com.intellij.mcpServer.mcpToolFilterProvider,1,23
+com.intellij.metaDataContributor,1,59
+com.intellij.microservices.endpointsProjectModel,1,100
+com.intellij.microservices.featuresAvailabilityProvider,1,38
+com.intellij.microservices.jvm.beansProvider,1,59
+com.intellij.microservices.jvm.beansSidePanelProvider,1,59
+com.intellij.microservices.oasSerializationCompatibilityProvider,1,50
+com.intellij.microservices.oasSpecificationProvider,1,50
+com.intellij.microservices.requestNavigator,1,32
+com.intellij.minimapFileSupportPolicy,1,29
+com.intellij.minimapLayerFactory,1,29
+com.intellij.minimapLayerVisibilityPolicy,1,29
+com.intellij.minimapLayoutPolicy,1,29
+com.intellij.minimapTokenRenderPolicy,1,29
+com.intellij.ml.diagnostics.eventsTabHandler,1,17
+com.intellij.ml.diagnostics.feature,1,17
+com.intellij.ml.diagnostics.logDecorator,1,17
+com.intellij.ml.diagnostics.tabProvider,1,17
+com.intellij.ml.inline.completion.additionalCacheController,1,17
+com.intellij.ml.inline.completion.cacheController,1,17
+com.intellij.ml.inline.completion.cacheKeyEditorAttribute,1,17
+com.intellij.ml.inline.completion.cloudCompletionSettingUI,1,17
+com.intellij.ml.inline.completion.completionDescription,1,17
+com.intellij.ml.inline.completion.editorLanguageResolver,1,17
+com.intellij.ml.inline.completion.featureGroupAdapterProvider,1,17
+com.intellij.ml.inline.completion.fullLineCompletionSettingUI,1,17
+com.intellij.ml.inline.completion.languageGroupAffiliationProvider,1,17
+com.intellij.ml.inline.completion.languageGroupFeatureContributor,1,17
+com.intellij.ml.inline.completion.languageGroupShellProvider,1,17
+com.intellij.ml.inline.completion.legacyMigrationStateProvider,1,17
+com.intellij.ml.inline.completion.lookupItemProvider,1,17
+com.intellij.ml.inline.completion.nextEditSettingUI,1,17
+com.intellij.ml.inline.completion.provider.suppressor,1,17
+com.intellij.ml.inline.completion.settingsDependency,1,17
+com.intellij.ml.inline.completion.universalKitTogglerProvider,1,17
+com.intellij.ml.llm.agentAdvancedModeExtension,1,1
+com.intellij.ml.llm.agentAllowedNamesProvider,1,1
+com.intellij.ml.llm.agents.acp.additionalRootsProvider,1,1
+com.intellij.ml.llm.agents.acp.chatAgentExtension,1,1
+com.intellij.ml.llm.agents.acp.ideaMcpTransportProvider,1,1
+com.intellij.ml.llm.agents.contrib.allowedMcpToolNamesProvider,1,1
+com.intellij.ml.llm.agents.contrib.bundledSkillNamesProvider,1,1
+com.intellij.ml.llm.agents.contrib.loggableMcpToolNamesProvider,1,1
+com.intellij.ml.llm.agents.frontend.mermaidRendererProvider,1,1
+com.intellij.ml.llm.agents.termsOfServiceProvider,1,1
+com.intellij.ml.llm.aiAssistantIntention,1,1
+com.intellij.ml.llm.aiAssistantPsiSearchFilter,1,1
+com.intellij.ml.llm.aiaInEditorInterceptor,1,1
+com.intellij.ml.llm.campaignActionHandler,1,1
+com.intellij.ml.llm.changeNavigationProvider,1,1
+com.intellij.ml.llm.chat.agentFinishedListener,1,1
+com.intellij.ml.llm.chat.agentSessionFactory,1,1
+com.intellij.ml.llm.chat.agentsModelServiceProvider,1,1
+com.intellij.ml.llm.chat.chatModeGroupingKeyProvider,1,1
+com.intellij.ml.llm.chat.chatReferenceContributor,1,1
+com.intellij.ml.llm.chat.chatReferenceResolver,1,1
+com.intellij.ml.llm.chat.fileContextAttachmentTextProvider,1,1
+com.intellij.ml.llm.chat.newChatReadinessAwaiter,1,1
+com.intellij.ml.llm.chat.remoteAgentSessionResolver,1,1
+com.intellij.ml.llm.chatInputLanguage.chatInputCommand,1,1
+com.intellij.ml.llm.chatInputLanguage.chatInputCommandsProvider,1,1
+com.intellij.ml.llm.chatInputLanguage.chatInputReferenceExtension,1,1
+com.intellij.ml.llm.chatInputLanguage.completion.aliasContributor,1,1
+com.intellij.ml.llm.chatLabelsProvider,1,1
+com.intellij.ml.llm.chatMessageViewProvider,1,1
+com.intellij.ml.llm.chatPanelComponentProvider,1,1
+com.intellij.ml.llm.classDependenciesProvider,1,1
+com.intellij.ml.llm.codeCompletionUnderCommentSupport,1,1
+com.intellij.ml.llm.codeGeneration.nextEdits.backend.triggerCheck,1,1
+com.intellij.ml.llm.codeSuggestionSupport,1,1
+com.intellij.ml.llm.collectorSubgroupProvider,1,1
+com.intellij.ml.llm.completion.client.auth,1,17
+com.intellij.ml.llm.completion.client.branding,1,17
+com.intellij.ml.llm.completion.client.llmSettings,1,17
+com.intellij.ml.llm.completion.client.localModel,1,17
+com.intellij.ml.llm.completion.client.mellumTransport,1,17
+com.intellij.ml.llm.completion.client.network,1,17
+com.intellij.ml.llm.completion.client.networkError,1,17
+com.intellij.ml.llm.completion.client.privacy,1,17
+com.intellij.ml.llm.completion.clientSelectionStrategy,1,17
+com.intellij.ml.llm.completion.cloud.debounceResolver,1,17
+com.intellij.ml.llm.completion.cloud.settings.completionFeatureOnDisableListener,1,17
+com.intellij.ml.llm.completion.experimentConnector,1,17
+com.intellij.ml.llm.completion.experimentFetcher,1,17
+com.intellij.ml.llm.completion.experimentLanguageMapper,1,17
+com.intellij.ml.llm.completion.gatewayAuthProvider,1,17
+com.intellij.ml.llm.completion.legacyCodeEngineSupport,1,17
+com.intellij.ml.llm.completion.onRemovalTrigger,1,17
+com.intellij.ml.llm.completion.yaml.context.collector,1,17
+com.intellij.ml.llm.completion.yaml.rawEnrichmentTool,1,17
+com.intellij.ml.llm.context.projectDependencyProvider,1,1
+com.intellij.ml.llm.context.usersPromptContextProvider,1,1
+com.intellij.ml.llm.contextDescriptor,1,1
+com.intellij.ml.llm.contextPickerProvider,1,1
+com.intellij.ml.llm.contextPopupContributor,1,1
+com.intellij.ml.llm.core.accountsSettingsPanelProvider,1,1
+com.intellij.ml.llm.core.agentAuthorizationRowProvider,1,1
+com.intellij.ml.llm.core.chat.ui.agentIconService,1,1
+com.intellij.ml.llm.core.chat.ui.agentPopupAdditionDataProvider,1,1
+com.intellij.ml.llm.core.chat.ui.agentPopupEnhancementProvider,1,1
+com.intellij.ml.llm.core.optionsApplicabilityFilter,1,1
+com.intellij.ml.llm.core.thirdPartyAiProviderFeatureSettingsContributor,1,17
+com.intellij.ml.llm.createFileFromSnippetProcessor,1,1
+com.intellij.ml.llm.documentationSource,1,1
+com.intellij.ml.llm.domains.association,1,1
+com.intellij.ml.llm.domains.command,1,1
+com.intellij.ml.llm.domains.ide.contextElementsVisitor,1,1
+com.intellij.ml.llm.domains.provider,1,1
+com.intellij.ml.llm.editor.experimentFetcher,1,17
+com.intellij.ml.llm.embeddings.fileBasedIndexId,1,1
+com.intellij.ml.llm.embeddings.indexSettings,1,1
+com.intellij.ml.llm.embeddings.indexer.customElementLocator,1,1
+com.intellij.ml.llm.embeddings.textEmbeddingsConfiguration,1,1
+com.intellij.ml.llm.errorExplainFilterFactory,1,1
+com.intellij.ml.llm.experimentConnector.byEditorType,1,1
+com.intellij.ml.llm.experimentalFeatureProvider,1,1
+com.intellij.ml.llm.extractComponentSupport,1,1
+com.intellij.ml.llm.featureCollector,1,1
+com.intellij.ml.llm.figma.desktopMcpConfigurator,1,1
+com.intellij.ml.llm.fixWithAiSupport,1,1
+com.intellij.ml.llm.functionCallsConverter,1,1
+com.intellij.ml.llm.github.projectVmAdapter,1,1
+com.intellij.ml.llm.grazie.client.grazieApiClientProvider,1,1
+com.intellij.ml.llm.grazie.client.grazieQuotaClientProvider,1,1
+com.intellij.ml.llm.grazieTaskProvider,1,1
+com.intellij.ml.llm.inlineCompletionModeProvider,1,17
+com.intellij.ml.llm.insights.diff.backend.diffInsightsLanguageKit,1,1
+com.intellij.ml.llm.insights.diff.backend.diffPsiScoringContributor,1,1
+com.intellij.ml.llm.insights.diff.backend.sessionSource,1,1
+com.intellij.ml.llm.insights.diff.frontend.chatOpener,1,1
+com.intellij.ml.llm.insights.featureQuotaConfig,1,1
+com.intellij.ml.llm.insights.insight.diagnostics.tabProvider,1,1
+com.intellij.ml.llm.insights.insightLanguageKit,1,1
+com.intellij.ml.llm.insights.provenanceProvider,1,1
+com.intellij.ml.llm.internalFeedbackDataProvider,1,1
+com.intellij.ml.llm.languageSummaryProvider,1,1
+com.intellij.ml.llm.llmDiffCustomApplierProvider,1,1
+com.intellij.ml.llm.llmLookupContextProvider,1,1
+com.intellij.ml.llm.matterhorn.defaultThemesProvider,1,7
+com.intellij.ml.llm.mcp.allowedToolsProvider,1,1
+com.intellij.ml.llm.messagePartFactory,1,1
+com.intellij.ml.llm.messagePartViewFactory,1,1
+com.intellij.ml.llm.nextEdits.acp.repositoryMetadataProvider,1,17
+com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegateClassifier,1,17
+com.intellij.ml.llm.nextEdits.agent.delegation.backend.delegationTrigger,1,17
+com.intellij.ml.llm.nextEdits.agent.delegation.backend.function.functionDelegationContext,1,17
+com.intellij.ml.llm.nextEdits.availabilityProvider,1,17
+com.intellij.ml.llm.nextEdits.backend.additionalFileIterationFilter,1,17
+com.intellij.ml.llm.nextEdits.backend.autoImportFilter,1,17
+com.intellij.ml.llm.nextEdits.backend.deterministic.inspectionSuppressor,1,17
+com.intellij.ml.llm.nextEdits.backend.experimentConnector,1,17
+com.intellij.ml.llm.nextEdits.backend.experimentFetcher,1,17
+com.intellij.ml.llm.nextEdits.backend.lexerHighlightingFilter,1,17
+com.intellij.ml.llm.nextEdits.backend.recentFileChangesProvider,1,17
+com.intellij.ml.llm.nextEdits.byokHost,1,17
+com.intellij.ml.llm.nextEdits.byokSettingsSection,1,17
+com.intellij.ml.llm.nextEdits.cloudAuthProvider,1,17
+com.intellij.ml.llm.nextEdits.cloudHttpClientLogging,1,17
+com.intellij.ml.llm.nextEdits.frontend.diagnosticsFactory,1,17
+com.intellij.ml.llm.nextEdits.frontend.diffOrderProvider,1,17
+com.intellij.ml.llm.nextEdits.frontend.settingsListener,1,17
+com.intellij.ml.llm.nextEdits.iterationFilterPolicy,1,17
+com.intellij.ml.llm.nextEdits.nesAgentClientSelector,1,17
+com.intellij.ml.llm.nextEdits.onActionTriggerProvider,1,17
+com.intellij.ml.llm.nextEdits.renderingCustomizer,1,17
+com.intellij.ml.llm.nextEdits.sessionPostProcessor,1,17
+com.intellij.ml.llm.nextEdits.stagingProvider,1,17
+com.intellij.ml.llm.nextFile.diagnostics.tabProvider,1,1
+com.intellij.ml.llm.preferableModelProvider,1,1
+com.intellij.ml.llm.privacy.psi.element.is.ai.ignore.blocked.provider,1,1
+com.intellij.ml.llm.privacy.rag.contextPrivacyFilter,1,1
+com.intellij.ml.llm.prompt.usersPromptIdDetector,1,1
+com.intellij.ml.llm.psiElementLanguageNameProvider,1,1
+com.intellij.ml.llm.psiElementPresentationProvider,1,1
+com.intellij.ml.llm.recentFilesSymbolFetcher,1,1
+com.intellij.ml.llm.ruby.completion.proposalTransformerProvider,1,17
+com.intellij.ml.llm.ruby.rubyMethodTypePromptPresentationProvider,1,1
+com.intellij.ml.llm.runtimeTextPostprocessor,1,1
+com.intellij.ml.llm.settings.featureSettings,1,1
+com.intellij.ml.llm.settings.insightsSettingsContentProvider,1,1
+com.intellij.ml.llm.settings.nextFileSettingsContentProvider,1,1
+com.intellij.ml.llm.shareFeedbackExtension,1,1
+com.intellij.ml.llm.stubMethodDetector,1,1
+com.intellij.ml.llm.suggestMethodRequestFactory,1,1
+com.intellij.ml.llm.suggestRefactoringSupport,1,1
+com.intellij.ml.llm.testFrameworkInstructionsProvider,1,1
+com.intellij.ml.llm.thirdPartyAIProvider,1,1
+com.intellij.mlCompletionFeaturesCollector,1,17
+com.intellij.modCommandCopyHandler,1,8
+com.intellij.modcompletion.completionItemFilter,1,14
+com.intellij.modelScopeItemPresenter,1,100
+com.intellij.module.workingDirectoryProvider,1,70
+com.intellij.multiRoutingFileSystemBackend,1,9
+com.intellij.multipleRunLocationsProvider,1,8
+com.intellij.naming.convention.class,1,93
+com.intellij.naming.convention.field,1,93
+com.intellij.naming.convention.method,1,93
+com.intellij.newFileActionCategoryHandler,1,93
+com.intellij.newProjectWizard.generator,1,93
+com.intellij.newProjectWizard.groovy.buildSystem,1,70
+com.intellij.newProjectWizard.kotlin.buildSystem,1,8
+com.intellij.newProjectWizard.language,1,96
+com.intellij.newProjectWizard.scala.buildSystem,1,18
+com.intellij.newRdCompletionVeto,1,13
+com.intellij.notebooks.ui.cellCaretTracker,1,30
+com.intellij.notificationSound,1,93
+com.intellij.openapi.projectRoots.externalJavaConfigurationMissingAction,1,93
+com.intellij.openapi.projectRoots.externalJavaConfigurationProvider,1,93
+com.intellij.openapi.vcs.changes.actions.diff.ChangeDiffViewerWrapperProvider,1,3
+com.intellij.openapi.vcs.changes.ui.filePathIconProvider,1,57
+com.intellij.openapi.vcs.impl.LocalLineStatusTrackerProvider,1,29
+com.intellij.openapi.vcs.ui.commitOptionsDialogExtension,1,1
+com.intellij.orderRootType,1,93
+com.intellij.orm.ormUnitsProvider,1,76
+com.intellij.outOfSourcesChecker,1,93
+com.intellij.overrideImplementsAnnotationsHandler,1,93
+com.intellij.packageChecker.forwardDependenciesResolver,1,21
+com.intellij.packageChecker.vulnerableDependenciesTabNavigator,1,21
+com.intellij.packageDirectoryProvider,1,93
+com.intellij.packageGroupRuleProvider,1,100
+com.intellij.packaging.artifactPropertiesProvider,1,93
+com.intellij.packaging.artifactType,1,93
+com.intellij.packaging.sourceItemProvider,1,93
+com.intellij.pathMacroContributor,1,70
+com.intellij.pathMacroExpandableProtocol,1,73
+com.intellij.patternDialectProvider,1,93
+com.intellij.persistence.manipulatorsProvider,1,59
+com.intellij.persistence.packagesProvider,1,59
+com.intellij.php.docTagParserExtension,1,73
+com.intellij.phpDeadCode,1,73
+com.intellij.platform.backend.documentation.lookupElementTargetProvider,1,40
+com.intellij.platform.dap.debugAdapterSupportProvider,1,29
+com.intellij.platform.dap.launchArgumentsProvider,1,29
+com.intellij.platform.dartlsp.serverSupportProvider,1,11
+com.intellij.platform.ide.welcomeScreenContentProvider,1,100
+com.intellij.platform.ide.welcomeScreenCustomTabProvider,1,1
+com.intellij.platform.ide.welcomeScreenFeatureUi,1,100
+com.intellij.platform.ide.welcomeScreenRightTabBannerProvider,1,100
+com.intellij.platform.lsp.serverSupportProvider,1,58
+com.intellij.pluginManagementPolicy,1,4
+com.intellij.pluginRepositoryAuthProvider,1,4
+com.intellij.pluginSuggestionNotificationProvider,1,38
+com.intellij.pluginWithFreeTierEditorNotificationProvider,1,19
+com.intellij.plugins.dependencyAnalysis.projectAnalyzer,1,18
+com.intellij.plugins.watcher.dependency.finder,1,38
+com.intellij.plugins.watcher.filterFactory,1,100
+com.intellij.plugins.watcher.isCustomCondition,1,74
+com.intellij.plugins.watcher.output.handler,1,38
+com.intellij.plugins.watcher.suppressor,1,38
+com.intellij.pluginsViewCustomizer,1,4
+com.intellij.polySymbols.declarationProvider,1,19
+com.intellij.polySymbols.enableInLanguage,1,38
+com.intellij.polySymbols.framework,1,19
+com.intellij.polySymbols.highlightingCustomizer,1,38
+com.intellij.polySymbols.matchCustomizerFactory,1,38
+com.intellij.polySymbols.psiReferenceCacheInfoProvider,1,38
+com.intellij.polySymbols.queryResultsCustomizerFactory,1,19
+com.intellij.polySymbols.threadLocalCacheKeyProvider,1,38
+com.intellij.polySymbols.webTypes.filter,1,19
+com.intellij.polySymbols.webTypes.symbolTypeSupportFactory,1,38
+com.intellij.portForwarding.containerPortForwardingCollector,1,9
+com.intellij.printOption,1,93
+com.intellij.profiler.api.ProfilerDumpParserProvider,1,93
+com.intellij.profiler.api.attachProfilerProvider,1,93
+com.intellij.profiler.callTreeFilterProvider,1,93
+com.intellij.profiler.clion.navigatableSymbolSearcher,1,96
+com.intellij.profiler.clion.profilerEnvironmentHostProvider,1,96
+com.intellij.profiler.clion.profilerPresentationGroup,1,96
+com.intellij.profiler.clion.profilerRunChecker,1,96
+com.intellij.profiler.diff.profilerCallStackElementsCombiner,1,93
+com.intellij.profiler.executor,1,46
+com.intellij.profiler.performanceHints.listener,1,100
+com.intellij.profiler.profilerConfigurationsMigrator,1,93
+com.intellij.project.view.pane.model.backend,1,93
+com.intellij.projectCloseHandler,1,53
+com.intellij.projectPaneSelectableFileContributor,1,29
+com.intellij.projectTemplate,1,93
+com.intellij.projectTemplateFileProcessor,1,70
+com.intellij.projectTemplateParameterFactory,1,93
+com.intellij.projectTemplateProviderNew,1,58
+com.intellij.projectWizard.projectCategory,1,93
+com.intellij.properties.alphaUnsortedInspectionSuppressor,1,59
+com.intellij.properties.files.provider,1,44
+com.intellij.propertyAccessorDetector,1,14
+com.intellij.protobuf.codeImplementationSearcher,1,61
+com.intellij.protobuf.fileResolveProvider,1,61
+com.intellij.protobuf.generatedCodeConverterProvider,1,32
+com.intellij.protobuf.schemaProvider,1,61
+com.intellij.provisionedServiceRegistry,1,4
+com.intellij.proxySettingsOverrideProvider,1,4
+com.intellij.psi.batchReferenceProcessingSuppressor,1,8
+com.intellij.psi.clsCustomNavigationPolicy,1,8
+com.intellij.psi.treeChangeListener,1,18
+com.intellij.pushSupport,1,64
+com.intellij.python.community.common.toolToIconMapper,1,40
+com.intellij.python.dap.run.debugpyConfigProvider,1,46
+com.intellij.python.django.logicalStructureCodeGenerator,1,1
+com.intellij.python.endpoints.webStructureActionBuilder,1,46
+com.intellij.python.lsp.notebookLanguageResolver,1,29
+com.intellij.python.lsp.typeEngineConfigurable,1,40
+com.intellij.python.processOutput.common.processOutputIconMapping,1,40
+com.intellij.python.profiler.PythonProfilerCustomizer,1,46
+com.intellij.python.pyproject.model.pyprojectmanager,1,40
+com.intellij.python.pytools.configurationSerializerProvider,1,40
+com.intellij.python.pytools.genericPyToolManagerProvider,1,40
+com.intellij.python.pytools.pyTool,1,40
+com.intellij.python.pytools.pyToolFrontend,1,40
+com.intellij.python.typeEngine.frontend,1,40
+com.intellij.rd.extListener,1,1
+com.intellij.rd.solutionExtListener,1,1
+com.intellij.rdclient.fileEditorModelHandler,1,29
+com.intellij.rdclient.highlighterExtensionHandler,1,35
+com.intellij.rdclient.priorityRenameHandler,1,82
+com.intellij.rdserver.fileEditorCreator,1,29
+com.intellij.re.bulk.settings.provider,1,76
+com.intellij.refGraphAnnotator,1,73
+com.intellij.refactoring.introduceParameterObject,1,93
+com.intellij.refactoring.moveClassToInnerHandler,1,93
+com.intellij.refactoring.pushDown,1,93
+com.intellij.referenceProviderType,1,58
+com.intellij.regExpMatcherProvider,1,100
+com.intellij.registry.managed,1,4
+com.intellij.remote.targetAwarePathMappingProvider,1,67
+com.intellij.remoteDev.configureClientHook,1,4
+com.intellij.remoteServer.deploymentConfiguration.stateProvider,1,9
+com.intellij.remoteServer.type,1,9
+com.intellij.rename.inplace.resolveSnapshotProvider,1,93
+com.intellij.rename.symbolRenameTargetFactory,1,35
+com.intellij.renameFileActionProvider,1,93
+com.intellij.retrievalSessionRegistrar,1,1
+com.intellij.rider.build.riderBuildErrorExplainService,1,1
+com.intellij.rider.debugger.evaluation.advice,1,1
+com.intellij.rider.rdclient.breakingWorkflowChangeInterceptor,1,17
+com.intellij.runAnything.commandCustomizer,1,40
+com.intellij.runConfigurationProducerSuppressor,1,18
+com.intellij.runDashboardDefaultTypesProvider,1,32
+com.intellij.runInspectionDialogExtension,1,1
+com.intellij.saveFileAsTemplateHandler,1,93
+com.intellij.scalaBuildSystemChatContextProvider,1,18
+com.intellij.schemeImporter,1,72
+com.intellij.scientific.tables.filterValuePanelCustomizer,1,29
+com.intellij.scientific.tables.tableDataTypeDetector,1,46
+com.intellij.scopeDescriptorProvider,1,93
+com.intellij.scopeParserExtension,1,93
+com.intellij.scratchLanguageFilter,1,93
+com.intellij.sdkEditorAdditionalOptionsProvider,1,40
+com.intellij.searchCandidateBatcher,1,38
+com.intellij.searchEverywhere.tabFactory,1,54
+com.intellij.searchEverywhereMl.searchEverywhereElementKeyProvider,1,1
+com.intellij.searchEverywhereMlContributorReplacement,1,1
+com.intellij.searchEverywhereReorderingService,1,1
+com.intellij.securityProblemsViewSubTab,1,21
+com.intellij.selectionUnquotingFilter,1,38
+com.intellij.settingsEntryPointActionProvider,1,4
+com.intellij.settingsEntryPointIconCustomizer,1,4
+com.intellij.settingsSync.communicatorProvider,1,60
+com.intellij.sharedIndexBundled,1,38
+com.intellij.sharedIndexDownloadExtension,1,20
+com.intellij.shellOccurrencesHighlightingSuppressor,1,78
+com.intellij.smartChatConfiguration,1,1
+com.intellij.smartChatEndpointProvider,1,1
+com.intellij.solutionExplorerCustomization,1,57
+com.intellij.spellchecker.dictionary.checker,1,93
+com.intellij.spring.autodetected.models,1,59
+com.intellij.spring.beanClassLineMarker,1,59
+com.intellij.spring.componentScanExtender,1,59
+com.intellij.spring.conditionalEvaluatorProvider,1,59
+com.intellij.spring.configSearcherScopeModifier,1,59
+com.intellij.spring.configurator,1,59
+com.intellij.spring.customBeanScope,1,59
+com.intellij.spring.customConverterProvider,1,59
+com.intellij.spring.customLocalComponentsDiscoverer,1,59
+com.intellij.spring.customModuleComponentsDiscoverer,1,59
+com.intellij.spring.customNamespaces,1,59
+com.intellij.spring.effective.types.provider,1,59
+com.intellij.spring.el.contexts,1,59
+com.intellij.spring.el.injection.context,1,59
+com.intellij.spring.factoryMethodTypeHandler,1,59
+com.intellij.spring.gutterDiagramActionProvider,1,59
+com.intellij.spring.inspectionsRegistryContributor,1,59
+com.intellij.spring.localModelProducer,1,59
+com.intellij.spring.resourceTypeProvider,1,59
+com.intellij.spring.scriptBeanPsiClassDiscoverer,1,59
+com.intellij.spring.settingsProvider,1,59
+com.intellij.spring.springComponentContainerProvider,1,59
+com.intellij.spring.springTemplateProvider,1,59
+com.intellij.spring.testingAnnotationsProvider,1,59
+com.intellij.spring.testingImplicitContextsProvider,1,59
+com.intellij.spring.valueConverter,1,59
+com.intellij.sql.backendConfiguration,1,29
+com.intellij.sql.codeGeneration,1,29
+com.intellij.sql.commonConfiguration,1,29
+com.intellij.sql.dataSourceProvider,1,29
+com.intellij.sql.resolveExtension,1,29
+com.intellij.sshCredentialProvider,1,67
+com.intellij.stacktrace.fold.line.modifier,1,93
+com.intellij.standardResource,1,44
+com.intellij.startPagePromoter,1,73
+com.intellij.starter.moduleImporter,1,70
+com.intellij.station.core.handler,1,4
+com.intellij.statistic.eventLog.externalEventLogSettings,1,4
+com.intellij.storybook.aiChatHandler,1,1
+com.intellij.superMethodsSearch,1,93
+com.intellij.swagger.fileHistoryCollector,1,50
+com.intellij.swagger.generatedCodeProcessor,1,50
+com.intellij.swagger.remoteSpecificationPostProcessor,1,50
+com.intellij.targetElementUtilExtender,1,93
+com.intellij.tasks.commitPlaceholderProvider,1,84
+com.intellij.tasks.contextProvider,1,84
+com.intellij.tasks.dialogPanelProvider,1,84
+com.intellij.terminal.shellCommandHandler,1,78
+com.intellij.testDiffProvider,1,93
+com.intellij.threadDumpItemFactory,1,8
+com.intellij.threadDumpProvider,1,93
+com.intellij.toolWindow.splitContentProvider,1,78
+com.intellij.toolWindowExtractor,1,40
+com.intellij.toolbarQuickAction,1,29
+com.intellij.toolboxServiceHandler,1,4
+com.intellij.toolsCustomizer,1,100
+com.intellij.toolsProvider,1,67
+com.intellij.trigramIndexFilterExcludeExtension,1,93
+com.intellij.trustedProjectsLocator,1,70
+com.intellij.trustedProjectsStateProvider,1,100
+com.intellij.typeIcon,1,44
+com.intellij.typescript.go.contentMappedFileSupport,1,19
+com.intellij.typescript.kolar.transpiler,1,19
+com.intellij.typingActionsExtension,1,1
+com.intellij.universalFileChooserContributor,1,9
+com.intellij.updateSettingsProvider,1,4
+com.intellij.updateSettingsUIProvider,1,93
+com.intellij.usageGroupingRuleProvider,1,54
+com.intellij.usageInfoToUsageConverterProvider,1,93
+com.intellij.usageViewFactory,1,100
+com.intellij.usageViewPopupFactory,1,100
+com.intellij.userMessageFactory,1,1
+com.intellij.utf8BomOptionProvider,1,34
+com.intellij.vcs.actions.ScheduleForAdditionActionExtension,1,64
+com.intellij.vcs.baseContentProvider,1,25
+com.intellij.vcs.changes.changesViewConflictsBannerCustomizer,1,1
+com.intellij.vcs.changes.changesViewModifier,1,36
+com.intellij.vcs.fileListenerIgnoredFilesProvider,1,1
+com.intellij.vcs.fileStatusProvider,1,26
+com.intellij.vcs.issueDocumentationTargetProvider,1,84
+com.intellij.vcs.shelveSilentlyGotItTooltipProvider,1,1
+com.intellij.vcs.shelveSilentlyTitleProvider,1,1
+com.intellij.vcs.svn.mergerCommitMessage,1,3
+com.intellij.vcs.taskHandler,1,64
+com.intellij.vcs.unversionedFilesHolder,1,36
+com.intellij.vcsChangesViewRefresher,1,64
+com.intellij.vcsConfigurableProvider,1,26
+com.intellij.vcsRepositoryCreator,1,64
+com.intellij.vcsRepositoryInitializer,1,64
+com.intellij.vcsSharedChecker,1,36
+com.intellij.velocity.completionProvider,1,77
+com.intellij.velocity.globalMacroProvider,1,77
+com.intellij.velocity.typeSystem,1,77
+com.intellij.vfs.asyncListenerBackgroundable,1,14
+com.intellij.vfsUrlImageSourceRemapper,1,93
+com.intellij.virtualFileQualifiedNameProvider,1,93
+com.intellij.vuejs.containerInfoProvider,1,19
+com.intellij.vuejs.templateScopesProvider,1,19
+com.intellij.vuejs.templateSymbolScopesProvider,1,19
+com.intellij.warmupConfigurator,1,93
+com.intellij.welcomeTabFactory,1,28
+com.intellij.wordBoundaryFilter,1,93
+com.intellij.workspace.subprojectHandler,1,18
+com.intellij.workspaceModel.customFacetRelatedEntitySerializer,1,8
+com.intellij.workspaceModel.facetContributor,1,8
+com.intellij.workspaceModel.moduleExtensionBridgeFactory,1,93
+com.intellij.workspaceModel.optionalExclusionContributor,1,38
+com.intellij.xdebugger.attachHostProvider,1,100
+com.intellij.xdebugger.backend.collectionAccessorProvider,1,18
+com.intellij.xdebugger.breakpointCustomTooltipProvider,1,93
+com.intellij.xdebugger.breakpointGroupingRule,1,93
+com.intellij.xdebugger.breakpointInterLinePlacementDetector,1,93
+com.intellij.xdebugger.controlExceptionBreakpointSupport,1,93
+com.intellij.xdebugger.descriptorStateManager,1,93
+com.intellij.xdebugger.dialog.item.presentation.provider,1,93
+com.intellij.xdebugger.frontendLineBreakpointAttachmentProvider,1,93
+com.intellij.xdebugger.hotSwapInDebugSessionEnabler,1,93
+com.intellij.xdebugger.hotSwapUiExtension,1,93
+com.intellij.xdebugger.logpoints.editorsProviderFactory,1,93
+com.intellij.xdebugger.xTextValueModificationPreparatorProvider,1,93
+com.intellij.xml.idContributor,1,38
+com.intellij.xml.implicitNamespaceDescriptorProvider,1,59
+com.intellij.xml.relatedToHtmlFilesContributor,1,38
+com.intellij.xml.schemaProvider,1,59
+com.intellij.xml.undefinedElementFixProvider,1,59
+com.intellij.xml.xmlCustomTagHighlightingStrategy,1,37
+com.intellij.xmlStructureViewBuilderProvider,1,59
+com.intellij.xmlStructureViewElementProvider,1,59
+com.intellij.yaml.tagRecogniser,1,13
+com.jetbrains.cidr.fus.projectModelTypeProvider,1,96
+com.jetbrains.fileUrlMapper,1,31
+com.jetbrains.gatewayConnector,1,27
+com.jetbrains.javaScriptDebugEngine,1,31
+com.jetbrains.javaScriptRunnerContentProvider,1,31
+com.jetbrains.liveEdit.compilerInvoker,1,74
+com.jetbrains.liveEdit.externalCompiler,1,74
+com.jetbrains.liveEdit.lookupSynchronizerFactory,1,74
+com.jetbrains.liveEdit.rangeValueSynchronizerFactory,1,74
+com.jetbrains.liveEdit.synchronizer,1,74
+com.jetbrains.liveEdit.updateConfigurationProvider,1,74
+com.jetbrains.php.arrayShapesProvider,1,73
+com.jetbrains.php.baseLexerProvider,1,1
+com.jetbrains.php.classAliasProvider,1,73
+com.jetbrains.php.composer.execProvider,1,73
+com.jetbrains.php.composerConfigClient,1,73
+com.jetbrains.php.config.customFormatFunctionsProvider,1,73
+com.jetbrains.php.config.interpreters.PhpInterpretersStateListener,1,73
+com.jetbrains.php.coreMethodProvider,1,73
+com.jetbrains.php.customFunctionIndex,1,73
+com.jetbrains.php.customFunctionPredicate,1,73
+com.jetbrains.php.deploymentIntegration,1,73
+com.jetbrains.php.deprecationFixesProvider,1,73
+com.jetbrains.php.deprecationProvider,1,73
+com.jetbrains.php.dfaStateFromAssertionProvider,1,73
+com.jetbrains.php.docPrefixProvider,1,73
+com.jetbrains.php.docTagValuesStubProvider,1,73
+com.jetbrains.php.expressionClassNamesProvider,1,73
+com.jetbrains.php.frameworkProjectConfigurableProvider,1,73
+com.jetbrains.php.injectableLanguageProvider,1,73
+com.jetbrains.php.keyTypeProvider,1,73
+com.jetbrains.php.magicMethodProvider,1,73
+com.jetbrains.php.metaSignatureResolver,1,73
+com.jetbrains.php.metaTableProvider,1,73
+com.jetbrains.php.noReturnProvider,1,73
+com.jetbrains.php.phpunit.phpUnitSettingsLoader,1,73
+com.jetbrains.php.referenceResolver2,1,73
+com.jetbrains.php.relatedToPhpFilesContributor,1,73
+com.jetbrains.php.templateLanguageHighlightingExtension,1,73
+com.jetbrains.php.testFrameworkType,1,73
+com.jetbrains.php.tools.quality.type,1,73
+com.jetbrains.php.typeInferenceExclusion,1,73
+com.jetbrains.plugins.webDeployment.deploymentConfigurableTabProvider,1,87
+com.jetbrains.plugins.webDeployment.uploadableRunConfigurationsFilter,1,73
+com.jetbrains.python.configuration.pyIntegratedToolsTestPanelCustomizer,1,29
+com.jetbrains.python.console.customizer,1,40
+com.jetbrains.python.console.executeCustomizer,1,40
+com.jetbrains.python.console.pyConsoleOutputCustomizer,1,40
+com.jetbrains.python.debugger.additionalHyperlinkProvider,1,29
+com.jetbrains.python.debugger.backendSwitchHandler,1,29
+com.jetbrains.python.inspections.dependencies.dependenciesInspectionProvider,1,40
+com.jetbrains.python.pythonHelpersLocator,1,40
+com.jetbrains.python.testing.pyTestLineMarkerContributorCustomizer,1,29
+com.jetbrains.space.spaceProtocolCommandHandler,1,20
+com.jetbrains.tbe.client.auth.tokenSupplier,1,4
+com.jetbrains.tbe.client.auth.toolboxTokenSender,1,4
+com.jetbrains.tbe.client.config.machineConfigProvider,1,4
+com.jetbrains.tbe.client.customHeadersServiceProvider,1,4
+com.jetbrains.tbe.client.daemonAuthNService,1,4
+com.jetbrains.tbe.client.exportSettingsDiffContributor,1,4
+com.jetbrains.tbe.client.ideConfigurationContributor,1,4
+com.jetbrains.tbe.client.managedSettingsNotificationSender,1,4
+com.jetbrains.tbe.client.management.notifications.plugins.pluginManagementPolicy,1,4
+com.jetbrains.tbe.client.pluginStateListener,1,4
+com.jetbrains.tbe.client.pluginSubscriptionsListener,1,4
+com.jetbrains.tbe.client.runtimeBackendConfigurationRefresher,1,4
+com.jetbrains.tbe.client.runtimePluginInstaller,1,4
+com.jetbrains.tbe.client.startupAction,1,4
+com.jetbrains.tbe.client.tbeAnalyticsTracker,1,4
+com.jetbrains.templateLanguageHandler,1,31
+com.oracle.ocidbtest.contributeADBAction,1,98
+com.vladsch.idea.multimarkdown.applicationRestartRequired,1,92
+com.vladsch.idea.multimarkdown.applicationSettingsExtension,1,92
+com.vladsch.idea.multimarkdown.blockPrefixProvider,1,92
+com.vladsch.idea.multimarkdown.caretContextInfoHandler,1,92
+com.vladsch.idea.multimarkdown.codeFenceImageConverter,1,92
+com.vladsch.idea.multimarkdown.codeStyleConfigurableProvider,1,92
+com.vladsch.idea.multimarkdown.colorSettingsExtension,1,92
+com.vladsch.idea.multimarkdown.editorCustomizationProvider,1,92
+com.vladsch.idea.multimarkdown.element.completionProvider,1,92
+com.vladsch.idea.multimarkdown.elementContextInfoProvider,1,92
+com.vladsch.idea.multimarkdown.elementTextProvider,1,92
+com.vladsch.idea.multimarkdown.elementTypeFactory,1,92
+com.vladsch.idea.multimarkdown.extensionInfoProvider,1,92
+com.vladsch.idea.multimarkdown.foldingBuilderProvider,1,92
+com.vladsch.idea.multimarkdown.formatCustomizationProvider,1,92
+com.vladsch.idea.multimarkdown.formatElementHandler,1,92
+com.vladsch.idea.multimarkdown.html.css.provider,1,92
+com.vladsch.idea.multimarkdown.html.generator.provider,1,92
+com.vladsch.idea.multimarkdown.html.panel.provider,1,92
+com.vladsch.idea.multimarkdown.html.script.provider,1,92
+com.vladsch.idea.multimarkdown.htmlGeneratorExtension,1,92
+com.vladsch.idea.multimarkdown.languageProvider,1,92
+com.vladsch.idea.multimarkdown.lineMarkerExtension,1,92
+com.vladsch.idea.multimarkdown.linkMapProvider,1,92
+com.vladsch.idea.multimarkdown.linkRefCompletionExtension,1,92
+com.vladsch.idea.multimarkdown.parserExtension,1,92
+com.vladsch.idea.multimarkdown.previewCustomizationProvider,1,92
+com.vladsch.idea.multimarkdown.projectSettingsChangedActivity,1,92
+com.vladsch.idea.multimarkdown.projectSettingsExtension,1,92
+com.vladsch.idea.multimarkdown.projectSettingsHandler,1,92
+com.vladsch.idea.multimarkdown.renderingProfileManagerFactory,1,92
+com.vladsch.idea.multimarkdown.renderingProfileSynchronizerExtension,1,92
+com.vladsch.idea.multimarkdown.renderingProfileValidator,1,92
+com.vladsch.idea.multimarkdown.settingsConfigurableExtension,1,92
+com.vladsch.idea.multimarkdown.settingsExtension,1,92
+com.vladsch.idea.multimarkdown.spellcheckingIdentifierTokenizer,1,92
+com.vladsch.idea.multimarkdown.stripTrailingSpacesExtension,1,92
+com.vladsch.idea.multimarkdown.textMapElementTypeProvider,1,92
+com.vladsch.shared.clipboard.data.provider,1,92
+de.espend.idea.php.annotation.PhpAnnotationDocTagGotoHandler,1,66
+de.espend.idea.php.toolbox.extension.LanguageRegistrarMatcher,1,88
+de.espend.idea.php.toolbox.extension.PhpToolboxProviderInterface,1,66
+de.espend.idea.php.toolbox.extension.PhpToolboxTargetLocator,1,66
+de.espend.idea.php.toolbox.extension.ToolboxJsonFileCompletion,1,88
+editorconfig.optionDescriptorProvider,1,34
+fr.adrienbrault.idea.symfony2plugin.extension.ControllerActionGotoRelatedCollector,1,66
+fr.adrienbrault.idea.symfony2plugin.extension.GotoCompletionRegistrar,1,66
+fr.adrienbrault.idea.symfony2plugin.extension.ServiceCollector,1,66
+fr.adrienbrault.idea.symfony2plugin.extension.TwigNamespaceExtension,1,66
+fr.adrienbrault.idea.symfony2plugin.extension.TwigVariableCollector,1,66
+intellij.vcs.github.aiReviewExtension,1,1
+intellij.vcs.github.aiSummaryExtension,1,1
+intellij.vcs.github.titleAndDescriptionGenerator,1,1
+intellij.vcs.gitlab.titleGenerator,1,1
+intellij.webpack.webpackLocator,1,19
+io.flutter.colorPickerProvider,1,15
+io.flutter.gradleSyncProvider,1,15
+izhangzhihao.rainbow.brackets.bracePairProvider,1,16
+org.intellij.bsp.bspSetupProvider,1,18
+org.intellij.groovy.membersContributor,1,70
+org.intellij.groovy.scriptTypeDetector,1,70
+org.intellij.groovy.typeCalculator,1,59
+org.intellij.markdown.actionPromoterExtension,1,30
+org.intellij.markdown.additionalFenceLanguageSuggester,1,35
+org.intellij.markdown.codeSpanRunnableSearcher,1,35
+org.intellij.markdown.fenceGeneratingProvider,1,35
+org.intellij.markdown.html.panel.provider,1,35
+org.intellij.markdown.markdownExportProvider,1,35
+org.intellij.markdown.markdownRunner,1,90
+org.intellij.markdown.previewStylesProvider,1,50
+org.intellij.qodana.projectDescriber,1,18
+org.intellij.sbt.buildModuleUriProvider,1,18
+org.intellij.sbt.sbtVersionProvider,1,18
+org.intellij.scala.buildToolProjectSyncHelper,1,18
+org.intellij.scala.compilerSettingsProfileProvider,1,18
+org.intellij.scala.dependencyAwareBlockProducerFactory,1,18
+org.intellij.scala.dependencyAwareETSubstitutor,1,18
+org.intellij.scala.dependencyAwareInjectionSettings,1,18
+org.intellij.scala.fileDeclarationsContributor,1,18
+org.intellij.scala.findUsages.externalInheritorsSearcher,1,18
+org.intellij.scala.findUsages.externalReferenceSearcher,1,18
+org.intellij.scala.findUsages.externalSearchScopeChecker,1,18
+org.intellij.scala.genericTypeNamesProvider,1,18
+org.intellij.scala.memberElementTypesExtension,1,18
+org.intellij.scala.newScalaFileActionExtension,1,18
+org.intellij.scala.parameterInfoEnhancer,1,18
+org.intellij.scala.sbtUnlinkedProjectAwareHelper,1,18
+org.intellij.scala.scalaDynamicTypeResolver,1,18
+org.intellij.scala.scalaElementToRenameContributor,1,18
+org.intellij.scala.scalaIntentionAvailabilityChecker,1,18
+org.intellij.scala.scalaLanguageDerivative,1,18
+org.intellij.scala.scalaSyntheticClassProducer,1,18
+org.intellij.scala.structureViewModelProvider,1,18
+org.intellij.scala.syntheticMemberInjector,1,18
+org.intellij.scala.testWorkingDirectoryProvider,1,18
+org.intellij.scala.typeHintFilter,1,18
+org.intellij.scala.unresolvedReferenceFixProvider,1,18
+org.intellij.scala.worksheetHighlightingCompiler,1,18
+org.jetbrains.bazel.projectPostSyncHook,1,18
+org.jetbrains.completion.full.line.experimentConnector,1,17
+org.jetbrains.completion.full.line.experimentFetcher,1,17
+org.jetbrains.completion.full.line.experimentLanguageMapper,1,17
+org.jetbrains.idea.eclipse.natureImporter,1,59
+org.jetbrains.idea.maven.archetypesProvider,1,8
+org.jetbrains.idea.maven.compiler,1,70
+org.jetbrains.idea.maven.dependencySearchContributor,1,70
+org.jetbrains.idea.maven.executionEnvironmentProvider,1,70
+org.jetbrains.idea.maven.log.import.parser,1,70
+org.jetbrains.idea.maven.log.parser,1,70
+org.jetbrains.idea.maven.log.spy.parser,1,70
+org.jetbrains.idea.maven.mavenRemoteConnectionCreator,1,70
+org.jetbrains.idea.maven.mavenServerSupportFactory,1,70
+org.jetbrains.idea.maven.remotePathTransformerFactory,1,70
+org.jetbrains.idea.maven.repositoryProvider,1,18
+org.jetbrains.idea.maven.targetConfigurationExtension,1,67
+org.jetbrains.idea.maven.versionAwareMavenSupport,1,70
+org.jetbrains.kotlin.beforeResolveHighlightingVisitor,1,8
+org.jetbrains.kotlin.binaryExtension,1,8
+org.jetbrains.kotlin.btaKotlinCompilerReferenceIndexApplicabilityProvider,1,8
+org.jetbrains.kotlin.buildSystemDependencyManager,1,8
+org.jetbrains.kotlin.buildSystemTypeDetector,1,8
+org.jetbrains.kotlin.bundledFirCompilerPluginProvider,1,8
+org.jetbrains.kotlin.clsCustomNavigationPolicy,1,8
+org.jetbrains.kotlin.codeinsight.quickfix.registrar,1,8
+org.jetbrains.kotlin.compilerPluginConfigurator,1,8
+org.jetbrains.kotlin.configuratorChangesViewer,1,8
+org.jetbrains.kotlin.equalsHashCodeGeneratorExtension,1,8
+org.jetbrains.kotlin.failedToDownloadJpsMavenArtifactSuggestedSolutionsContributor,1,8
+org.jetbrains.kotlin.firCompilerPluginConfigurationProvider,1,8
+org.jetbrains.kotlin.gradleProjectImportHandler,1,8
+org.jetbrains.kotlin.idePlatformKind,1,8
+org.jetbrains.kotlin.idePlatformKindTooling,1,8
+org.jetbrains.kotlin.idea.base.platforms.targetPlatformDetector,1,8
+org.jetbrains.kotlin.idea.compilerPlugin.parcelize.availabilityProvider,1,8
+org.jetbrains.kotlin.idea.gradleBuildScriptSupport,1,8
+org.jetbrains.kotlin.idea.ideaWizardService,1,8
+org.jetbrains.kotlin.idea.testFrameworkProvider,1,8
+org.jetbrains.kotlin.j2kPreprocessorExtension,1,8
+org.jetbrains.kotlin.k2KaModuleFactory,1,8
+org.jetbrains.kotlin.kotlinCompilerReferenceIndexStorageProvider,1,8
+org.jetbrains.kotlin.kotlinCompilerVersionProvider,1,8
+org.jetbrains.kotlin.kotlinContentScopeRefiner,1,8
+org.jetbrains.kotlin.kotlinGlobalSearchScopeMergeStrategy,1,8
+org.jetbrains.kotlin.kotlinScriptFilter,1,8
+org.jetbrains.kotlin.libraryVersionProvider,1,8
+org.jetbrains.kotlin.mavenProjectImportHandler,1,8
+org.jetbrains.kotlin.newFileHook,1,8
+org.jetbrains.kotlin.pluginUpdateVerifier,1,8
+org.jetbrains.kotlin.projectConfigurator,1,8
+org.jetbrains.kotlin.psiReferenceProvider,1,8
+org.jetbrains.kotlin.renameHandler,1,8
+org.jetbrains.kotlin.scriptAfterRunCallbackProvider,1,8
+org.jetbrains.kotlin.scriptDefinitionsProvider,1,8
+org.jetbrains.kotlin.scriptDiagnosticFixProvider,1,8
+org.jetbrains.kotlin.smartEnterProcessorFixer,1,8
+org.jetbrains.kotlin.structureViewExtension,1,8
+org.jetbrains.kotlin.supportAvailability,1,8
+org.jetbrains.kotlin.versionInfoProvider,1,8
+org.jetbrains.plugins.cucumber.steps.cucumberJvmExtensionPoint,1,46
+org.jetbrains.plugins.gradle.syncContributor,1,8
+org.jetbrains.plugins.gradle.syncExtension,1,8
+org.jetbrains.plugins.gradle.taskManager,1,8
+org.jetbrains.plugins.node-remote-interpreter.nodeRemoteTargetRunSetupFactory,1,86
+org.jetbrains.plugins.notebooks.editor.notebookEditorAppearanceProvider,1,29
+org.jetbrains.plugins.notebooks.editor.outputs.editorCellOutputsPreprocessor,1,29
+org.jetbrains.plugins.notebooks.editor.outputs.notebookOutputComponentFactory,1,29
+org.jetbrains.plugins.notebooks.editor.outputs.notebookOutputDataKeyExtractor,1,29
+org.jetbrains.plugins.notebooks.editorNotebookEndInlayProvider,1,29
+org.jetbrains.plugins.notebooks.inputFactory,1,29
+org.jetbrains.plugins.notebooks.notebookCellLinesProvider,1,29
+org.jetbrains.plugins.notebooks.notebookIntervalPointerFactoryProvider,1,29
+org.jetbrains.plugins.notebooks.notebookLanguageProvider,1,29
+org.jetbrains.plugins.notebooks.psi.jupyterCellTypeProvider,1,29
+org.jetbrains.plugins.terminal.commandHistoryProvider,1,1
+org.jetbrains.plugins.terminal.commandSpecs,1,78
+org.jetbrains.plugins.terminal.escapeHandler,1,78
+org.jetbrains.plugins.terminal.exp.commandBlockHighlighterProvider,1,47
+org.jetbrains.plugins.terminal.promptCustomEnterHandler,1,1
+org.jetbrains.plugins.terminal.shellSupport,1,78
+org.jetbrains.plugins.terminal.shellsDetector,1,9
+org.jetbrains.plugins.terminal.terminalCloudCompletionSettingsProvider,1,17
+org.jetbrains.plugins.terminal.toolWindowInitializer,1,78
+org.jetbrains.sbt.buildToolModuleHandler,1,18
+org.jetbrains.uast.evaluation.uastEvaluatorExtension,1,8
+org.jetbrains.webServerPathHandler,1,11
+org.jetbrains.webServerRootsProvider,1,93
+org.rust.debugger.driverConfigurationProvider,1,96
+org.rust.learn.openCourseHandler,1,82
+org.rust.runConfigurationExtension,1,96
+org.rust.toolchainFlavor,1,96
+org.rust.toolchainProvider,1,96
+org.sonarlint.idea.analysisConfiguration,1,33
+org.sonarlint.idea.fileExclusionContributor,1,33
+org.sonarlint.idea.filesContributor,1,33
+org.sonarlint.idea.nodeJsProvider,1,33
+org.sonarlint.idea.vcsProvider,1,33
+ru.adelf.idea.dotenv.environmentVariablesProvider,1,10
+ru.adelf.idea.dotenv.environmentVariablesUsagesProvider,1,10
+scientific.py.tables.tableInspectionQuickFixProvider,1,1
+software.aws.toolkits.jetbrains.moduleDependencyProvider,1,49
+software.aws.toolkits.jetbrains.problemsViewMutator,1,49
+training.ift.learning.commonCourse,1,29
+zielu.gittoolbox.autoFetchAllowed,1,53
+zielu.gittoolbox.inlineBlameAllowed,1,53
+zielu.gittoolbox.updateProjectAction,1,53
+zielu.gittoolbox.viewModuleNodeChild,1,53
+zielu.gittoolbox.viewModuleNodeParent,1,53
+zielu.gittoolbox.viewPsiDirectoryNode,1,53
