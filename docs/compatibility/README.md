@@ -18,9 +18,15 @@ Les 100 archives ont été téléchargées et analysées sans exécuter le code 
 
 **Aucun taux de compatibilité fonctionnelle ne découle de ce tableau.** Le test automatique s’arrête avant l’exécution Java. Il utilise les lecteurs Rust de PotPourri puis reproduit les filtres de la version locale du store. Il ne valide ni le chargement dans l’IDE, ni les licences, ni la connexion à des services externes. La colonne `runtime` décrit uniquement cette campagne. Le test graphique séparé de Docker 262.13037.25 a validé l’ouverture de Services, l’ajout d’une configuration et la sélection du serveur. L’accès au moteur reste à vérifier.
 
+## Première passe sur le contexte d’éditeur
+
+Le calcul des classes absentes a été refait sur les mêmes archives en soustrayant les nouvelles classes de la passerelle. Vingt symboles auparavant manquants figurent dans 96 archives distinctes. Cette mesure porte sur les noms des classes. Les méthodes disponibles restent partielles.
+
+Un essai distinct de StringManipulation 9.16.0 sur OpenJ9 25, sans réseau ni accès aux dossiers utilisateur, atteint le gestionnaire d’écriture de **Group and Count** après lecture du contexte. Il s’arrête sur la protection du document en lecture seule. La campagne statique reste indépendante de cet essai. Les 180 classes absentes de cette archive contre 197 auparavant ne sont pas toutes nécessaires à cette action.
+
 ## Priorités de développement
 
-1. **Contexte de l’éditeur.** Sur les 59 archives avec déclarations détectées, 56 référencent VirtualFile et 55 DataContext. Construire un exemple SDK qui lit le chemin, le document et la sélection. Vérifier la commande avec et sans fichier actif, puis après un changement d’onglet. Commencer par StringManipulation, dont le lecteur trouve 130 actions et une fenêtre.
+1. **Contexte de l’éditeur.** Sur les 59 archives avec déclarations détectées, 56 référencent VirtualFile et 55 DataContext. Les exemples Inspect Editor et Selection Summary couvrent la lecture du chemin, du document et des sélections. Vérifier la commande avec et sans fichier actif, puis après un changement d’onglet. Commencer par StringManipulation, dont le lecteur trouve 130 actions et une fenêtre.
 2. **Services et cycle de vie.** Le relevé XML trouve 72 archives déclarant applicationService et 59 déclarant projectService. Tester la création à la demande, le partage dans une fenêtre, l’isolation entre projets et la fermeture. Comparer les résultats des fournisseurs Docker et Kubernetes. Les services applicatifs du SDK et les nœuds de la vue Services sont deux API distinctes.
 3. **Modifications et PSI.** Tester d’abord une édition annulable, puis l’invalidation du PSI, les références et la complétion. Garder les inspections dépendantes des index dans une catégorie séparée.
 4. **Extensions déclaratives.** Prendre un thème, un jeu de raccourcis et une langue comme cas indépendants. Vérifier que leur installation, leur activation et leur suppression rétablissent l’état prévu.

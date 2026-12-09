@@ -14,11 +14,22 @@ find target/debug/build -path '*/out/demo.jar' -print
 
 Dans un projet local de confiance, choisir **Tools → Open IntelliJ Tool Window…**, sélectionner le JAR puis **Services · File Outline** et **Open Separately**. Déplier le projet et sélectionner **local**. Le volet de droite doit afficher **Selected local**. Ouvrir aussi **Counter** pour tester les boutons et les onglets Swing. L’option de JVM séparée ne constitue pas un bac à sable.
 
+## Vérifier le contexte de l’éditeur
+
+Dans Jzedi, ouvrir un fichier texte et sélectionner quelques caractères. Utiliser **Tools → Run IntelliJ Action…**, choisir `demo.jar`, sélectionner **Inspect Editor** et vérifier les informations avant de confirmer l’exécution. Le panneau affiche le chemin local quand il existe, la ligne active, les bornes de la sélection principale et les textes sélectionnés. Sans sélection principale, `update` désactive l’action. Essayer aussi **Selection Summary** avec plusieurs curseurs.
+
+Les exemples utilisent [le modèle d’action du SDK JetBrains](https://plugins.jetbrains.com/docs/intellij/working-with-text.html). Le premier lit `CommonDataKeys.EDITOR`, `CARET`, `VIRTUAL_FILE` et `PSI_FILE`. Le second utilise un gestionnaire `EditorActionHandler.ForEachCaret`. Les positions sont exprimées en unités UTF-16. Les sélections sont ordonnées par position, le curseur principal est celui de la sélection la plus récente.
+
+Le chemin peut être absent pour un nouvel onglet. Le document reprend le texte courant, y compris les modifications non enregistrées. La passerelle ne lit pas le fichier sur disque. Un document sans arbre syntaxique reste accessible aux actions de lecture. Les écritures sont refusées. Cette restriction des API ne limite pas les permissions du processus Java.
+
+Lancer `cargo test --locked --test editor -- --include-ignored` pour vérifier la sélection inversée, les caractères hors du plan multilingue de base, les fins de ligne, les onglets sans chemin, la désactivation d’une action et le refus d’un gestionnaire d’écriture.
+
 ## Où lire le code
 
 | Besoin | Exemple PotPourri | Référence JetBrains |
 |---|---|---|
 | Déclarer les dépendances, actions et extensions | [plugin.xml](../demo/META-INF/plugin.xml) | [Descripteur du plugin](https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html) |
+| Lire la sélection et les curseurs | [InspectEditor.java](../demo/InspectEditor.java) et [SelectionSummary.java](../demo/SelectionSummary.java) | [Éditeur](https://plugins.jetbrains.com/docs/intellij/editor-basics.html) |
 | Lire le fichier et afficher un résultat | [FileOutline.java](../demo/FileOutline.java) | [Actions](https://plugins.jetbrains.com/docs/intellij/action-system.html) et [PSI](https://plugins.jetbrains.com/docs/intellij/psi.html) |
 | Ajouter un panneau avec des boutons | [CounterWindow.java](../demo/CounterWindow.java) | [Tool Windows](https://plugins.jetbrains.com/docs/intellij/tool-windows.html) |
 | Déclarer un fournisseur de services | [Inventory.java](../demo/Inventory.java) | [Catalogue des points d’extension](https://plugins.jetbrains.com/docs/intellij/intellij-platform-extension-point-list.html) |

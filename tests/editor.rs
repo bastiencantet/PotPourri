@@ -1,0 +1,125 @@
+use anyhow::Result;
+use potpourri::bridge::{Plugin, Row, Snapshot};
+use std::path::Path;
+
+// The action bridge permits a single worker per process.
+static ACTION: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[test]
+fn rejects_invalid_context_before_starting_java() {
+    let invalid = |ranges: &[(usize, usize)], primary| {
+        Snapshot::with_editor("test", "f", None, "😀", ranges, primary).is_err()
+    };
+    assert!(invalid(&[], 0));
+    assert!(invalid(&[(0, 0)], 1));
+    assert!(invalid(&[(0, 1)], 0));
+    assert!(invalid(&[(3, 0)], 0));
+    assert!(invalid(&[(0, 0); 4097], 0));
+    assert!(
+        Snapshot::with_editor("test", "f", Some(Path::new("relative")), "", &[(0, 0)], 0).is_err()
+    );
+    assert!(Snapshot::with_editor("test", "f", None, "😀", &[(2, 0)], 0).is_ok());
+}
+
+fn inspect(snapshot: Snapshot) -> Result<String> {
+    let plugin = Plugin::load(None)?;
+    let index = plugin
+        .actions
+        .iter()
+        .position(|name| name == "demo.InspectEditor")
+        .unwrap();
+    let panel = plugin.run(index, snapshot)?;
+    assert_eq!(panel.title, "Inspect Editor");
+    let [Row::Label(message)] = panel.rows.as_slice() else {
+        panic!("Expected a single message")
+    };
+    Ok(message.clone())
+}
+
+#[test]
+#[ignore = "Runs the bundled Java action"]
+fn editor_context_round_trip() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let path = std::env::temp_dir().join("unopened-é.ts");
+    let snapshot = Snapshot::with_editor(
+        "test",
+        "unopened-é.ts",
+        Some(&path),
+        "😀x\r\ncafé\n",
+        &[(9, 5), (0, 2)],
+        0,
+    )?;
+    assert_eq!(
+        inspect(snapshot)?,
+        format!(
+            "{}\nLine 2 of 3 · café\nCarets: 2\nAnchor: 9 · Caret: 5\nPrimary: café\nAll: 😀\ncafé",
+            path.display()
+        )
+    );
+    let untitled = Snapshot::with_editor("test", "Untitled", None, "é😀", &[(0, 3)], 0)?;
+    assert_eq!(
+        inspect(untitled)?,
+        "Untitled\nLine 1 of 1 · é😀\nCarets: 1\nAnchor: 0 · Caret: 3\nPrimary: é😀\nAll: é😀"
+    );
+    let plugin = Plugin::load(None)?;
+    let index = plugin
+        .actions
+        .iter()
+        .position(|name| name == "demo.SelectionSummary")
+        .unwrap();
+    let snapshot = Snapshot::with_editor("test", "f", None, "abc def", &[(7, 4), (0, 3)], 0)?;
+    let summary = plugin.run(index, snapshot)?;
+    assert!(matches!(summary.rows.as_slice(), [Row::Label(s)] if s == "3: abc\n4: def"));
+    let empty = Snapshot::new("test", "untitled", "", 0)?;
+    let failure = inspect(empty).unwrap_err();
+    assert!(
+        failure
+            .to_string()
+            .contains("Action unavailable for the current editor selection"),
+        "{failure}"
+    );
+    Ok(())
+}
+
+#[test]
+#[ignore = "Compiles a write-action fixture with JDK 17+"]
+fn write_handler_is_never_called() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    use std::{io::Write, process::Command};
+    let temp = tempfile::tempdir()?;
+    let host = Path::new(concat!(env!("OUT_DIR"), "/java.jar"));
+    assert!(
+        Command::new("javac")
+            .args(["--release", "17", "-proc:none", "-cp"])
+            .arg(host)
+            .arg("-d")
+            .arg(temp.path())
+            .arg("tests/java/ReadOnlyEditor.java")
+            .status()?
+            .success()
+    );
+    let mut archive = tempfile::NamedTempFile::new()?;
+    let mut writer = zip::ZipWriter::new(&mut archive);
+    let options = zip::write::FileOptions::default();
+    writer.start_file("META-INF/plugin.xml", options)?;
+    writer.write_all(br#"<idea-plugin><id>test.write</id><actions><action id="Test.Write" class="ReadOnlyEditor"/></actions></idea-plugin>"#)?;
+    for entry in std::fs::read_dir(temp.path())? {
+        let entry = entry?;
+        writer.start_file(entry.file_name().to_string_lossy(), options)?;
+        writer.write_all(&std::fs::read(entry.path())?)?;
+    }
+    writer.finish()?;
+    drop(writer);
+    let plugin = Plugin::load(Some(archive.path()))?;
+    let failure = plugin
+        .run(0, Snapshot::new("test", "f", "", 0)?)
+        .err()
+        .expect("Writes must be rejected");
+    assert!(
+        failure
+            .to_string()
+            .contains("requires a writable editor document"),
+        "{failure}"
+    );
+    Ok(())
+}

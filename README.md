@@ -25,6 +25,10 @@ La dernière commande exécute aussi le plugin de démonstration du dépôt. Le 
 
 L’API Rust expose import pour les thèmes et bridge::Plugin::load pour les actions. Une action détectée peut encore dépendre d’API absentes. Le client gère les permissions, la sélection de l’action, les commandes natives et l’affichage. Pour Java, il construit un bridge::Snapshot avec des positions UTF-16 puis appelle Plugin::run hors du fil graphique. Le processus s’arrête après l’action. Les actions ponctuelles ne conservent aucune JVM.
 
+## Contexte des actions
+
+`Snapshot::with_editor` accepte un chemin local facultatif, un texte et des couples de positions UTF-16 (ancre, curseur) avec l’indice de la sélection principale. La version 2 du protocole accepte 4 096 curseurs et 1 Mio de texte. La passerelle Java sait encore lire les messages de version 1. Pour tester une action avec le document actif, suivre [le guide de l’éditeur](docs/developper-un-plugin.md#vérifier-le-contexte-de-léditeur).
+
 ## Fenêtres interactives
 
 `contributions::inspect` lit les menus et les fenêtres déclarées par les descripteurs sans charger Java. Pour une archive approuvée, appeler `bridge::windows::Session::open` hors du fil graphique. Par défaut, la session possède sa JVM et publie ses onglets, libellés, listes, séparateurs et boutons dans `controls`. Appeler `click` avec l’index fourni par un bouton actif pour traiter son écouteur Swing et recevoir une nouvelle vue. Détruire la session après une erreur ou à la fermeture de la fenêtre.
