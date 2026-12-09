@@ -221,3 +221,18 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
     assert_eq!(session.controls.len(), 4);
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an action changing only editor selections"]
+fn restores_reversed_carets_without_editing_text() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("RestoreCarets")?;
+    let text = "😀\ncafé";
+    let input = Snapshot::new("test", "f", text, 0)?;
+    let result = Plugin::load(Some(archive.path()))?.execute(0, input, true)?;
+    let edit = result.edit.unwrap();
+    assert_eq!(edit.text, text);
+    assert_eq!(edit.selections, [(0, 4), (10, 5)]);
+    assert_eq!(edit.primary, 0);
+    Ok(())
+}

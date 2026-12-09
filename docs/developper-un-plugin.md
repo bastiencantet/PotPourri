@@ -30,7 +30,7 @@ Dans Jzedi, sélectionner du texte puis ouvrir **Tools → Run IntelliJ Action�
 
 [WrapSelection.java](../demo/WrapSelection.java) montre comment dériver une action de `EditorAction` et exécuter un `EditorWriteActionHandler` par curseur. Le document accepte `insertString`, `deleteString`, `replaceString` et `setText` sur le fil de l’action. Les positions Java sont en unités UTF-16. Les fins de ligne insérées sont normalisées en LF. Après modification, le contexte cesse de fournir l’ancien arbre PSI. Il ne recalcule pas le PSI pendant l’action.
 
-Le client Rust appelle `Plugin::execute(index, snapshot, true)` après accord explicite. Le résultat contient un panneau facultatif et, si le texte a changé, un `DocumentEdit` avec le texte final et les sélections en octets UTF-8. Limites de 1 Mio de texte UTF-8, 4 096 curseurs et 16 384 opérations. Le client vérifie la version du document et les sélections avant de valider la transaction. La passerelle ne sauvegarde pas le fichier. Les réglages de sauvegarde automatique de l’éditeur restent actifs.
+Le client Rust appelle `Plugin::execute(index, snapshot, true)` après accord explicite. Le résultat contient un panneau facultatif et, si le texte ou les sélections ont changé, un `DocumentEdit` avec le texte final et les sélections en octets UTF-8. Limites de 1 Mio de texte UTF-8, 4 096 curseurs et 16 384 opérations. Le client vérifie la version du document et les sélections avant de valider la transaction. La passerelle ne sauvegarde pas le fichier. Les réglages de sauvegarde automatique de l’éditeur restent actifs.
 
 
 ## Où lire le code
@@ -62,3 +62,10 @@ Pour un seul document, `PsiDocumentManager.getInstance(project)` permet de retro
 Le [test ToolbarWindow](../tests/java/ToolbarWindow.java) crée une barre via `ActionManager.createActionToolbar` et rattache un composant cible avec `setTargetComponent`. Chaque rendu de la fenêtre reconstruit les boutons visibles à partir de `ActionGroup.getChildren(event)`. Un groupe popup se déplie dans la barre. Les actions récupèrent les données du composant cible et de ses parents via `UiDataProvider` ou `DataProvider`. Le moteur vérifie l’état du bouton à chaque clic et crée une présentation indépendante de celle du modèle.
 
 Cette adaptation concerne les fenêtres interactives. Elle ne reproduit ni la géométrie Swing ni les menus flottants de la plateforme. L’expansion est limitée à 512 éléments et 32 niveaux.
+
+
+## Restaurer les curseurs
+
+La liste fournie par `CaretModel.getCaretsAndSelections()` peut être réordonnée. Utiliser `setCaretsAndSelections` pour restaurer les positions et les bornes en une opération. Le test [RestoreCarets](../tests/java/RestoreCarets.java) vérifie une sélection inversée, un emoji et le refus d’une position invalide sans remplacement partiel.
+
+Un changement limité aux sélections demande aussi le mode édition. Jzedi peut alors déplacer les curseurs sans modifier le texte ni démarrer de transaction de texte. Les positions visuelles correspondent aux positions logiques de la copie. Le modèle ne simule ni les plis, ni les retours à la ligne visuels, ni la largeur des tabulations. Le presse-papiers système reste intact.
