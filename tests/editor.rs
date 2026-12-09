@@ -81,10 +81,7 @@ fn editor_context_round_trip() -> Result<()> {
     Ok(())
 }
 
-#[test]
-#[ignore = "Compiles a write-action fixture with JDK 17+"]
-fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
-    let _worker = ACTION.lock().unwrap();
+fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
     use std::{io::Write, process::Command};
     let temp = tempfile::tempdir()?;
     let host = Path::new(concat!(env!("OUT_DIR"), "/java.jar"));
@@ -94,7 +91,7 @@ fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
             .arg(host)
             .arg("-d")
             .arg(temp.path())
-            .arg("tests/java/ReadOnlyEditor.java")
+            .arg(format!("tests/java/{class}.java"))
             .status()?
             .success()
     );
@@ -102,7 +99,7 @@ fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
     let mut writer = zip::ZipWriter::new(&mut archive);
     let options = zip::write::FileOptions::default();
     writer.start_file("META-INF/plugin.xml", options)?;
-    writer.write_all(br#"<idea-plugin><id>test.write</id><actions><action id="Test.Write" class="ReadOnlyEditor"/></actions></idea-plugin>"#)?;
+    writer.write_all(format!(r#"<idea-plugin><id>test.write</id><actions><action id="Test.Write" class="{class}"/></actions></idea-plugin>"#).as_bytes())?;
     for entry in std::fs::read_dir(temp.path())? {
         let entry = entry?;
         writer.start_file(entry.file_name().to_string_lossy(), options)?;
@@ -110,6 +107,14 @@ fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
     }
     writer.finish()?;
     drop(writer);
+    Ok(archive)
+}
+
+#[test]
+#[ignore = "Compiles a write-action fixture with JDK 17+"]
+fn write_requires_consent_and_discards_failed_actions() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("ReadOnlyEditor")?;
     let failure = Plugin::load(Some(archive.path()))?
         .execute(0, Snapshot::new("test", "f", "", 0)?, true)
         .err()
@@ -149,5 +154,22 @@ fn staged_multicaret_writes() -> Result<()> {
     assert_eq!(edit.text, "[😀] [café]");
     assert_eq!(edit.selections, [(1, 5), (13, 8)]);
     assert_eq!(edit.primary, 1);
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs PSI editing through a compiled Java action"]
+fn deletes_a_syntax_node_and_invalidates_old_ranges() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("DeleteElement")?;
+    let run = |writable| {
+        let mut input = Snapshot::new("test", "f", "a😀b", 1)?;
+        input.push(0, 1, 3, "token")?;
+        Plugin::load(Some(archive.path()))?.execute(0, input, writable)
+    };
+    assert!(run(false).err().unwrap().to_string().contains("read-only"));
+    let edit = run(true)?.edit.unwrap();
+    assert_eq!(edit.text, "ab");
+    assert_eq!(edit.selections, [(1, 1)]);
     Ok(())
 }

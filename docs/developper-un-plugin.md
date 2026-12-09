@@ -52,3 +52,7 @@ Le client Rust appelle `Plugin::execute(index, snapshot, true)` après accord ex
 5. Pour vérifier la compatibilité binaire avec les versions JetBrains ciblées, utiliser le [Plugin Verifier](https://plugins.jetbrains.com/docs/intellij/verifying-plugin-compatibility.html). Garder un test Jzedi distinct pour la partie native et les rappels Java.
 
 Les classes du répertoire `java/com/intellij` sont des implémentations de compatibilité propres à l’hôte. Ne pas les embarquer dans le plugin. Les composants Swing personnalisés, la résolution sémantique complète du PSI et les changements asynchrones spontanés nécessitent encore des tests et des implémentations supplémentaires.
+
+## Supprimer un élément de syntaxe
+
+Pour un seul document, `PsiDocumentManager.getInstance(project)` permet de retrouver le document associé au fichier PSI et inversement. Dans une action autorisée en écriture, `WriteCommandAction.runWriteCommandAction(project, element::delete)` supprime la plage de cet élément. La racine du fichier ne peut pas être supprimée. Après une modification, les anciens éléments deviennent invalides et le gestionnaire ne renvoie plus l’arbre obsolète. Il faut relancer l’action après la nouvelle analyse par Jzedi. Voir le [test DeleteElement](../tests/java/DeleteElement.java).
