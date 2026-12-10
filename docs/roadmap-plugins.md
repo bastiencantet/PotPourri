@@ -56,14 +56,14 @@ Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la r
 | 11 | Docker se connecte et se déconnecte. La fixture reçoit les appels d’inspection et de journaux du conteneur témoin | Valider chaque valeur affichée et les erreurs. Rejouer les opérations mutantes sur un moteur jetable. |
 | 12 | Kubeconfig fictif, recherche et confirmation du contexte dans le vrai dialogue | Vérifier le nœud Services, puis namespaces, charges, journaux et événements sur des ressources jetables. |
 | 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
-| 15 | Rejeu statique des deux archives présentes. Le rapport indique les 98 absentes | Rassembler les versions épinglées restantes et documenter les parcours, les refus et les environnements nécessaires. |
+| 15 | [79 archives épinglées vérifiées et relues](compatibility/2026-12-10/lot-15/rejeu-statique.md) | Rejouer les 21 autres archives selon leurs contraintes de taille et d’accès. Documenter les parcours, les refus et les environnements nécessaires. |
 | 16–17 | Deux paquets locaux contrôlés et retour au build précédent sur un profil de test. | Valider l’interface et la distribution signée et notarisée, puis obtenir l’autorisation de diffusion. |
 
 ### Comment terminer la campagne des 100
 
 Le registre conserve les motifs du classement initial. Les 57 archives avec déclarations se répartissent en 39 essayées et 18 sans essai Java lors du premier passage. Pour les 19 sans entrée reconnue, commencer par les modules et points d’extension déclaratifs. Pour les 16 hors budget, mesurer la lecture en flux et les plafonds avant toute augmentation. Traiter séparément le thème, l’erreur de lecture et la longueur incohérente. Les cinq entrées écartées par le filtre tarifaire restent visibles, avec essais seulement quand l’accès nécessaire est disponible.
 
-Le rejeu statique hors ligne préserve le classement figé et vérifie l’empreinte des fichiers disponibles. Il produit son propre rapport. Le premier passage couvre les deux archives présentes dans le banc, Docker et Kubernetes. Les 98 autres lignes portent le diagnostic `MissingPinnedArchive`. Ce passage ne produit aucune preuve d’exécution.
+Le rejeu statique hors ligne préserve le classement figé et vérifie l’empreinte des fichiers disponibles. Il produit son propre rapport. Le premier passage couvre Docker et Kubernetes. Le [rejeu étendu](compatibility/2026-12-10/lot-15/rejeu-statique.md) vérifie 79 archives. Il reste 21 archives à obtenir et les parcours d’exécution à démontrer.
 
 ```sh
 script/audit-marketplace --reference docs/compatibility/2026-12-10 \
