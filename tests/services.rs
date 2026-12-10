@@ -84,12 +84,15 @@ fn services_expand_select_and_refresh() -> Result<()> {
             })
             .expect("Server configuration button")
     };
+    assert!(has(&session, ServiceRole::Item, "local"));
     session.click(button(&session, ServiceRole::Add))?;
-    session.click(1)?;
     assert!(has(&session, ServiceRole::Item, "Local engine"));
     session.click(button(&session, ServiceRole::Remove))?;
-    session.click(1)?;
     assert!(!has(&session, ServiceRole::Item, "Local engine"));
+    assert!(has(&session, ServiceRole::Item, "local"));
+    session.click(1)?;
+    session.click(0)?;
+    assert!(!has(&session, ServiceRole::Item, "local"));
     Ok(())
 }
 
