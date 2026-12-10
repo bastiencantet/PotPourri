@@ -166,6 +166,20 @@ fn optional_content_does_not_export_unavailable_modules_or_parent_requirements()
             .collect::<Vec<_>>(),
         ["Base", "Local"]
     );
+    for window in &manifest.windows {
+        assert!(
+            window
+                .extensions
+                .iter()
+                .any(|(key, value)| key == "@activeContentModule:local" && value == "true")
+        );
+        assert!(
+            !window
+                .extensions
+                .iter()
+                .any(|(key, _)| key == "@activeContentModule:integration")
+        );
+    }
     let plugin = potpourri::bridge::Plugin::load(Some(file.path()))?;
     assert_eq!(plugin.actions, ["demo.Local"]);
     Ok(())

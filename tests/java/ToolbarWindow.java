@@ -24,7 +24,7 @@ public final class ToolbarWindow implements ToolWindowFactory {
     @Override public void init(ToolWindow window) {
         var actions = ActionManager.getInstance();
         var owner = com.intellij.openapi.extensions.PluginId.getId("test.toolbar");
-        if (actions.getPluginActions(owner).length != 7 || Item.constructed != 0)
+        if (actions.getPluginActions(owner).length != 8 || Item.constructed != 0)
             throw new AssertionError("Unexpected action construction during indexing");
         var group = (ActionGroup) actions.getAction("fixture.group");
         var items = group.getChildren(null);
@@ -53,6 +53,9 @@ public final class ToolbarWindow implements ToolWindowFactory {
         }
         actions.unregisterAction("fixture.item");
         if (actions.getAction("fixture.item") != null) throw new AssertionError("Action restored after removal");
+        if (actions.getAction("fixture.optional.local") == null
+                || actions.getAction("fixture.optional.external") != null)
+            throw new AssertionError("Window actions differ from the resolved optional modules");
         var project = window.getProject();
         var manager = com.intellij.openapi.wm.ex.ToolWindowManagerEx.getInstanceEx(project);
         if (manager != ToolWindowManager.getInstance(project)

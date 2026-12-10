@@ -50,6 +50,9 @@ final class DescriptorActions {
             }
             int budget = 8 * 1024 * 1024;
             for (var module : modules.entrySet()) {
+                if ("optional".equals(module.getValue().getAttribute("loading"))
+                        && !"true".equals(com.intellij.openapi.application.ApplicationManager
+                                .declaredValueForLoader(loader, "@activeContentModule:" + module.getKey()))) continue;
                 byte[] data;
                 try (var source = loader.getResourceAsStream(module.getKey() + ".xml")) {
                     if (source != null) data = source.readNBytes(Math.min(1048576, budget) + 1);

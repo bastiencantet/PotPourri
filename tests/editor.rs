@@ -294,6 +294,14 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
     let archive = fixture_with_descriptor(
         "ToolbarWindow",
         r#"<idea-plugin><id>test.toolbar</id>
+        <content>
+            <module name="local" loading="optional"><![CDATA[<idea-plugin><depends>test.toolbar</depends>
+                <actions><action id="fixture.optional.local" class="ToolbarWindow$Item"/></actions>
+            </idea-plugin>]]></module>
+            <module name="external" loading="optional"><![CDATA[<idea-plugin><depends>test.external</depends>
+                <actions><action id="fixture.optional.external" class="ToolbarWindow$Item"/></actions>
+            </idea-plugin>]]></module>
+        </content>
         <actions>
             <group id="fixture.group" popup="true" text="Group">
                 <reference ref="fixture.item"/>
