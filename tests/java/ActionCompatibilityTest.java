@@ -1,4 +1,6 @@
+import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.ActionPromoter;
+import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
@@ -7,6 +9,7 @@ import com.intellij.openapi.actionSystem.DataKey;
 import com.intellij.openapi.actionSystem.PlatformCoreDataKeys;
 import com.intellij.openapi.actionSystem.PlatformDataKeys;
 import com.intellij.openapi.actionSystem.Toggleable;
+import com.intellij.openapi.actionSystem.ex.ActionUtil;
 import com.intellij.openapi.extensions.ExtensionPointName;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.DumbAwareToggleAction;
@@ -30,7 +33,7 @@ public final class ActionCompatibilityTest {
         int writes;
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         check(CONTEXT_COMPONENT == PlatformDataKeys.CONTEXT_COMPONENT
                 && CONTEXT_COMPONENT == DataKey.<Component>create("contextComponent"), "The platform key should be shared");
         var state = new State();
@@ -43,7 +46,42 @@ public final class ActionCompatibilityTest {
 
         checkPromoters(candidates, context, toggle, secondary);
         checkToggle(toggle, secondary, state, context, component, icon);
+        javax.swing.SwingUtilities.invokeAndWait(ActionCompatibilityTest::checkWrappedAction);
         System.out.println("Action compatibility checks passed");
+    }
+
+    private static void checkWrappedAction() {
+        var manager = ActionManager.getInstance();
+        String id = "Fixture.WrappedAction";
+        var wrapper = ActionUtil.wrap(id);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        var action = new AnAction("Wrapped fixture action") {
+            @Override public ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; }
+            @Override public void update(AnActionEvent event) {
+                event.getPresentation().setEnabled(event.getProject() == PROJECT);
+            }
+            @Override public void actionPerformed(AnActionEvent event) { calls.incrementAndGet(); }
+        };
+        var accepted = new AnActionEvent(name -> CommonDataKeys.PROJECT.is(name) ? PROJECT : null);
+        wrapper.update(accepted);
+        check(!accepted.getPresentation().isVisible(), "An absent action is hidden");
+        manager.registerAction(id, action);
+        try {
+            wrapper.update(accepted);
+            check(accepted.getPresentation().isEnabledAndVisible() &&
+                    "Wrapped fixture action".equals(accepted.getPresentation().getText()), "The delegate updates the presentation");
+            check(wrapper.getActionUpdateThread() == ActionUpdateThread.BGT, "The delegate determines the update thread");
+            wrapper.actionPerformed(accepted);
+            var rejected = new AnActionEvent(DataContext.EMPTY_CONTEXT);
+            wrapper.update(rejected);
+            check(!rejected.getPresentation().isEnabled(), "A disabled delegate remains disabled");
+            wrapper.actionPerformed(rejected);
+            check(calls.get() == 1, "Only the enabled delegate receives the action");
+        } finally {
+            manager.unregisterAction(id);
+        }
+        wrapper.actionPerformed(accepted);
+        check(calls.get() == 1, "Removing the delegate prevents later calls");
     }
 
     private static void checkPromoters(List<ContextToggle> candidates, DataContext context, AnAction primary,
