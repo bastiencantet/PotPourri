@@ -23,7 +23,7 @@ osmedile.intellij.stringmanip.EscapeXMLAction,osmedile.intellij.stringmanip.esca
 osmedile.intellij.stringmanip.UnescapeXMLAction,osmedile.intellij.stringmanip.escaping.UnescapeXMLAction,no_effect,
 osmedile.intellij.stringmanip.EscapePHPAction,osmedile.intellij.stringmanip.escaping.EscapePHPAction,no_effect,
 osmedile.intellij.stringmanip.UnescapePHPAction,osmedile.intellij.stringmanip.escaping.UnescapePHPAction,no_effect,
-StringManipulation.NormalizeUnicode,osmedile.intellij.stringmanip.escaping.normalize.NormalizeUnicodeAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.escaping.normalize.NormalizeUnicodeAction.<init>()
+StringManipulation.NormalizeUnicode,osmedile.intellij.stringmanip.escaping.normalize.NormalizeUnicodeAction,error,java.lang.ClassNotFoundException: com.intellij.diff.contents.DiffContent
 StringManipulation.DiacriticsToAsciiAction,osmedile.intellij.stringmanip.escaping.DiacriticsToAsciiAction,no_effect,
 osmedile.intellij.stringmanip.NonAsciiToUnicodeEscapedAction,osmedile.intellij.stringmanip.escaping.NonAsciiToUnicodeEscapedAction,no_effect,
 osmedile.intellij.stringmanip.UnicodeEscapedToStringAction,osmedile.intellij.stringmanip.escaping.UnicodeEscapedToStringAction,no_effect,
@@ -65,26 +65,26 @@ osmedile.intellij.stringmanip.SwapCaseAction,osmedile.intellij.stringmanip.style
 StringManipulation.ToSpringEnvironmentVariable,osmedile.intellij.stringmanip.styles.ToSpringBootEnvironmentVariableAction,text,
 StringManipulation.OpenSettingsAction,osmedile.intellij.stringmanip.config.OpenSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
 osmedile.intellij.stringmanip.IncrementAction,osmedile.intellij.stringmanip.increment.IncrementAction,no_effect,
-osmedile.intellij.stringmanip.DuplicateAndIncrementAction,osmedile.intellij.stringmanip.increment.DuplicateAndIncrementAction,error,java.lang.IndexOutOfBoundsException: Index 48 out of bounds for length 33
+osmedile.intellij.stringmanip.DuplicateAndIncrementAction,osmedile.intellij.stringmanip.increment.DuplicateAndIncrementAction,text,
 osmedile.intellij.stringmanip.DecrementAction,osmedile.intellij.stringmanip.increment.DecrementAction,no_effect,
-osmedile.intellij.stringmanip.DuplicateAndDecrementAction,osmedile.intellij.stringmanip.increment.DuplicateAndDecrementAction,error,java.lang.IndexOutOfBoundsException: Index -16 out of bounds for length 33
+osmedile.intellij.stringmanip.DuplicateAndDecrementAction,osmedile.intellij.stringmanip.increment.DuplicateAndDecrementAction,text,
 StringManipulation.CreateSequenceAction,osmedile.intellij.stringmanip.increment.CreateSequenceAction,no_effect,
 StringManipulation.IncrementDuplicateNumbersAction,osmedile.intellij.stringmanip.increment.IncrementDuplicateNumbersAction,no_effect,
-StringManipulation.Sort,osmedile.intellij.stringmanip.sort.SortAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.sort.SortAction.<init>()
-StringManipulation.SortTokens,osmedile.intellij.stringmanip.sort.tokens.SortTokensAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.sort.tokens.SortTokensAction.<init>()
+StringManipulation.Sort,osmedile.intellij.stringmanip.sort.SortAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed modu"
+StringManipulation.SortTokens,osmedile.intellij.stringmanip.sort.tokens.SortTokensAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.markup.TextAttributes
 StringManipulation.SortLinesBySubSelectionAction,osmedile.intellij.stringmanip.sort.SortLinesBySubSelectionAction,panel,
-StringManipulation.AlignToColumns,osmedile.intellij.stringmanip.align.AlignToColumnsAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.align.AlignToColumnsAction.<init>()
-StringManipulation.ReverseAction,osmedile.intellij.stringmanip.sort.ReverseLinesAction,error,java.lang.ClassNotFoundException: com.intellij.util.xmlb.XmlSerializer
-StringManipulation.ShuffleLinesAction,osmedile.intellij.stringmanip.sort.ShuffleLinesAction,error,java.lang.ClassNotFoundException: com.intellij.util.xmlb.XmlSerializer
+StringManipulation.AlignToColumns,osmedile.intellij.stringmanip.align.AlignToColumnsAction,error,java.lang.ClassNotFoundException: com.intellij.ui.AnActionButton
+StringManipulation.ReverseAction,osmedile.intellij.stringmanip.sort.ReverseLinesAction,no_effect,
+StringManipulation.ShuffleLinesAction,osmedile.intellij.stringmanip.sort.ShuffleLinesAction,text,
 osmedile.intellij.stringmanip.swap.Reverse,osmedile.intellij.stringmanip.swap.ReverseAction,text,
 StringManipulation.ShuffleCharacters,osmedile.intellij.stringmanip.sort.ShuffleCharactersAction,text,
-StringManipulation.JsonSort,osmedile.intellij.stringmanip.sort.JsonSortAction,error,java.lang.ClassNotFoundException: com.intellij.util.xmlb.XmlSerializer
+StringManipulation.JsonSort,osmedile.intellij.stringmanip.sort.JsonSortAction,error,java.lang.ClassNotFoundException: com.intellij.lang.Language
 StringManipulation.Grep,osmedile.intellij.stringmanip.filter.GrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed modu"
 osmedile.intellij.stringmanip.GrepAction,osmedile.intellij.stringmanip.filter.QuickGrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed modu"
 osmedile.intellij.stringmanip.InvertedGrepAction,osmedile.intellij.stringmanip.filter.QuickInvertedGrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed modu"
 StringManipulation.PartitionGrep,osmedile.intellij.stringmanip.filter.QuickPartitionAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed modu"
 StringManipulation.GroupAndCount,osmedile.intellij.stringmanip.filter.GroupAndCountAction,text,
-StringManipulation.RemoveDuplicateLines,osmedile.intellij.stringmanip.filter.RemoveDuplicateLinesAction,error,java.lang.ClassNotFoundException: com.intellij.util.xmlb.XmlSerializer
+StringManipulation.RemoveDuplicateLines,osmedile.intellij.stringmanip.filter.RemoveDuplicateLinesAction,text,
 StringManipulation.KeepOnlyDuplicateLines,osmedile.intellij.stringmanip.filter.KeepOnlyDuplicateLinesAction,text,
 osmedile.intellij.stringmanip.RemoveEmptyLinesAction,osmedile.intellij.stringmanip.filter.RemoveEmptyLinesAction,no_effect,
 osmedile.intellij.stringmanip.RemoveExtraEmptyLinesAction,osmedile.intellij.stringmanip.filter.RemoveExtraEmptyLinesAction,no_effect,
@@ -103,25 +103,25 @@ StringManipulation.AlignSelections,osmedile.intellij.stringmanip.align.AlignSele
 StringManipulation.AlignLeftAction,osmedile.intellij.stringmanip.align.AlignLeftAction,no_effect,
 StringManipulation.AlignCenterAction,osmedile.intellij.stringmanip.align.AlignCenterAction,no_effect,
 StringManipulation.AlignRightAction,osmedile.intellij.stringmanip.align.AlignRightAction,no_effect,
-osmedile.intellij.stringmanip.swap.SwapWordsAction,osmedile.intellij.stringmanip.swap.SwapWordsAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.swap.SwapWordsAction.<init>()
-osmedile.intellij.stringmanip.swap.SwapAction,osmedile.intellij.stringmanip.swap.SwapAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.swap.SwapAction.<init>()
+osmedile.intellij.stringmanip.swap.SwapWordsAction,osmedile.intellij.stringmanip.swap.SwapWordsAction,text,
+osmedile.intellij.stringmanip.swap.SwapAction,osmedile.intellij.stringmanip.swap.SwapAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/ui/Messages.showInputDialog(Ljava/lang/String;Ljava/lang/String;Ljavax/swing/Icon;Ljava/lang/String;Lcom/intellij/openapi/ui/InputValidator;)Ljava/lan
 StringManipulation.StraightenQuote,osmedile.intellij.stringmanip.swap.StraightenQuoteAction,no_effect,
 StringManipulation.EducateQuote,osmedile.intellij.stringmanip.swap.EducateQuoteAction,no_effect,
 StringManipulation.QuoteAction,osmedile.intellij.stringmanip.swap.QuoteAction,error,java.lang.ClassNotFoundException: com.google.common.collect.ImmutableSet
 StringManipulation.ShiftQuote,osmedile.intellij.stringmanip.swap.ShiftQuoteAction,error,java.lang.ClassNotFoundException: com.google.common.collect.ImmutableSet
 osmedile.intellij.stringmanip.swap.SwapQuote,osmedile.intellij.stringmanip.swap.SwapQuoteAction,no_effect,
-StringManipulation.SwitchFilePathSeparators,osmedile.intellij.stringmanip.SwitchFilePathSeparators,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.SwitchFilePathSeparators.<init>()
-StringManipulation.SelectWordInDifferentHumpsModeAction,osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction.<init>()
+StringManipulation.SwitchFilePathSeparators,osmedile.intellij.stringmanip.SwitchFilePathSeparators,no_effect,
+StringManipulation.SelectWordInDifferentHumpsModeAction,osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction,error,java.lang.NoSuchMethodError: osmedile/intellij/stringmanip/actions/SelectWordInDifferentHumpsModeAction.setInjectedContext(Z)V
 StringManipulation.SelectAllOccurrencesAction,osmedile.intellij.stringmanip.actions.MySelectAllOccurrencesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.actions.SelectOccurrencesActionHandler
-StringManipulation.DuplicateAndReplaceAction,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction.<init>()
-StringManipulation.ReplaceAction,osmedile.intellij.stringmanip.replace.ReplaceAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.replace.ReplaceAction.<init>()
-StringManipulation.PasteCamelCased,osmedile.intellij.stringmanip.paste.PasteCamelCasedAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.EditorCopyPasteHelper$TooLargeContentException
-StringManipulation.PasteAndKeepSelection,osmedile.intellij.stringmanip.paste.PasteAndKeepSelectionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.EditorCopyPasteHelper$TooLargeContentException
-StringManipulation.PasteAsPhpArray,osmedile.intellij.stringmanip.paste.PasteAsPhpArrayAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.EditorCopyPasteHelper$TooLargeContentException
+StringManipulation.DuplicateAndReplaceAction,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowManagerEx
+StringManipulation.ReplaceAction,osmedile.intellij.stringmanip.replace.ReplaceAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowManagerEx
+StringManipulation.PasteCamelCased,osmedile.intellij.stringmanip.paste.PasteCamelCasedAction,no_effect,
+StringManipulation.PasteAndKeepSelection,osmedile.intellij.stringmanip.paste.PasteAndKeepSelectionAction,no_effect,
+StringManipulation.PasteAsPhpArray,osmedile.intellij.stringmanip.paste.PasteAsPhpArrayAction,no_effect,
 StringManipulation.CreateBorder,osmedile.intellij.stringmanip.border.CreateBorderAction,error,java.lang.ClassNotFoundException: com.intellij.ui.AnActionButton
 StringManipulation.Shortcuts,osmedile.intellij.stringmanip.ShortcutsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.keymap.impl.ui.EditKeymapsDialog
-StringManipulation.ToolWindow.Replace.ReplaceAction,osmedile.intellij.stringmanip.replace.ReplaceAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.replace.ReplaceAction.<init>()
-StringManipulation.ToolWindow.Replace.DuplicateAndReplaceAction,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,error,java.lang.NoSuchMethodException: osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction.<init>()
+StringManipulation.ToolWindow.Replace.ReplaceAction,osmedile.intellij.stringmanip.replace.ReplaceAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowManagerEx
+StringManipulation.ToolWindow.Replace.DuplicateAndReplaceAction,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowManagerEx
 StringManipulation.ToolWindow.Replace.SaveAction,osmedile.intellij.stringmanip.replace.gui.actions.SaveAction,no_effect,
 StringManipulation.ToolWindow.Replace.LoadIntelliJReplaceModelAction,osmedile.intellij.stringmanip.replace.gui.actions.LoadIntelliJReplaceModelAction,no_effect,
 StringManipulation.ToolWindow.Replace.HistoryAction,osmedile.intellij.stringmanip.replace.gui.actions.HistoryAction,no_effect,

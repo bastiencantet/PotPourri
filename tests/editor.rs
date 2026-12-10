@@ -414,3 +414,17 @@ fn commits_plain_text_without_reusing_stale_syntax() -> Result<()> {
     assert_eq!(edit.selections, [(5, 5)]);
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks Swing focus traversal, link activation and text ranges in a Java action"]
+fn dialog_controls_follow_dynamic_focus_order() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("FocusOrder")?;
+    let result = Plugin::load(Some(archive.path()))?.execute(
+        0,
+        Snapshot::new("test", "f", "one", 0)?,
+        true,
+    )?;
+    assert_eq!(result.edit.unwrap().text, "two");
+    Ok(())
+}
