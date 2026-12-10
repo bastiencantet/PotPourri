@@ -1,6 +1,7 @@
 package potpourri;
 
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.VerticalFlowLayout;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowFactory;
 import com.intellij.ui.ColoredListCellRenderer;
@@ -17,7 +18,9 @@ import com.intellij.ui.dsl.builder.BuilderKt;
 import com.intellij.ui.dsl.builder.Panel;
 import com.intellij.ui.dsl.gridLayout.UnscaledGaps;
 import com.intellij.ui.dsl.gridLayout.UnscaledGapsKt;
+import java.awt.Dimension;
 import java.awt.GridBagLayout;
+import java.awt.Rectangle;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -164,6 +167,37 @@ public final class WindowLayoutTest implements ToolWindowFactory {
         assert field == filtering.installSearchField().getTextEditor();
     }
 
+    private static void verticalFlow() {
+        var layout = new VerticalFlowLayout(VerticalFlowLayout.BOTTOM, 2, 3, false, false);
+        var parent = new JPanel(layout);
+        var first = new JLabel("First");
+        first.setPreferredSize(new Dimension(10, 10));
+        var hidden = new JLabel("Hidden");
+        hidden.setVisible(false);
+        var second = new JLabel("Second");
+        second.setPreferredSize(new Dimension(14, 12));
+        var third = new JLabel("Third");
+        third.setPreferredSize(new Dimension(8, 11));
+        parent.add(first);
+        parent.add(hidden);
+        parent.add(second);
+        parent.add(third);
+        assert parent.getPreferredSize().equals(new Dimension(18, 45));
+        parent.setSize(60, 33);
+        parent.doLayout();
+        assert first.getBounds().equals(new Rectangle(4, 5, 10, 10));
+        assert second.getBounds().equals(new Rectangle(2, 18, 14, 12));
+        assert third.getBounds().equals(new Rectangle(18, 19, 8, 11));
+
+        layout.setHorizontalFill(true);
+        layout.setVerticalFill(true);
+        parent.setSize(60, 60);
+        parent.doLayout();
+        assert first.getBounds().equals(new Rectangle(2, 3, 56, 10));
+        assert second.getBounds().equals(new Rectangle(2, 16, 56, 12));
+        assert third.getBounds().equals(new Rectangle(2, 31, 56, 26));
+    }
+
     public static void main(String[] args) throws Exception {
         assert UnscaledGapsKt.UnscaledGaps$default(9, 3, 5, 9, 9, null)
             .equals(new UnscaledGaps(0, 3, 5, 0));
@@ -176,6 +210,7 @@ public final class WindowLayoutTest implements ToolWindowFactory {
             assert com.intellij.ide.util.treeView.FileNameComparator.getInstance().compare("pod-2", "pod-10") < 0;
             checkboxTree();
             optionButton();
+            verticalFlow();
         });
         System.out.println("Swing DSL and colored renderer checks passed");
     }

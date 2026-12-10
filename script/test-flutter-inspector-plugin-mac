@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Verify the pinned Flutter Inspector's idle screen in an isolated worker."""
+import argparse
+from pathlib import Path
+import signal
+import subprocess
+import tempfile
+
+from plugin_window_fixture import command, read_window_rows, stage
+
+ARCHIVE = "d065e30acf094a783fa05a7ce525c85c2dd56b0289bc3e40d0b3d30eaf42bc92"
+
+
+def exercise(worker, initial):
+    rows = read_window_rows(worker, initial)
+    if not any(kind == 1 and label == "No running applications" for kind, _, label in rows):
+        raise RuntimeError(f"Flutter Inspector did not display its idle state: {rows}")
+    worker.stdin.close()
+    if worker.wait(timeout=10) != 0:
+        raise RuntimeError("Flutter Inspector worker failed on shutdown")
+
+
+def timeout(*_):
+    raise TimeoutError("Flutter Inspector worker timed out")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("archive", "inventory", "host", "runtime", "java_home"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir="/private/tmp", prefix="pp-flutter-inspector-") as directory:
+        path = Path(directory)
+        scratch, java, base, initial = stage(args, path, ARCHIVE, window_name="Flutter Inspector")
+        env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+        with subprocess.Popen(command(path, scratch, java, base), cwd=scratch, env=env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+            try:
+                signal.alarm(20)
+                exercise(worker, initial)
+            finally:
+                signal.alarm(0)
+                if worker.poll() is None:
+                    worker.kill()
+    print("Verified the idle Flutter Inspector in the isolated window")
