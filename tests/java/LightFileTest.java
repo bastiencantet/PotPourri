@@ -1,0 +1,136 @@
+import com.intellij.openapi.fileTypes.FileType;
+import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.testFramework.LightVirtualFile;
+import com.intellij.testFramework.LightVirtualFileBase;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+public class LightFileTest {
+    public static void main(String[] args) throws Exception {
+        checkMemoryFile();
+        checkWrites();
+        checkMetadataOnlyFile();
+        System.out.println("Light virtual file checks passed");
+    }
+
+    private static void checkMemoryFile() throws Exception {
+        check(new LightVirtualFile().getName().isEmpty(), "Default file name");
+        check(new LightVirtualFile("empty.yml").getContent().isEmpty(), "Name-only file starts empty");
+
+        var supplied = new StringBuilder("café\n雪");
+        var light = new LightVirtualFile("template.yaml", supplied);
+        VirtualFile file = light;
+        supplied.append(" changed");
+        check(light.getContent().toString().equals("café\n雪"), "The file owns a text snapshot");
+        check(file.getName().equals("template.yaml") && file.getExtension().equals("yaml"), "File metadata uses the given name");
+        check(file.getPath().equals("/template.yaml") && file.getUrl().equals("mock:///template.yaml"), "Memory file address");
+        check(!file.isInLocalFileSystem() && !file.isDirectory() && file.isValid(), "Memory file flags");
+        check(file.getParent() == null && file.getChildren() == VirtualFile.EMPTY_ARRAY, "Leaf file hierarchy");
+        check(file.getCharset().equals(StandardCharsets.UTF_8), "Default charset is UTF-8");
+
+        byte[] expected = "café\n雪".getBytes(StandardCharsets.UTF_8);
+        check(file.getLength() == expected.length, "Length counts encoded bytes");
+        byte[] firstRead = file.contentsToByteArray();
+        check(Arrays.equals(firstRead, expected), "Content is readable through VirtualFile");
+        firstRead[0] = 0;
+        try (var input = file.getInputStream()) {
+            check(Arrays.equals(input.readAllBytes(), expected), "Streams return independent content");
+        }
+
+        FileType type = new FileType() {
+            public String getName() { return "YAML"; }
+            public String getDescription() { return "YAML fixture"; }
+            public String getDefaultExtension() { return "yaml"; }
+            public javax.swing.Icon getIcon() { return null; }
+            public boolean isBinary() { return false; }
+        };
+        var typed = new LightVirtualFile("config.yaml", type, "café");
+        check(typed.getFileType() == type, "Explicit file type");
+        typed.setCharset(StandardCharsets.ISO_8859_1);
+        var copy = new LightVirtualFile(typed, "thé", 42);
+        check(copy.getFileType() == type && copy.getName().equals(typed.getName()), "Copy retains file metadata");
+        check(copy.getCharset().equals(StandardCharsets.ISO_8859_1), "Copy retains the charset");
+        check(copy.getModificationStamp() == 42 && copy.getLength() == 3, "Copy uses its stamp and encoding");
+        copy.setCharset(null);
+        check(copy.getLength() == 4, "Resetting charset restores UTF-8");
+        check(new ChildFile(typed).getPath().equals("/config.yaml/child.yaml"), "Subclass parent participates in the path");
+    }
+
+    private static void checkWrites() throws Exception {
+        var light = new LightVirtualFile("description.txt", null, "before", StandardCharsets.ISO_8859_1, 100);
+        VirtualFile file = light;
+        check(file.isWritable() && file.getModificationStamp() == 100, "Writable file with explicit initial stamp");
+        light.setContent(null, "direct", true);
+        check(file.getModificationStamp() != 100 && light.getContent().toString().equals("direct"), "Direct text edits update the stamp");
+        var output = file.getOutputStream(null, 200, -1);
+        output.write("été".getBytes(file.getCharset()));
+        check(light.getContent().toString().equals("direct"), "Buffered output leaves the current content readable");
+        output.close();
+        check(light.getContent().toString().equals("été") && file.getModificationStamp() == 200, "Closing output commits text and stamp");
+        light.setContent(null, "updated", false);
+        output.close();
+        check(light.getContent().toString().equals("updated"), "Closing an old stream again cannot overwrite new text");
+
+        var pending = file.getOutputStream(null, 300, -1);
+        pending.write('x');
+        file.setWritable(false);
+        check(!file.isWritable(), "Writability changes through VirtualFile");
+        expectIOException(pending::close);
+        expectIOException(() -> file.getOutputStream(null, 400, -1));
+        try {
+            light.setContent(null, "forbidden", false);
+            throw new AssertionError("A read-only file accepted a direct edit");
+        } catch (IllegalStateException expected) {
+            check(light.getContent().toString().equals("updated"), "Rejected writes leave content unchanged");
+        }
+        file.setWritable(true);
+        long oldStamp = file.getModificationStamp();
+        try (var writable = file.getOutputStream(null, -1, -1)) {
+            writable.write('y');
+        }
+        check(light.getContent().toString().equals("y") && file.getModificationStamp() != oldStamp,
+                "Reopened file can commit a stream with an automatic stamp");
+    }
+
+    private static void checkMetadataOnlyFile() throws Exception {
+        VirtualFile local = new VirtualFile() {
+            public String getPath() { return "/local/metadata.txt"; }
+        };
+        check(local.isInLocalFileSystem() && !local.isWritable(), "Local path snapshots stay read-only");
+        expectIOException(local::contentsToByteArray);
+        expectIOException(() -> local.setWritable(true));
+    }
+
+    private static void expectIOException(IoOperation operation) throws Exception {
+        try {
+            operation.run();
+            throw new AssertionError("Expected IOException");
+        } catch (IOException expected) {
+            // Expected for a file or stream that does not support writes.
+        }
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+
+    @FunctionalInterface
+    private interface IoOperation {
+        void run() throws IOException;
+    }
+
+    private static final class ChildFile extends LightVirtualFile {
+        private final LightVirtualFileBase parent;
+
+        private ChildFile(LightVirtualFileBase parent) {
+            super("child.yaml", parent.getFileType(), "");
+            this.parent = parent;
+        }
+
+        @Override
+        public VirtualFile getParent() {
+            return parent;
+        }
+    }
+}

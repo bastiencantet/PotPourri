@@ -99,3 +99,25 @@ Les 27 fenêtres donnent les mêmes statuts en JVM isolée et partagée. Seules 
 4. Rejouer les fenêtres dans la distribution macOS et contrôler les interactions avec des services de test dédiés.
 
 Pour reproduire la comparaison des résultats enregistrés, lancer `script/compare-plugin-runs docs/compatibility/2026-12-10/lot-1 docs/compatibility/2026-12-10/lot-2`.
+
+## Lot 3 · sélection de services et actions Docker et Kubernetes
+
+[Comparaison des 123 actions avec le lot 2](compatibility/2026-12-10/lot-3/actions.csv) · [Fenêtres isolées et partagées](compatibility/2026-12-10/lot-3/windows.csv)
+
+Le pont Java lit les groupes d’actions des modules déclarés, en complément du descripteur principal. La barre d’actions du descripteur reçoit la sélection métier, les contributeurs, le projet, la fenêtre et les données du fournisseur. Le test synthétique sélectionne deux services, rejette les clics obsolètes et vérifie que les détails restent lisibles quand la barre échoue. La gestion des actions distantes se limite aux métadonnées. Les fichiers virtuels légers restent en mémoire, sans notification VFS.
+
+Les essais reprennent les versions et empreintes des rangs 9 et 25 du lot 2. Le document fictif reste identique. Pour être comparables, les réponses indisponibles pour la sélection restent marquées comme erreurs dans le CSV.
+
+| Diagnostic sur les 123 classes | Lot 2 | Lot 3 |
+|---|---:|---:|
+| Classe introuvable | 100 | 24 |
+| Méthode introuvable | 17 | 6 |
+| Action indisponible pour la sélection | 2 | 86 |
+| Autre erreur | 3 | 3 |
+| Retour sans effet observable | 1 | 4 |
+
+Docker comporte 47 indisponibilités, 13 autres erreurs et un retour sans effet. Kubernetes comporte 39 indisponibilités, 20 autres erreurs et trois retours sans effet. Aucun succès métier ne peut être déduit du document fictif.
+
+Les deux fenêtres renvoient des contrôles en JVM isolée et partagée. Dans un essai de navigation distinct sans réseau, la sélection, le dépliage et le rafraîchissement des racines Docker, Docker Registries et Kubernetes aboutissent à des listes vides. Aucun bouton métier supplémentaire observé à la racine Docker. Le contributeur de suggestions Kubernetes intégré à Docker reste bloqué sur PluginManager. Aucune connexion au moteur ni au cluster.
+
+Prochaine étape, fournir le registre des plugins chargés à chaque fenêtre, puis tester une sélection de conteneur et de ressource Kubernetes dans des environnements dédiés en lecture seule. Distinguer les commandes indisponibles faute de sélection de celles qui échouent à l’exécution.

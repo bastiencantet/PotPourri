@@ -8,8 +8,11 @@ trap 'rm -rf -- "$out"' EXIT
 cp="$host:$runtime/kotlin-stdlib-2.4.21.jar:$runtime/kotlinx-coroutines-core-jvm-1.11.0.jar"
 javac --release 17 -proc:none -cp "$cp" -d "$out" tests/java/ServiceScopes.java tests/java/WindowPlatform.java tests/java/WindowCommands.java tests/java/WindowMetadata.java tests/java/WindowWidgets.java \
     tests/java/ToggleActionTest.java tests/java/SwingCompatibility.java tests/java/VcsCompatibility.java \
-    tests/java/ActionCompatibilityTest.java tests/java/SwingWidgetsTest.java tests/java/PlatformKeysTest.java
-for fixture in ActionCompatibilityTest SwingWidgetsTest potpourri.PlatformKeysTest potpourri.WindowWidgets ToggleActionTest SwingCompatibility VcsCompatibility; do
+    tests/java/ActionCompatibilityTest.java tests/java/SwingWidgetsTest.java tests/java/PlatformKeysTest.java \
+    tests/java/ArrayUtilTest.java tests/java/RemoteActionTest.java tests/java/LightFileTest.java \
+    tests/java/ModuleToolbarTest.java tests/java/ServiceToolbarTest.java tests/java/ServiceViewActionsTest.java
+for fixture in ModuleToolbarTest ArrayUtilTest RemoteActionTest LightFileTest potpourri.ServiceToolbarTest ServiceViewActionsTest \
+    ActionCompatibilityTest SwingWidgetsTest potpourri.PlatformKeysTest potpourri.WindowWidgets ToggleActionTest SwingCompatibility VcsCompatibility; do
     java -ea -Djava.awt.headless=true -cp "$cp:$out" "$fixture"
 done
 java -ea -cp "$cp:$out" ServiceScopes
