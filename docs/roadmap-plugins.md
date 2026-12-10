@@ -51,13 +51,13 @@ Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la r
 |---|---|---|
 | 6–7 | Comparaison statique IDEA Community 252 et WebStorm 253, signatures JVM exactes, deux versions de Jackson Core en chargeurs séparés, refus des dépendances circulaires | Inventorier 262 et WebStorm 252. Tester les dépendances facultatives, leur portée et un changement de version dans le Marketplace. |
 | 8 | Onglets, dialogues synchrones, texte Unicode dans une fixture, événements projet et sortie de console indépendante par fenêtre | Vérifier les réglages à l’écran dans Jzedi, les interactions clavier, la validation et la conservation des valeurs par projet. |
-| 9 | Mémoire du worker partagé avec dix fenêtres témoins, extinction après environ 60 secondes | Mesurer le coût combiné de l’IDE et de plusieurs plugins hétérogènes, puis établir les budgets. |
-| 10 | Rejeu du stockage Marketplace après interruption de la publication du contenu. Deux tentatives d’installation se verrouillent par identifiant | Vérifier désactivation, réactivation et mise à jour des archives sur deux projets, puis la libération des chargeurs. |
+| 9 | Démarrage de l’IDE sur profil jetable et [empreinte avec deux plugins distincts](compatibility/2026-12-10/lot-9/empreintes-services.md). Worker partagé mesuré avec dix fenêtres témoins | Couvrir cinq puis dix plugins hétérogènes, mesurer le tas et les cycles de fermeture, puis établir les budgets. |
+| 10 | Jzedi `9d89beb` enregistre l’activation et remplace les archives Java avec publication atomique. Trois tests couvrent les anciens reçus, la désactivation et la reprise après interruption | Rejouer l’installation, la désactivation et la mise à jour sur deux projets puis mesurer la libération des chargeurs. |
 | 11 | Docker affiche les valeurs d’environnement, de ports et de montage issues de l’inspection, puis le journal témoin, se déconnecte et se rouvre dans la même JVM | Vérifier les erreurs et les filtres. Rejouer les opérations mutantes sur un moteur jetable. |
 | 12 | Kubeconfig fictif, connexion sur loopback, sélection du namespace et affichage d’un pod dans Services avec le runtime Ktor épinglé | Vérifier les journaux, les autres charges et les événements. Rejouer les opérations sur un cluster jetable. |
 | 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
 | 15 | [100 archives épinglées vérifiées par empreinte](compatibility/2026-12-10/lot-15/rejeu-statique.md), trois lectures de classes partielles | Rejouer les parcours des plugins dans les environnements requis. Garder un classement courant distinct. |
-| 16–17 | Deux paquets locaux contrôlés et retour au build précédent sur un profil de test. | Valider l’interface et la distribution signée et notarisée, puis obtenir l’autorisation de diffusion. |
+| 16–17 | Paquet local ARM64 build 23 vérifié avec signature ad hoc. Rejeu hors ligne 22 → 23 → 22 avec conservation des réglages et des bases SQLite | Valider l’interface et la signature de distribution. La diffusion externe requiert une nouvelle demande. |
 
 ### Comment terminer la campagne des 100
 
