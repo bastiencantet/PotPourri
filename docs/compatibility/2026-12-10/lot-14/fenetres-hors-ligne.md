@@ -1,9 +1,10 @@
-# Rejeu hors ligne de cinq fenêtres du catalogue
+# Rejeu hors ligne de fenêtres du catalogue
 
-Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant chaque essai. Le banc a tenté d’ouvrir les cinq fenêtres dans des JVM OpenJ9 distinctes, sans réseau, sans accès aux répertoires de travail et sans compte. Le tableau donne le résultat du rejeu après les ajouts d’interface génériques. Le banc a aussi utilisé des contrôles de Key Promoter X et de PlantUML dans des sessions dédiées.
+Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant chaque essai. Le banc a tenté d’ouvrir les fenêtres dans des JVM OpenJ9 distinctes, sans réseau, sans accès aux répertoires de travail et sans compte. Le tableau donne le résultat du rejeu après les ajouts d’interface génériques. Le banc a aussi utilisé des contrôles de Key Promoter X et de PlantUML dans des sessions dédiées.
 
 | Plugin | Fenêtre | Résultat observé |
 |---|---|---|
+| Flutter | Flutter Inspector | Fenêtre ouverte avec **No running applications**. Une application Flutter active reste à tester. |
 | Dart | Dart Analysis | Fenêtre ouverte. **Group by Severity** et **Autoscroll to Source** changent puis rétablissent chacun leur état dans la même JVM. |
 | Translation | Translation.Wordbook | Onglet ouvert avec les actions d’en-tête et le chargement. L’initialisation échoue sur `ApplicationInfo` |
 | Key Promoter X | Key Promoter X | Fenêtre ouverte. Activation puis désactivation de `Snooze Notifications` visibles dans le même worker |
@@ -22,7 +23,7 @@ Le test PlantUML exige l’écran d’accueil, ouvre le menu des réglages et v�
 script/test-plantuml-plugin-mac "$PLANTUML_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```
 
-Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le constat qu’aucune analyse n’a encore été lancée. Il désactive et réactive le filtre **Display Warnings** dans la même fenêtre. **Check Current File** s’affiche désactivé sans fichier sélectionné. Une fixture vérifie le fournisseur de sélection et la fermeture d’un aperçu de texte dans deux projets. L’analyse d’un vrai fichier reste à rejouer. La détection des règles réclame encore `com.intellij.openapi.progress.Task`. Le journal du banc signale aussi `ChangeListManager` pendant l’actualisation de la barre d’outils.
+Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le constat qu’aucune analyse n’a encore été lancée. Il désactive et réactive le filtre **Display Warnings** dans la même fenêtre. **Check Current File** s’affiche désactivé sans fichier sélectionné. Une fixture vérifie le fournisseur de sélection et la fermeture d’un aperçu de texte dans deux projets. L’analyse d’un vrai fichier reste à rejouer. La tâche modale de détection est couverte par une fixture générique de progression. Le parcours CheckStyle avec un fichier de règles reste à vérifier dans un projet jetable. Le journal du banc signale `ChangeListManager` pendant l’actualisation de la barre d’outils.
 
 ```sh
 script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
@@ -32,4 +33,10 @@ Le test Dart exige l’ouverture de la table et de sa barre d’outils, puis bas
 
 ```sh
 script/test-dart-plugin-mac "$DART_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+```
+
+Le rejeu Flutter Inspector ouvre son écran vide après la prise en charge des tâches de progression, du dossier de plugins privé à la fenêtre et de l’état de fermeture d’un outil. Le banc épinglé a observé cinq autres fenêtres bloquées. Trois demandent le fournisseur Dart, Property Editor demande `VerticalFlowLayout` et Widget Preview demande `ColoredProcessHandler`.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVES" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --rank 15 --rank 72
 ```

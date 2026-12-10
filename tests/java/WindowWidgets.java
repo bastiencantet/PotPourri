@@ -157,6 +157,110 @@ public class WindowWidgets implements ToolWindowFactory {
         });
     }
 
+    private static void backgroundProgressCanBeCancelled() throws Exception {
+        Project owner = () -> "Worker project";
+        var started = new java.util.concurrent.CountDownLatch(1);
+        var finished = new java.util.concurrent.CountDownLatch(1);
+        var cancelled = new java.util.concurrent.atomic.AtomicBoolean();
+        var indicator = new com.intellij.openapi.progress.EmptyProgressIndicator();
+        var task = new com.intellij.openapi.progress.Task.Backgroundable(owner, "Fixture task") {
+            @Override public void run(com.intellij.openapi.progress.ProgressIndicator current) {
+                assert !SwingUtilities.isEventDispatchThread();
+                assert com.intellij.openapi.progress.ProgressManager.getInstance().getProgressIndicator() == current;
+                current.setIndeterminate(false);
+                current.setFraction(0.25);
+                current.setText("Waiting for cancellation");
+                started.countDown();
+                while (!current.isCanceled()) java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
+                current.checkCanceled();
+            }
+            @Override public void onCancel() {
+                assert SwingUtilities.isEventDispatchThread();
+                cancelled.set(true);
+            }
+            @Override public void onFinished() { finished.countDown(); }
+        };
+        var host = new WindowHost("Fixture", owner, new DataOutputStream(bytes));
+        var detach = host.trackProgress(owner, task, indicator, () -> {});
+        com.intellij.openapi.progress.ProgressManager.getInstance()
+                .runProcessWithProgressAsynchronously(task, indicator);
+        try {
+            assert started.await(3, java.util.concurrent.TimeUnit.SECONDS);
+            SwingUtilities.invokeAndWait(() -> {
+                var labels = frame(host, -1, RichText.class);
+                assert labels.containsAll(List.of("Fixture task · 25%", "Waiting for cancellation", "Cancel Fixture task"));
+                frame(host, 1, RichText.class);
+            });
+            assert finished.await(3, java.util.concurrent.TimeUnit.SECONDS) && cancelled.get();
+        } finally {
+            indicator.cancel();
+            detach.run();
+            SwingUtilities.invokeAndWait(() -> {
+                assert !frame(host, -3, RichText.class).contains("Cancel Fixture task");
+                host.close();
+            });
+        }
+    }
+
+    private static void modalProgressWaitsAndProcessesCancellation() throws Exception {
+        Project owner = () -> "Worker project";
+        var view = new WindowHost("Fixture", owner, new DataOutputStream(bytes));
+        var indicator = new com.intellij.openapi.progress.EmptyProgressIndicator();
+        var result = new java.util.concurrent.CompletableFuture<Void>();
+        var inspected = new java.util.concurrent.atomic.AtomicBoolean();
+        var task = new com.intellij.openapi.progress.Task.Modal(owner, "Modal fixture", true) {
+            @Override public void run(com.intellij.openapi.progress.ProgressIndicator current) {}
+        };
+        SwingUtilities.invokeAndWait(() -> {
+            frame(view, -1, RichText.class);
+            var detach = view.trackProgress(owner, task, indicator, () -> result.cancel(false));
+            SwingUtilities.invokeLater(() -> {
+                try {
+                    var labels = frame(view, -3, RichText.class);
+                    assert labels.equals(List.of("Progress", "Modal fixture", "Cancel Modal fixture"));
+                    frame(view, 0, RichText.class);
+                    assert indicator.isCanceled();
+                    inspected.set(true);
+                } finally {
+                    detach.run();
+                    result.complete(null);
+                }
+            });
+            assert view.awaitModalProgress(owner, result, indicator) && inspected.get();
+            view.close();
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            var completed = new java.util.concurrent.atomic.AtomicBoolean();
+            new com.intellij.openapi.progress.Task.Modal(owner, "Wait for completion", false) {
+                @Override public void run(com.intellij.openapi.progress.ProgressIndicator current) {
+                    assert !SwingUtilities.isEventDispatchThread();
+                    current.setText("Completing the fixture");
+                }
+                @Override public void onSuccess() {
+                    assert SwingUtilities.isEventDispatchThread();
+                    completed.set(true);
+                }
+            }.queue();
+            assert completed.get();
+        });
+    }
+
+    private static void closingAWindowCancelsItsProgress() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var owner = (com.intellij.openapi.project.Project) () -> "Example";
+            var host = new WindowHost("Fixture", owner, new DataOutputStream(bytes));
+            var indicator = new com.intellij.openapi.progress.EmptyProgressIndicator();
+            var completion = new java.util.concurrent.CompletableFuture<Void>();
+            var task = new com.intellij.openapi.progress.Task.Modal(owner, "Queued progress", true) {
+                @Override public void run(com.intellij.openapi.progress.ProgressIndicator current) {}
+            };
+            host.trackProgress(owner, task, indicator, () -> completion.cancel(false));
+            assert !host.isDisposed() && !completion.isDone();
+            host.close();
+            assert host.isDisposed() && indicator.isCanceled() && completion.isCancelled();
+        });
+    }
+
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
@@ -215,5 +319,8 @@ public class WindowWidgets implements ToolWindowFactory {
             com.intellij.openapi.util.Disposer.dispose(owner);
         });
         notificationsStayInTheirProject();
+        backgroundProgressCanBeCancelled();
+        modalProgressWaitsAndProcessesCancellation();
+        closingAWindowCancelsItsProgress();
     }
 }
