@@ -132,8 +132,10 @@ fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow:
     let root = package(
         "root",
         r#"<content><module name="main"><![CDATA[<idea-plugin>
-        <dependencies><module name="lang"/></dependencies></idea-plugin>]]></module></content>
-        <depends optional="true">unused</depends>"#,
+        <dependencies><module name="lang"/><module name="debugger" optional="true"/>
+        <plugin id="test.optional" optional="true"/></dependencies></idea-plugin>]]></module>
+        <module name="optional.feature" loading="optional"/></content>
+        <depends optional="true" config-file="unused.xml">unused</depends>"#,
     )?;
     let language = package(
         "language",
@@ -142,6 +144,27 @@ fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow:
     let common = package("common", "")?;
     let unused = package("unused", "")?;
     let manifest = inspect(&root)?;
+    assert_eq!(
+        manifest
+            .optional_modules
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["optional.feature"]
+    );
+    let optional: Vec<_> = manifest
+        .optional_dependencies
+        .iter()
+        .map(|dep| (dep.requirement.as_str(), dep.config_file.as_deref()))
+        .collect();
+    assert_eq!(
+        optional,
+        [
+            ("module:debugger", None),
+            ("plugin:test.optional", None),
+            ("plugin:unused", Some("unused.xml")),
+        ]
+    );
     let candidates = vec![common.clone(), unused, root.clone(), language.clone()];
     let resolved = WindowDependencies::resolve(&manifest, candidates.clone())?;
     assert_eq!(
