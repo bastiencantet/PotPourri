@@ -141,12 +141,48 @@ def audit(plugin, directory, host):
         path.unlink(missing_ok=True)
 
 
-def run(plugins, directory, host):
+def locked_archives(report_path):
+    with report_path.open(encoding="utf-8", newline="") as stream:
+        return {(int(row["id"]), int(row["update"])): row["sha256"]
+                for row in csv.DictReader(stream)
+                if re.fullmatch(r"[a-f0-9]{64}", row["sha256"] or "")}
+
+
+def audit_local(plugin, archives, locks, host):
+    identity = plugin["id"], plugin["update"]
+    expected = locks.get(identity)
+    if expected is None:
+        return {**plugin, "error": "UnpinnedArchive"}
+    path = archives / f"{identity[0]}-{identity[1]}.zip"
+    if not path.is_file() or path.is_symlink():
+        return {**plugin, "error": "MissingPinnedArchive"}
+    try:
+        # Freeze the exact bytes before inspection and leave the archive cache untouched.
+        with tempfile.TemporaryDirectory() as work:
+            snapshot = Path(work) / path.name
+            with path.open("rb") as source, snapshot.open("wb") as target:
+                digest = hashlib.sha256()
+                remaining = 1024*MIB
+                for chunk in iter(lambda: source.read(MIB), b""):
+                    remaining -= len(chunk)
+                    if remaining < 0:
+                        raise ValueError("Package exceeds the audit budget")
+                    digest.update(chunk)
+                    target.write(chunk)
+            if digest.hexdigest() != expected:
+                return {**plugin, "error": "ArchiveDigestMismatch"}
+            return {**plugin, **inspect(snapshot, host)}
+    except (OSError, ValueError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+        return {**plugin, "error": type(error).__name__}
+
+
+def run(plugins, directory, host, archives=None, locks=None):
     for rank, plugin in enumerate(plugins, 1):
         output = directory / f"{plugin['id']}.json"
         if not output.exists():
             print(rank, plugin["name"], flush=True)
-            data = audit(plugin, directory, host)
+            data = (audit(plugin, directory, host) if archives is None
+                    else audit_local(plugin, archives, locks, host))
             output.write_text(json.dumps(data, ensure_ascii=False))
 
 
@@ -166,8 +202,8 @@ def store_status(row):
     return "declarations" if row["actions"] or row["windows"] else "no-entry"
 
 
-def write_csv(name, fields, records):
-    with (OUT/name).open("w", newline="", encoding="utf-8") as file:
+def write_csv(output, name, fields, records):
+    with (output/name).open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         for row in records:
@@ -175,7 +211,7 @@ def write_csv(name, fields, records):
                              for k, v in row.items()})
 
 
-def report(plugins, directory):
+def report(plugins, directory, output):
     matrix, missing, points = [], collections.defaultdict(list), collections.defaultdict(list)
     for rank, plugin in enumerate(plugins, 1):
         data = json.loads((directory / f"{plugin['id']}.json").read_text())
@@ -192,14 +228,14 @@ def report(plugins, directory):
                            dependencies=" ".join(data.get("dependencies", [])),
                            url=BASE+data["link"], runtime="not-tested"))
     fields = "rank name id xmlId version update downloads pricingModel size actual_bytes store actions windows providers candidates themes references absent partial max_class_version runtime since until descriptor_ids dependencies reader_error error url sha256"
-    write_csv("plugins.csv", fields.split(), matrix)
+    write_csv(output, "plugins.csv", fields.split(), matrix)
     for name, mapping in [("missing-classes", missing), ("extension-points", points)]:
         records = [dict(symbol=k, plugins=len(v), ranks=" ".join(map(str, v)))
                    for k, v in sorted(mapping.items(), key=lambda item: (-len(item[1]), item[0]))]
-        write_csv(name+".csv", ["symbol", "plugins", "ranks"], records)
+        write_csv(output, name+".csv", ["symbol", "plugins", "ranks"], records)
     template = (ROOT/"script/compatibility-report.html").read_text()
     payload = json.dumps({"date":plugins[0].get("snapshot_date", ""), "rows":matrix}, ensure_ascii=False)
-    (OUT/"index.html").write_text(template.replace("__DATA__", payload.replace("<", r"\u003c")))
+    (output/"index.html").write_text(template.replace("__DATA__", payload.replace("<", r"\u003c")))
     print(collections.Counter(p["store"] for p in matrix))
     print("Incomplete scans:", [p["name"] for p in matrix if p.get("partial") or p.get("error")])
 
@@ -207,9 +243,19 @@ def report(plugins, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh", action="store_true", help="Replace the pinned top 100 with the current ranking")
+    parser.add_argument("--reference", type=Path, default=OUT,
+                        help="Directory holding the pinned snapshot and its archive hashes")
+    parser.add_argument("--output", type=Path, help="Directory for the generated compatibility report")
+    parser.add_argument("--archive-dir", type=Path,
+                        help="Use only locally cached, hash-verified plugin-id/update ZIPs")
     args = parser.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    pinned = OUT/"snapshot.json"
+    output = args.output or args.reference
+    if args.archive_dir and (args.refresh or output.resolve() == args.reference.resolve()):
+        parser.error("--archive-dir requires a separate --output and a pinned snapshot")
+    if args.archive_dir and not args.archive_dir.is_dir():
+        parser.error("--archive-dir must be a directory")
+    output.mkdir(parents=True, exist_ok=True)
+    pinned = args.reference/"snapshot.json"
     plugins = snapshot() if args.refresh else json.loads(pinned.read_text())
     if args.refresh:
         for plugin in plugins:
@@ -222,10 +268,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         host = set(json.loads(subprocess.check_output([READER, "--host-classes"])))
-        run(sorted(plugins, key=lambda p: p["size"]), folder, host)
-        report(plugins, folder)
+        locks = locked_archives(args.reference/"plugins.csv") if args.archive_dir else None
+        run(sorted(plugins, key=lambda p: p["size"]), folder, host, args.archive_dir, locks)
+        report(plugins, folder, output)
         if args.refresh:
-            pinned.write_text(json.dumps(plugins, ensure_ascii=False, indent=2)+"\n")
+            (output/"snapshot.json").write_text(json.dumps(plugins, ensure_ascii=False, indent=2)+"\n")
 
 
 if __name__ == "__main__":

@@ -47,6 +47,13 @@ Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avanc
 
 Le registre conserve les motifs du classement initial. Les 57 archives avec déclarations se répartissent en 39 essayées et 18 sans essai Java lors du premier passage. Pour les 19 sans entrée reconnue, commencer par les modules et points d’extension déclaratifs. Pour les 16 hors budget, mesurer la lecture en flux et les plafonds avant toute augmentation. Traiter séparément le thème, l’erreur de lecture et la longueur incohérente. Les cinq entrées écartées par le filtre tarifaire restent visibles, avec essais seulement quand l’accès nécessaire est disponible.
 
+Le rejeu statique hors ligne préserve le classement figé et vérifie l’empreinte des fichiers disponibles. Il produit son propre rapport. Le premier passage couvre les deux archives présentes dans le banc, Docker et Kubernetes. Les 98 autres lignes portent le diagnostic `MissingPinnedArchive`. Ce passage ne produit aucune preuve d’exécution.
+
+```sh
+script/audit-marketplace --reference docs/compatibility/2026-12-10 \
+  --archive-dir "$archives" --output "$report"
+```
+
 Chaque ligne du suivi contient la prochaine vérification. Pour la clôturer, reporter la version de Jzedi et du pont, le build de référence, l’environnement, les fonctionnalités attendues, le résultat et un lien vers un rapport reproductible. Joindre un test ou une capture pour chaque résultat visible. Garder les anciennes preuves quand une version change. Un plugin ne devient complet qu’après validation de toutes les fonctions recensées, y compris les échecs attendus et la réouverture. Un refus justifié clôt l’analyse de la limite et reste compté parmi les blocages.
 
 ### Contrôles de livraison dans Jzedi

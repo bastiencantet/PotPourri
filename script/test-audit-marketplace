@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Offline regression checks for the Marketplace report and store filters."""
 import csv
+import hashlib
+import tempfile
 import runpy
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 audit = runpy.run_path(str(Path(__file__).with_name("audit-marketplace")))
 status = audit["store_status"]
@@ -21,6 +24,23 @@ class MarketplaceAudit(unittest.TestCase):
         self.assertEqual(status(dict(row, size=32*MIB+1)), "size")
         self.assertEqual(status(dict(row, pricingModel="FREEMIUM", size=33*MIB)), "pricing")
         self.assertEqual(status(dict(row, error="Timeout")), "unknown")
+
+    def test_local_replay_checks_digest_and_preserves_input(self):
+        replay = audit["audit_local"]
+        plugin = dict(id=45, update=7)
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            fixture = folder / "45-7.zip"
+            digest = hashlib.sha256(b"fixture").hexdigest()
+            locks = {(45, 7): digest}
+            with patch.dict(replay.__globals__, inspect=lambda path, _: {"contents": path.read_bytes()}):
+                self.assertEqual(replay(plugin, folder, {}, set())["error"], "UnpinnedArchive")
+                self.assertEqual(replay(plugin, folder, locks, set())["error"], "MissingPinnedArchive")
+                fixture.write_bytes(b"unexpected")
+                self.assertEqual(replay(plugin, folder, locks, set())["error"], "ArchiveDigestMismatch")
+                fixture.write_bytes(b"fixture")
+                self.assertEqual(replay(plugin, folder, locks, set())["contents"], b"fixture")
+                self.assertEqual(fixture.read_bytes(), b"fixture")
 
     def test_snapshot_and_cross_references(self):
         def read(name):
