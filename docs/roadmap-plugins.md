@@ -142,3 +142,24 @@ Les trois actions de filtre Docker atteignent maintenant leur registre backend. 
 Les quatre branches Docker, Docker Registries, suggestion Kubernetes et Kubernetes supportent la sélection, le dépliage et le rafraîchissement sans erreur dans le banc isolé. Le plugin Docker ajoute une configuration temporaire, la conserve au rafraîchissement puis la retire. La sélection du serveur produit trois commandes actives (Connect, Edit Configuration et Delete Connections) et une commande inactive (Pull Image…). Les libellés ont été vérifiés dans la sortie du pont. Aucune commande de connexion ou de suppression du plugin n’a été déclenchée.
 
 Les tests distincts du client natif Jzedi utilisent des serveurs HTTP locaux simulés. Ils vérifient les opérations Docker de démarrage, redémarrage, arrêt et rafraîchissement ainsi que les contextes, espaces de noms, charges de travail et journaux Kubernetes. Aucun accès du plugin au moteur Docker du Mac ni au cluster de staging. Les étapes suivantes sont la validation graphique dans Jzedi, les actions sur une ressource de test et le traitement des API PSI manquantes.
+
+## Lot 5 · documents, coroutines et événements de Services
+
+Le pont associe le fichier virtuel au document et au PSI du même projet. Les actions de création par modèle peuvent vérifier la sélection. La création effective reste à raccorder à Jzedi. La sauvegarde refuse explicitement les modifications en mémoire quand aucune écriture disque n’est disponible. Les coroutines peuvent reprendre sur le thread Swing et attendre les résultats de tâches. Les événements de Services transportent le type, la cible, le contributeur et le parent éventuel.
+
+### Mesure du 10 décembre 2026
+
+Les [123 actions](compatibility/2026-12-10/lot-5/actions.csv) sont appariées par rang et classe au lot 4. Les deux [fenêtres Services](compatibility/2026-12-10/lot-5/windows.csv) produisent un arbre dans le pont, en processus séparés et en processus partagé. Le rendu graphique dans Jzedi reste à vérifier.
+
+| Même sélection de texte | Docker | Kubernetes |
+|---|---:|---:|
+| Actions testées | 61 | 62 |
+| Indisponibles pour la sélection | 52 | 42 |
+| Autres erreurs | 3 | 17 |
+| Retour sans effet sur le texte | 6 | 3 |
+
+Les erreurs techniques passent de 23 à 20. Les actions de création Dockerfile, Compose et Kubernetes atteignent désormais le contrôle de sélection. Aucun succès fonctionnel supplémentaire n’est établi. Quatre parcours attendent encore le PSI YAML, dont Apply, Compare et Delete.
+
+### Clics du plugin Docker en environnement isolé
+
+Sur une configuration éphémère, Connect renvoie immédiatement un arbre puis échoue en arrière-plan sur Jackson ObjectMapper. Edit Configuration attend ShowSettingsUtil. Les essais bloquent les accès au moteur du Mac et au cluster. Le prochain essai devra vérifier les erreurs asynchrones après chaque clic, charger les dépendances Jackson compatibles et tester une ressource YAML isolée avant toute opération réelle.

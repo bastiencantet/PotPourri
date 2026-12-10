@@ -1,3 +1,7 @@
+import com.intellij.openapi.project.DumbService;
+import com.intellij.util.text.UniqueNameGenerator;
+import com.intellij.execution.services.ServiceEventListener;
+import com.intellij.execution.services.ServiceEventListener.*;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.components.SerializablePersistentStateComponent;
@@ -40,7 +44,26 @@ public class ServiceScopes {
             CoroutineScopeKt.childScope(parent, child.getCoroutineContext(), true);
             throw new AssertionError("Accepted a replacement job");
         } catch (IllegalArgumentException expected) {}
+        assert !DumbService.Companion.isDumb(project);
+        assert DumbService.Companion.getInstance(project) == DumbService.getInstance(project);
+        assert UniqueNameGenerator.generateUniqueName("server", name -> name.endsWith("3")).equals("server3");
+        assert UniqueNameGenerator.generateUniqueName("app", "[", "]", java.util.List.of("[app]")).equals("[app2]");
+        assert UniqueNameGenerator.generateUniqueName("app9", " ", " ", java.util.List.of("app9")).equals("app10");
         var bus = MessageBus.create();
+        var events = new java.util.ArrayList<ServiceEvent>();
+        var connection = bus.connect();
+        connection.subscribe(ServiceEventListener.TOPIC, events::add);
+        var publisher = bus.syncPublisher(ServiceEventListener.TOPIC);
+        publisher.handle(ServiceEvent.createResetEvent(Local.class));
+        publisher.handle(ServiceEvent.createServiceAddedEvent(project, Local.class, other));
+        publisher.handle(ServiceEvent.createEvent(EventType.SERVICE_STRUCTURE_CHANGED, project, Local.class));
+        connection.disconnect();
+        publisher.handle(ServiceEvent.createEvent(EventType.SERVICE_REMOVED, project, Local.class));
+        assert events.size() == 3;
+        assert events.get(0).type == EventType.RESET;
+        assert events.get(1).type == EventType.SERVICE_ADDED && events.get(1).parent == other;
+        assert events.get(2).target == project && events.get(2).contributorClass == Local.class;
+        assert events.get(2).type == EventType.SERVICE_STRUCTURE_CHANGED;
         var topic = Topic.create("Test", Ping.class);
         int[] calls = {0};
         var subscription = bus.connect(nested);
