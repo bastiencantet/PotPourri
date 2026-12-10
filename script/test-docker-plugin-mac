@@ -17,6 +17,7 @@ import time
 from plugin_window_fixture import command, stage
 
 CONTAINER_ID = "a" * 64
+STOPPED_ID = "c" * 64
 DETAIL_MARKER = "fixture-detail-value"
 LOG_MARKER = "fixture-log-line"
 ARCHIVE = "7e606bfef3b7c660f6083da1a8e64c0d9336b0b343a70621bfd909ca02e61e0c"
@@ -35,7 +36,6 @@ class Engine(http.server.BaseHTTPRequestHandler):
             self.server.failed_requests.add(path)
             self.send_error(503, "Fixture engine unavailable")
             return
-        self.server.requests.add(path)
         if path == "_ping":
             result = b"OK"
         elif path == "version":
@@ -45,10 +45,15 @@ class Engine(http.server.BaseHTTPRequestHandler):
             result = [{"Id": CONTAINER_ID, "Names": ["/fixture-app"], "Image": "fixture-image",
                        "ImageID": "sha256:" + "b" * 64, "State": "running", "Status": "Up",
                        "Labels": {}, "Ports": [], "Mounts": [], "Created": 12345}]
-        elif path == f"containers/{CONTAINER_ID}/json":
-            result = {"Id": CONTAINER_ID, "Name": "/fixture-app", "Config": {"Image": "fixture-image",
+            if self.server.include_stopped:
+                result.append({**result[0], "Id": STOPPED_ID, "Names": ["/fixture-stopped"],
+                               "State": "exited", "Status": "Exited (0) 10 seconds ago"})
+        elif path in (f"containers/{CONTAINER_ID}/json", f"containers/{STOPPED_ID}/json"):
+            running = path == f"containers/{CONTAINER_ID}/json"
+            result = {"Id": CONTAINER_ID if running else STOPPED_ID,
+                      "Name": "/fixture-app" if running else "/fixture-stopped", "Config": {"Image": "fixture-image",
                       "Labels": {}, "Env": [f"FIXTURE_DETAIL={DETAIL_MARKER}"], "Tty": False}, "Image": "sha256:" + "b" * 64,
-                      "State": {"Status": "running", "Running": True},
+                      "State": {"Status": "running" if running else "exited", "Running": running},
                       "HostConfig": {"Binds": ["/fixture/source:/fixture/target:ro"]},
                       "NetworkSettings": {"Networks": {}, "Ports": {
                           "8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]}},
@@ -61,8 +66,10 @@ class Engine(http.server.BaseHTTPRequestHandler):
         elif path in ("images/json", "networks"):
             result = []
         else:
+            self.server.failed_requests.add(path)
             self.send_error(503)
             return
+        self.server.requests.add(path)
         data = result if isinstance(result, bytes) else json.dumps(result).encode()
         self.send_response(200)
         self.send_header("API-Version", "1.46")
@@ -208,7 +215,22 @@ def exercise(worker, initial, scenario, engine):
         raise RuntimeError(f"Missing container: {rows}")
     print("Services contains fixture-app", flush=True)
 
-    if scenario not in ("connection", "reconnect"):
+    if scenario == "filters":
+        def listed(current, name):
+            return any(row_kind in (13, 14) and label == name for row_kind, _, label in current)
+
+        rows = wait_for(rows, "the stopped container before filtering",
+                        lambda current: listed(current, "fixture-stopped"), poll)
+        rows = press(press(rows, 5, "View options"), 5, "Docker")
+        rows = wait_for(press(rows, 5, "Stopped Containers"), "the stopped container to be hidden",
+                        lambda current: listed(current, "fixture-app") and not listed(current, "fixture-stopped"), poll)
+        if not any(k == 5 and label == "Stopped Containers" for k, _, label in rows):
+            rows = press(press(rows, 5, "View options"), 5, "Docker")
+        rows = wait_for(press(rows, 5, "Stopped Containers"), "the stopped container to return",
+                        lambda current: listed(current, "fixture-app") and listed(current, "fixture-stopped"), poll)
+        print("Stopped Containers hid and restored only the stopped container", flush=True)
+
+    if scenario in ("details", "logs", "logs-only"):
         rows = press(rows, kind, "fixture-app", select=True)
         if scenario in ("details", "logs"):
             rows = wait_for(rows, "Dashboard control",
@@ -226,7 +248,7 @@ def exercise(worker, initial, scenario, engine):
     rows = wait_for(press(server(rows), 5, "Disconnect"), "Disconnected",
                     lambda rows: text_visible(rows, "Disconnected"), refresh_server)
     if any(text_visible(rows, marker) for marker in (DETAIL_MARKER, LOG_MARKER)) or any(
-        kind in (13, 14) and label == "fixture-app" for kind, _, label in rows
+        kind in (13, 14) and label in ("fixture-app", "fixture-stopped") for kind, _, label in rows
     ):
         raise RuntimeError("Stale container after disconnect")
     if not any(k == 11 for k, _, _ in press(rows, 12)):
@@ -254,6 +276,7 @@ def run(args, d):
     env = {"DOCKER_HOST": "unix://" + socket, "HOME": str(scratch),
            "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
     with socketserver.UnixStreamServer(socket, GuestEngine if args.disposable_guest_port else Engine) as engine:
+        engine.include_stopped = args.scenario == "filters"
         engine.guest_port = args.disposable_guest_port
         engine.requests = set()
         engine.failed_requests = set()
@@ -300,7 +323,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "unavailable", "reconnect"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "unavailable", "reconnect", "filters"), default="logs")
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
     if args.disposable_guest_port and args.scenario not in ("logs", "logs-only"):

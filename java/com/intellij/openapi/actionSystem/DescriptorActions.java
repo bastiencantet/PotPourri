@@ -186,6 +186,17 @@ final class DescriptorActions {
         finally { resolving.remove(id); }
     }
 
+    ActionGroup platformGroup(String id, String label, ActionManager manager) {
+        var contributions = placements.get(id);
+        if (contributions == null || contributions.isEmpty()) return null;
+        var document = contributions.get(0).action().getOwnerDocument();
+        var group = document.createElement("group");
+        group.setAttribute("id", id);
+        group.setAttribute("text", label);
+        group.setAttribute("popup", "true");
+        return (ActionGroup) create(group, manager);
+    }
+
     private final Map<String, Properties> messages = new HashMap<>();
     private int messageBudget = 4 * 1024 * 1024;
 
