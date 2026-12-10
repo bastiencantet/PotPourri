@@ -34,3 +34,8 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
 ```
 
 Le démarrage, la suppression et l’annulation depuis le plugin restent ouverts.
+
+
+## Fermeture du flux de journaux
+
+Le scénario `--scenario followed-logs` utilise la socket simulée du banc. Le serveur envoie la première ligne dans une réponse HTTP/1.1 en blocs, puis maintient la connexion ouverte. Le test exige que la ligne soit visible, vérifie la fermeture de cette connexion par le client après **Disconnect** et rouvre Services dans la même JVM. La fermeture est observée avant la suppression de la configuration du banc.
