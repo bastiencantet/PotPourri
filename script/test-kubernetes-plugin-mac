@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the pinned Kubernetes plugin with a fake kubectl and an isolated fixture API."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import http.server
 import json
@@ -39,6 +39,11 @@ POD_RESOURCE = {"apiVersion": "v1", "kind": "Pod",
                     "state": {"running": {"startedAt": "2026-12-10T12:00:00Z"}}}]}}
 POD_LIST = {"apiVersion": "v1", "kind": "PodList", "items": [POD_RESOURCE],
             "metadata": {"resourceVersion": "1"}}
+EVENT = "fixture-event"
+EVENT_REASON = "FixturePodScheduled"
+EVENT_MESSAGE = "fixture event returned by the namespaced API"
+EVENT_ENDPOINT = f"/api/v1/namespaces/{NAMESPACE}/events"
+EVENT_LIST = {"apiVersion": "v1", "kind": "EventList", "items": [], "metadata": {"resourceVersion": "1"}}
 CONFIG = {
     "apiVersion": "v1",
     "kind": "Config",
@@ -166,6 +171,7 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = {"kind": "APIResourceList", "groupVersion": "v1", "resources": [
                 {"name": "namespaces", "kind": "Namespace", "namespaced": False,
                  "verbs": ["get", "list", "watch"]},
+                {"name": "events", "kind": "Event", "namespaced": True, "verbs": ["get", "list"]},
                 {"name": "pods", "kind": "Pod", "namespaced": True,
                  "verbs": ["get", "list", "watch"]},
             ]}
@@ -179,6 +185,20 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = NAMESPACE_LIST
         elif path == f"/api/v1/namespaces/{NAMESPACE}":
             result = NAMESPACE_RESOURCE
+        elif path == EVENT_ENDPOINT:
+            now = self.server.fixture_event_time
+            event = {"apiVersion": "v1", "kind": "Event",
+                     "metadata": {"name": EVENT, "namespace": NAMESPACE, "uid": EVENT, "resourceVersion": "2",
+                                  "creationTimestamp": now},
+                     "involvedObject": {"kind": "Pod", "name": POD, "namespace": NAMESPACE, "uid": "fixture-pod"},
+                     "reason": EVENT_REASON, "message": EVENT_MESSAGE, "type": "Normal",
+                     "source": {"component": "fixture-scheduler"}, "eventTime": now,
+                     "firstTimestamp": now, "lastTimestamp": now, "count": 1}
+            if parse_qs(request.query).get("watch") == ["true"]:
+                self.server.requests.add(path + "?watch=true")
+                self.watch(event)
+                return
+            result = {**EVENT_LIST, "items": [event]}
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}":
             result = POD_RESOURCE
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log":
@@ -319,7 +339,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"):
+    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -355,6 +375,30 @@ def exercise(worker, initial, scratch, scenario):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
+    if scenario == "events":
+        def events_branch(current):
+            return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
+
+        if events_branch(controls) is None:
+            context = next(index for kind, index, depth, label in controls
+                           if kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label)
+            controls = rows(send(worker, context))
+        controls = await_rows(worker, controls, "the Event branch",
+                              lambda current: events_branch(current) is not None)
+        controls = rows(send(worker, events_branch(controls) + 512))
+        open_log = next((index for kind, index, _, label in controls if kind == 5 and label == "Open Logs Tab"), None)
+        if open_log is None:
+            raise RuntimeError(f"The event branch has no enabled Open Logs Tab action: {controls}")
+        controls = rows(send(worker, open_log))
+        controls = await_rows(worker, controls, "the fixture event",
+                              lambda current: any(kind in (1, 2) and EVENT_MESSAGE in label for kind, _, _, label in current))
+        print("The fixture Kubernetes event is visible in the cluster events tab", flush=True)
+        close = next((index for kind, index, _, label in controls if kind == 5
+                      and label == f"Close {CONTEXT}: cluster events"), None)
+        if close is None:
+            raise RuntimeError(f"Missing close action for the events tab: {controls}")
+        if any(kind in (1, 2) and EVENT_MESSAGE in label for kind, _, _, label in rows(send(worker, close))):
+            raise RuntimeError("The closed events tab is still visible")
     if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
         def branch(current, name):
             return next((index for kind, index, _, label in current
@@ -463,10 +507,11 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"):
+    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             server.closed = threading.Event()
+            server.fixture_event_time = (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat()
             (scratch / "proxy-port").write_text(str(server.server_port))
             (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
             if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
@@ -488,6 +533,8 @@ def run(args, directory):
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
             if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
+            if args.scenario == "events":
+                expected.add(EVENT_ENDPOINT)
             if args.scenario == "pod-logs":
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log")
             if not expected <= server.requests:
@@ -523,10 +570,10 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("pod-logs", "pod-yaml") and re.search(
+    if args.scenario in ("pod-logs", "pod-yaml", "events") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
-        raise RuntimeError("The pod tab reported a JVM compatibility error")
+        raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
     unexpected = scratch / "unexpected-calls"
     if unexpected.exists():
         raise RuntimeError(f"Unexpected requests to the kubectl fixture: {unexpected.read_text().splitlines()}")
@@ -548,7 +595,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
