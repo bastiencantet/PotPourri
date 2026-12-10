@@ -2,6 +2,7 @@ package potpourri;
 
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowAnchor;
+import com.intellij.openapi.wm.ToolWindowType;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class WindowMetadata {
@@ -17,6 +18,14 @@ public class WindowMetadata {
         assert changes.get() == 1;
         assert first.getAnchor().isHorizontal();
         assert second.getAnchor() == ToolWindowAnchor.LEFT;
+        first.setType(ToolWindowType.DOCKED, changes::incrementAndGet);
+        assert first.getType() == ToolWindowType.DOCKED && changes.get() == 2;
+        try {
+            first.setType(ToolWindowType.FLOATING, changes::incrementAndGet);
+            throw new AssertionError("Detached windows are unavailable");
+        } catch (UnsupportedOperationException expected) {
+            assert first.getType() == ToolWindowType.DOCKED && changes.get() == 2;
+        }
         first.setTitle("Details");
         assert first.getTitle().equals("Details");
         var root = first.getComponent();

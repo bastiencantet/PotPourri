@@ -4,10 +4,10 @@ Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant cha
 
 | Plugin | Fenêtre | Résultat observé |
 |---|---|---|
-| Dart | Dart Analysis | `AutoScrollToSourceHandler` absent après la construction de la fabrique |
+| Dart | Dart Analysis | La fenêtre reste bloquée sur `com.intellij.notification.NotificationAction` après les ajouts pour la navigation par sélection et les icônes superposées |
 | Translation | Translation.Wordbook | Onglet ouvert avec les actions d’en-tête et le chargement. L’initialisation échoue sur `ApplicationInfo` |
 | Key Promoter X | Key Promoter X | Fenêtre ouverte. Activation puis désactivation de `Snooze Notifications` visibles dans le même worker |
-| CheckStyle | CheckStyle | `NamedScopesHolder` absent |
+| CheckStyle | CheckStyle | Onglet Scan ouvert. Le filtre **Display Warnings** change puis rétablit son état. Analyses et intégration VCS à vérifier |
 | PlantUML | PlantUML | Écran d’accueil ouvert. Le menu change puis rétablit l’option de bordure autour des liens |
 
 Le test exige que `Reset Statistics` soit présent et que les deux clics fassent passer `Snooze Notifications` de décoché à coché puis de nouveau à décoché. L’essai couvre l’état du bouton. La réception des raccourcis et les statistiques restent à vérifier.
@@ -20,4 +20,10 @@ Le test PlantUML exige l’écran d’accueil, ouvre le menu des réglages et v�
 
 ```sh
 script/test-plantuml-plugin-mac "$PLANTUML_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+```
+
+Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le constat qu’aucune analyse n’a encore été lancée. Il désactive et réactive le filtre **Display Warnings** dans la même fenêtre. **Check Current File** réclame encore `FileEditorManager.getSelectedTextEditor` et la détection des règles `com.intellij.openapi.progress.Task`. Le journal du banc signale aussi `ChangeListManager` pendant l’actualisation de la barre d’outils.
+
+```sh
+script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```

@@ -32,6 +32,8 @@ public class SwingWidgetsTest {
             checkSplitter();
             checkLoadingDecorator();
             checkToolbarComponents();
+            checkAutoNavigation();
+            checkIconLayers();
         });
         System.out.println("Swing widget checks passed");
     }
@@ -94,6 +96,59 @@ public class SwingWidgetsTest {
         check(item.getText().equals("Choose"), "Combo action opens its declared options");
         item.doClick(0);
         check(invocations.get() == 1, "Combo item dispatched the action once");
+    }
+
+    private static void checkAutoNavigation() {
+        var opened = new AtomicInteger();
+        class SourceTable extends javax.swing.JTable implements com.intellij.openapi.actionSystem.UiDataProvider {
+            SourceTable() { super(2, 1); }
+            @Override public void uiDataSnapshot(com.intellij.openapi.actionSystem.DataSink sink) {
+                sink.set(com.intellij.openapi.actionSystem.CommonDataKeys.NAVIGATABLE, new com.intellij.pom.Navigatable() {
+                    @Override public void navigate(boolean requestFocus) {
+                        check(!requestFocus, "Table navigation retains the current focus");
+                        opened.incrementAndGet();
+                    }
+                    @Override public boolean canNavigate() { return true; }
+                    @Override public boolean canNavigateToSource() { return true; }
+                });
+            }
+        }
+        var table = new SourceTable();
+        var navigation = new com.intellij.ui.AutoScrollToSourceHandler() {
+            private boolean enabled;
+            @Override protected boolean isAutoScrollMode() { return enabled; }
+            @Override protected void setAutoScrollMode(boolean value) { enabled = value; }
+        };
+        navigation.install(table);
+        table.setRowSelectionInterval(0, 0);
+        check(opened.get() == 0, "Disabled navigation leaves the selection local");
+        var toggle = navigation.createToggleAction();
+        toggle.setSelected(null, true);
+        table.setRowSelectionInterval(1, 1);
+        check(opened.get() == 1, "Selecting a row opens its declared source once");
+    }
+
+    private static void checkIconLayers() {
+        var layered = new com.intellij.ui.LayeredIcon(2);
+        var base = new javax.swing.ImageIcon(new java.awt.image.BufferedImage(12, 14, java.awt.image.BufferedImage.TYPE_INT_ARGB));
+        layered.setIcon(base, 0);
+        var position = new java.awt.Point();
+        layered.setIcon(new javax.swing.Icon() {
+            @Override public int getIconWidth() { return 3; }
+            @Override public int getIconHeight() { return 4; }
+            @Override public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                position.setLocation(x, y);
+            }
+        }, 1, javax.swing.SwingConstants.SOUTH_EAST);
+        var image = new java.awt.image.BufferedImage(30, 30, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            layered.paintIcon(null, graphics, 1, 2);
+            check(layered.getIconWidth() == 12 && layered.getIconHeight() == 14, "Layers preserve the larger bounds");
+            check(position.equals(new java.awt.Point(10, 12)), "Overlay aligns with the lower right edge");
+        } finally {
+            graphics.dispose();
+        }
     }
 
     private static void checkList() {

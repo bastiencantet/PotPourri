@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Verify the pinned CheckStyle Scan tab and a display filter in an isolated worker."""
+import argparse
+from pathlib import Path
+import signal
+import struct
+import subprocess
+import tempfile
+
+from plugin_window_fixture import command, read_window_rows, stage
+
+ARCHIVE = "703afbcd03ece2c9139eb371e4eecf616c3bac8360d88903634cf19d2c298076"
+
+
+def exercise(worker, initial):
+    def click(index):
+        return read_window_rows(worker, struct.pack(">qi", 1, index))
+
+    def enabled(rows, label):
+        return next((index for kind, index, text in rows if kind == 5 and text == label), None)
+
+    rows = read_window_rows(worker, initial)
+    if not any(kind == 0 and label == "Scan" for kind, _, label in rows):
+        raise RuntimeError(f"The CheckStyle Scan tab is unavailable: {rows}")
+    for label in ("Check Project", "No scan has been run as yet", "Google Checks"):
+        if enabled(rows, label) is None:
+            raise RuntimeError(f"Missing CheckStyle control {label}: {rows}")
+    active = enabled(rows, "☑ Display Warnings")
+    if active is None:
+        raise RuntimeError(f"The CheckStyle warning filter must start enabled: {rows}")
+    rows = click(active)
+    inactive = enabled(rows, "☐ Display Warnings")
+    if inactive is None or enabled(rows, "☑ Display Warnings") is not None:
+        raise RuntimeError(f"The CheckStyle warning filter did not turn off: {rows}")
+    rows = click(inactive)
+    if enabled(rows, "☑ Display Warnings") is None or enabled(rows, "☐ Display Warnings") is not None:
+        raise RuntimeError(f"The CheckStyle warning filter did not turn back on: {rows}")
+    if enabled(rows, "No scan has been run as yet") is None:
+        raise RuntimeError(f"A display filter unexpectedly started a scan: {rows}")
+    worker.stdin.close()
+    if worker.wait(timeout=10) != 0:
+        raise RuntimeError("CheckStyle worker failed on shutdown")
+
+
+def timeout(*_):
+    raise TimeoutError("CheckStyle window worker timed out")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("archive", "inventory", "host", "runtime", "java_home"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir="/private/tmp", prefix="pp-checkstyle-") as directory:
+        path = Path(directory)
+        scratch, java, base, initial = stage(args, path, ARCHIVE, window_name="CheckStyle")
+        env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+        with subprocess.Popen(command(path, scratch, java, base), cwd=scratch, env=env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+            try:
+                signal.alarm(20)
+                exercise(worker, initial)
+            finally:
+                signal.alarm(0)
+                if worker.poll() is None:
+                    worker.kill()
+    print("Verified CheckStyle Scan tab and warning filter toggle")

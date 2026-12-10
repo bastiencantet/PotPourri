@@ -9,7 +9,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 8,6954,Kotlin,263.8311.190-IJ,1231879,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les filtres et les opérations sur une ressource jetable après validation des détails et des journaux,partiel,macOS ARM64 OpenJ9 25 VM Docker Linux 27.5.1 en lecture seule,lot-11/moteur-jetable.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-11,6351,Dart,512.0.0,1234456,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+11,6351,Dart,512.0.0,1234456,declarations,1,Relier NotificationAction puis rejouer Dart Analysis,bloqué,macOS arm64 et OpenJ9 isolé,lot-14/fenetres-hors-ligne.md
 12,13115,GitHub,263.8311.30,1224622,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 13,22857,GitLab,263.8311.30,1224738,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 14,6317,Lombok,263.8311.30,1224753,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
@@ -70,7 +70,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 69,7287,Karma,263.7307.110,1207493,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 70,27164,Maven,263.7307.200,1212309,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 71,9333,Makefile Language,263.7307.101,1207125,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-72,1065,CheckStyle-IDEA,26.21.0,1232325,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+72,1065,CheckStyle-IDEA,26.21.0,1232325,declarations,1,Vérifier une analyse de fichier et les actions VCS,partiel,macOS arm64 et OpenJ9 isolé,lot-14/fenetres-hors-ligne.md
 73,6610,PHP,263.8311.111,1229345,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 74,20011,Vite,263.8311.214,1233873,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 75,7007,Live Edit,263.7307.101,1207115,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
