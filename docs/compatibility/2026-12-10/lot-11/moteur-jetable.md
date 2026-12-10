@@ -33,9 +33,19 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
   --scenario stop --disposable-guest-port "$PORT"
 ```
 
-Le démarrage, la suppression et l’annulation depuis le plugin restent ouverts.
+Le démarrage depuis Services est décrit ci-dessous. La suppression depuis le plugin reste ouverte.
 
 
 ## Fermeture du flux de journaux
 
 Le scénario `--scenario followed-logs` utilise la socket simulée du banc. Le serveur envoie la première ligne dans une réponse HTTP/1.1 en blocs, puis maintient la connexion ouverte. Le test exige que la ligne soit visible, vérifie la fermeture de cette connexion par le client après **Disconnect** et rouvre Services dans la même JVM. La fermeture est observée avant la suppression de la configuration du banc.
+
+
+## Démarrage du conteneur depuis Services
+
+Le mode invité `--allow-fixture-start` arrête le conteneur témoin avant d’ouvrir le relais. Ce relais n’autorise qu’un démarrage, ciblé par l’identifiant complet du conteneur. **Start Container** produit une réponse HTTP réussie et le client Docker de la VM confirme le passage de `State.Running` à `true`. Le script arrête et retire ensuite le conteneur et le journal série confirme l’arrêt de la VM. L’essai passe avec le pont Java extrait du build 29.
+
+```sh
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario start --disposable-guest-port "$PORT"
+```

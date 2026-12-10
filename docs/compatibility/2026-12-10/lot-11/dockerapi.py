@@ -1,4 +1,4 @@
-"""Expose the disposable engine for reads and an explicitly selected fixture stop."""
+"""Expose the disposable engine for reads and one explicitly selected fixture operation."""
 import http.client
 import re
 import socket
@@ -17,7 +17,8 @@ class DockerFixture(BaseHTTPRequestHandler):
     def dispatch(self):
         path = urlsplit(self.path)
         if path.path == "/_potpourri/fixture":
-            identity = b"potpourri-docker-fixture-stop" if len(sys.argv) == 3 else b"potpourri-docker-read-only"
+            identity = (f"potpourri-docker-fixture-{sys.argv[3]}".encode()
+                        if len(sys.argv) == 4 else b"potpourri-docker-read-only")
             self.send_response(200)
             self.send_header("Content-Length", str(len(identity)))
             self.end_headers()
@@ -27,15 +28,15 @@ class DockerFixture(BaseHTTPRequestHandler):
         endpoint = re.sub(r"^/v[0-9.]+/", "/", path.path)
         allowed = {"/_ping", "/version", "/info", "/containers/json", "/images/json", "/networks", "/volumes"}
         read = endpoint in allowed or re.fullmatch(r"/containers/[0-9a-f]{12,64}/(?:json|logs)", endpoint)
-        stop = (len(sys.argv) == 3 and endpoint == f"/containers/{sys.argv[2]}/stop"
+        operation = (len(sys.argv) == 4 and endpoint == f"/containers/{sys.argv[2]}/{sys.argv[3]}"
                 and self.headers.get("Content-Length", "0") == "0"
                 and "Transfer-Encoding" not in self.headers)
-        if not (read if self.command in ("GET", "HEAD") else stop):
+        if not (read if self.command in ("GET", "HEAD") else operation):
             self.send_error(403)
             return
         query = parse_qsl(path.query)
         if self.command == "POST":
-            query = [("t", "2")]
+            query = [("t", "2")] if endpoint.endswith("/stop") else []
         elif endpoint.endswith("/logs"):
             query = [(key, value) for key, value in query if key != "follow"] + [("follow", "false")]
         url = path.path + ("?" + urlencode(query) if query else "")
@@ -66,7 +67,8 @@ class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2])):
-    raise SystemExit("Expected the guest socket path and an optional fixture container ID")
+if len(sys.argv) not in (2, 4) or (len(sys.argv) == 4 and (
+        not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]) or sys.argv[3] not in ("start", "stop"))):
+    raise SystemExit("Expected the guest socket path and optionally the fixture container ID and operation")
 with Server(("0.0.0.0", 18081), DockerFixture) as server:
     server.serve_forever()

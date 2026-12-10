@@ -37,8 +37,8 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 9,com.intellij.docker.action.containers.SelectContainerImageAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.ShowContainerProcessesAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.ShowFilesAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
-9,com.intellij.docker.action.containers.StartContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
-9,com.intellij.docker.action.containers.StopContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
+9,com.intellij.docker.action.containers.StartContainerAction,selection,Conteneur jetable et projet associé,validé sur Docker Linux jetable,à tester,état actif confirmé par le moteur,lot-11/moteur-jetable.md
+9,com.intellij.docker.action.containers.StopContainerAction,selection,Conteneur jetable et projet associé,validé sur Docker Linux jetable,à tester,état arrêté confirmé par le moteur,lot-11/moteur-jetable.md
 9,com.intellij.docker.action.containers.UnpauseContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.images.CopyImageIdAction,selection,Image locale de test,à tester,à tester,,
 9,com.intellij.docker.action.images.CreateContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,

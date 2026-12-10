@@ -2,13 +2,13 @@
 set -euo pipefail
 
 exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
-fixture_stop=false
-if [[ "${1:-}" == "--allow-fixture-stop" ]]; then
-    fixture_stop=true
-elif [[ $# != 0 ]]; then
-    echo "Expected --allow-fixture-stop or no arguments" >&2
-    exit 2
-fi
+operation=
+case "${1:-}" in
+    --allow-fixture-stop) operation=stop ;;
+    --allow-fixture-start) operation=start ;;
+    "") ;;
+    *) echo "Expected --allow-fixture-start, --allow-fixture-stop or no arguments" >&2; exit 2 ;;
+esac
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
 mkdir -p "$runtime" /var/lib/jzedi-docker /usr/local/lib/jzedi-docker "$runtime/client"
@@ -41,10 +41,14 @@ docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETA
 [[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
 docker logs "$container" | grep -qx fixture-log-line
 proxy_args=("$runtime/docker.sock")
-if $fixture_stop; then
+if [[ -n "$operation" ]]; then
     identity=$(docker inspect --format '{{.Id}}' "$container")
     [[ "$identity" =~ ^[0-9a-f]{64}$ ]]
-    proxy_args+=("$identity")
+    proxy_args+=("$identity" "$operation")
+    if [[ "$operation" == start ]]; then
+        docker stop --time 2 "$container"
+        [[ $(docker inspect --format '{{.State.Running}}' "$container") == false ]]
+    fi
 fi
 python3 "$seed/dockerapi.py" "${proxy_args[@]}" &
 proxy=$!
@@ -55,18 +59,21 @@ for attempt in $(seq 1 15); do
     sleep 1
 done
 [[ $(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18081/containers/fixture-app/stop) == 403 ]]
-if $fixture_stop; then
-    echo 'JZEDI DOCKER STOP_LOOPBACK_READY'
+if [[ -n "$operation" ]]; then
+    echo "JZEDI DOCKER ${operation^^}_LOOPBACK_READY"
+    expected=false
+    if [[ "$operation" == start ]]; then expected=true; fi
     for attempt in $(seq 1 80); do
-        if [[ $(docker inspect --format '{{.State.Running}}' "$container") == false ]]; then break; fi
+        if [[ $(docker inspect --format '{{.State.Running}}' "$container") == "$expected" ]]; then break; fi
         if [[ "$attempt" == 80 ]]; then
-            echo 'JZEDI DOCKER STOP_NOT_OBSERVED'
+            echo "JZEDI DOCKER ${operation^^}_NOT_OBSERVED"
             exit 1
         fi
         sleep 1
     done
-    echo 'JZEDI DOCKER PLUGIN_STOP_OBSERVED'
+    echo "JZEDI DOCKER PLUGIN_${operation^^}_OBSERVED"
     sleep 12
+    if [[ "$operation" == start ]]; then docker stop --time 2 "$container"; fi
 else
     echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
     sleep 100
