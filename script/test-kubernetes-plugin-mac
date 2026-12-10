@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import http.client
 import http.server
+from contextlib import ExitStack
 import json
 import re
 import sys
@@ -78,14 +79,14 @@ static int copy_response(const char *fixture) {
     return fclose(response) || failed ? 3 : 0;
 }
 
-static int proxy(void) {
-    FILE *fixture = fopen("proxy-port", "r");
+static int proxy(int backup) {
+    FILE *fixture = fopen(backup ? "backup-proxy-port" : "proxy-port", "r");
     if (!fixture) return 2;
     unsigned int port;
     int valid = fscanf(fixture, "%u", &port) == 1 && port > 0 && port <= 65535;
     fclose(fixture);
     if (!valid) return 3;
-    if (record("proxy --port=0\n")) return 3;
+    if (record(backup ? "backup proxy --port=0\n" : "proxy --port=0\n")) return 3;
     printf("Starting to serve on 127.0.0.1:%u\n", port);
     fflush(stdout);
     pid_t parent = getppid();
@@ -106,11 +107,12 @@ int main(int argc, char **argv) {
     if (argc >= 7 && getcwd(cwd, sizeof(cwd)) && !strcmp(argv[1], "--kubeconfig") &&
         !strncmp(argv[2], cwd, strlen(cwd)) && argv[2][strlen(cwd)] == '/' &&
         !strstr(argv[2], "/../") && !strcmp(argv[3], "--context") && (!strcmp(argv[4], "test-only") || !strcmp(argv[4], "test-backup"))) {
-        if (argc == 7 && !strcmp(argv[5], "proxy") && !strcmp(argv[6], "--port=0")) return proxy();
+        int backup = !strcmp(argv[4], "test-backup");
+        if (argc == 7 && !strcmp(argv[5], "proxy") && !strcmp(argv[6], "--port=0")) return proxy(backup);
         if (argc == 8 && !strcmp(argv[5], "get") && !strcmp(argv[6], "namespace") &&
             !strcmp(argv[7], "--output=json")) {
             if (record("get namespace --output=json\n")) return 3;
-            return copy_response("namespaces.json");
+            return copy_response(backup ? "backup-namespaces.json" : "namespaces.json");
         }
         if (argc == 10 && !strcmp(argv[5], "get") && !strcmp(argv[6], "pod") &&
             !strcmp(argv[7], "--output=yaml") && !strcmp(argv[8], "fixture-worker") &&
@@ -184,12 +186,13 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = {"kind": "APIResourceList", "groupVersion": "apps/v1", "resources": []}
         elif path == "/api/v1/namespaces" and parse_qs(request.query).get("watch") == ["true"]:
             self.server.requests.add(path + "?watch=true")
-            self.watch(NAMESPACE_RESOURCE)
+            self.watch(self.server.namespaces["items"][0])
             return
         elif path == "/api/v1/namespaces":
-            result = NAMESPACE_LIST
-        elif path == f"/api/v1/namespaces/{NAMESPACE}":
-            result = NAMESPACE_RESOURCE
+            result = self.server.namespaces
+        elif path.startswith("/api/v1/namespaces/") and path.count("/") == 4:
+            result = next((namespace for namespace in self.server.namespaces["items"]
+                           if namespace["metadata"]["name"] == path.rsplit("/", 1)[-1]), {"code": 404})
         elif path == EVENT_ENDPOINT:
             now = self.server.fixture_event_time
             event = {"apiVersion": "v1", "kind": "Event",
@@ -413,13 +416,27 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
         controls = rows(send(worker, other + 512))
         if not has_action(controls, "connect"):
             raise RuntimeError(f"Selecting the other context inherited the connection: {controls}")
+        connect = next(index for kind, index, _, label in controls
+                       if kind == 5 and label.casefold().rstrip("…") in ("connect", "connect cluster"))
+        controls = await_rows(worker, rows(send(worker, connect)), "the backup context to connect",
+                              lambda current: has_action(current, "disconnect"))
         primary = context_row(controls, CONTEXT, NAMESPACE)
         controls = await_rows(
-            worker, rows(send(worker, primary + 512)), "the primary context to reconnect",
+            worker, rows(send(worker, primary + 512)), "the primary context to stay connected",
             lambda current: has_action(current, "disconnect"),
         )
-        context_row(controls, OTHER_CONTEXT, OTHER_NAMESPACE)
-        print("The two contexts retain independent namespace and connection states", flush=True)
+        other = context_row(controls, OTHER_CONTEXT, OTHER_NAMESPACE)
+        controls = rows(send(worker, other + 512))
+        disconnect = next(index for kind, index, _, label in controls
+                          if kind == 5 and label.casefold().rstrip("…") in ("disconnect", "disconnect cluster"))
+        controls = await_rows(worker, rows(send(worker, disconnect)), "the backup context to disconnect",
+                              lambda current: has_action(current, "connect"))
+        primary = context_row(controls, CONTEXT, NAMESPACE)
+        controls = rows(send(worker, primary + 512))
+        if not has_action(controls, "disconnect"):
+            raise RuntimeError(f"Disconnecting the backup changed the primary context: {controls}")
+        print("Both contexts connected with distinct namespaces and disconnecting the backup left the primary connected",
+              flush=True)
     if scenario in ("events", "events-reopen", "event-settings"):
         def events_branch(current):
             return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
@@ -620,12 +637,28 @@ def run(args, directory):
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
     if args.scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
-            server.requests = set()
-            server.closed = threading.Event()
-            server.fixture_event_time = (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat()
-            (scratch / "proxy-port").write_text(str(server.server_port))
-            (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
+        with ExitStack() as servers:
+            def start_server(namespaces, prefix=""):
+                api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
+                api.requests = set()
+                api.closed = threading.Event()
+                api.namespaces = namespaces
+                api.fixture_event_time = (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat()
+                (scratch / f"{prefix}proxy-port").write_text(str(api.server_port))
+                (scratch / f"{prefix}namespaces.json").write_text(json.dumps(namespaces))
+                thread = threading.Thread(target=api.serve_forever, daemon=True)
+                thread.start()
+                servers.callback(api.shutdown)
+                servers.callback(api.closed.set)
+                return api
+
+            server = start_server(NAMESPACE_LIST)
+            backup = None
+            if args.scenario == "two-contexts":
+                backup_namespace = {**NAMESPACE_RESOURCE, "metadata": {
+                    **NAMESPACE_RESOURCE["metadata"], "name": OTHER_NAMESPACE, "uid": OTHER_NAMESPACE,
+                }}
+                backup = start_server({**NAMESPACE_LIST, "items": [backup_namespace]}, "backup-")
             if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
                 (scratch / "pods.json").write_text(json.dumps(POD_LIST))
             if args.scenario == "pod-yaml":
@@ -633,16 +666,17 @@ def run(args, directory):
                     f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n  namespace: {NAMESPACE}\n"
                     "spec:\n  containers:\n    - name: fixture-container\n      image: fixture-image\n"
                 )
-            threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
-                replay(args, directory, scratch, java, base, initial, kubectl, config, server.server_port)
+                replay(args, directory, scratch, java, base, initial, kubectl, config, server.server_port,
+                       backup.server_port if backup is not None else None)
             except Exception as failure:
                 failure.add_note(f"Requests to the API fixture: {sorted(server.requests)}")
+                if backup is not None:
+                    failure.add_note(f"Requests to the backup API fixture: {sorted(backup.requests)}")
                 raise
-            finally:
-                server.closed.set()
-                server.shutdown()
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
+            if backup is not None and not expected <= backup.requests:
+                raise RuntimeError(f"Missing requests to the backup fixture: {sorted(expected - backup.requests)}")
             if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
             if args.scenario == "events":
@@ -656,17 +690,22 @@ def run(args, directory):
     print(f"Verified Kubernetes scenario: {args.scenario}")
 
 
-def replay(args, directory, scratch, java, base, initial, kubectl, config, api_port=None):
+def replay(args, directory, scratch, java, base, initial, kubectl, config, api_port=None, backup_port=None):
     fixture = json.loads(json.dumps(CONFIG))
     if args.scenario == "two-contexts":
+        fixture["clusters"].append({"name": "backup-fixture", "cluster": {
+            "server": f"http://127.0.0.1:{backup_port}",
+        }})
         fixture["contexts"].append({"name": OTHER_CONTEXT, "context": {
-            "cluster": "local-fixture", "user": "local", "namespace": OTHER_NAMESPACE,
+            "cluster": "backup-fixture", "user": "local", "namespace": OTHER_NAMESPACE,
         }})
     if api_port is not None:
         fixture["clusters"][0]["cluster"]["server"] = f"http://127.0.0.1:{api_port}"
     config.write_text(json.dumps(fixture))
     env = {"KUBECONFIG": str(config), "HOME": str(scratch), "TMPDIR": str(scratch), "PATH": str(kubectl.parent)}
-    worker_command = command(directory, scratch, java, base, kubectl=kubectl, api_port=api_port)
+    ports = (backup_port,) if backup_port is not None else ()
+    worker_command = command(directory, scratch, java, base, kubectl=kubectl, api_port=api_port,
+                             additional_ports=ports)
     diagnostics = directory / "worker.stderr"
     try:
         with diagnostics.open("wb") as stream, subprocess.Popen(
@@ -699,6 +738,8 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     if api_port is not None:
         expected_calls.add("proxy --port=0")
         allowed_calls.add("get namespace --output=json")
+    if backup_port is not None:
+        expected_calls.add("backup proxy --port=0")
     if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
         allowed_calls.add("get pod --output=json")
     if args.scenario == "pod-yaml":
