@@ -2,6 +2,9 @@ import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.wm.*;
 import com.intellij.ui.content.ContentFactory;
+import com.intellij.ui.AnActionButton;
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.util.Disposer;
 import javax.swing.*;
 
 public final class ToolbarWindow implements ToolWindowFactory {
@@ -75,8 +78,8 @@ public final class ToolbarWindow implements ToolWindowFactory {
         var panel = new Target();
         panel.add(label);
         panel.add(new com.intellij.uiDesigner.core.Spacer());
-        var child = new AnAction("Template") {
-            @Override public void update(AnActionEvent event) {
+        var child = new AnActionButton("Template", null) {
+            @Override public void updateButton(AnActionEvent event) {
                 if (!"Template".equals(event.getPresentation().getText()))
                     throw new AssertionError("Presentation leaked across updates");
                 event.getPresentation().setText("Run " + event.getRequiredData(NAME));
@@ -86,10 +89,32 @@ public final class ToolbarWindow implements ToolWindowFactory {
                 label.setText(event.getPlace() + " " + event.getRequiredData(NAME));
             }
         };
-        var hidden = new AnAction("Hidden") {
-            @Override public void update(AnActionEvent event) { event.getPresentation().setVisible(false); }
+        child.setContextComponent(label);
+        if (!"child".equals(child.getDataContext().getData(NAME)))
+            throw new AssertionError("Missing parent action context");
+        child.addCustomUpdater(event -> "child".equals(event.getData(NAME)));
+        child.addCustomUpdater(event -> !"Blocked".equals(label.getText()));
+        var blocked = AnActionEvent.createFromAnAction(child, null, "Probe", child.getDataContext());
+        label.setText("Blocked");
+        child.update(blocked);
+        if (blocked.getPresentation().isEnabled() || !"Template".equals(blocked.getPresentation().getText()))
+            throw new AssertionError("Disabled updater did not suppress the button hook");
+        label.setText("Ready");
+        var hidden = new AnActionButton("Hidden") {
             @Override public void actionPerformed(AnActionEvent event) { throw new AssertionError("Hidden action"); }
         };
+        Disposable lifetime = () -> {};
+        int[] changes = {0, 0};
+        hidden.addActionButtonListener(new AnActionButton.ActionButtonListener() {
+            @Override public void isEnabledChanged(boolean value) { changes[0]++; }
+            @Override public void isVisibleChanged(boolean value) { changes[1]++; }
+        }, lifetime);
+        hidden.setEnabled(false);
+        hidden.setEnabled(false);
+        hidden.setVisible(false);
+        Disposer.dispose(lifetime);
+        hidden.setEnabled(true);
+        if (changes[0] != 1 || changes[1] != 1) throw new AssertionError("Unexpected listener lifetime");
         var group = new ActionGroup(() -> "More", true) {
             @Override public AnAction[] getChildren(AnActionEvent event) {
                 return event.getData(NAME) == null ? EMPTY_ARRAY : new AnAction[]{hidden, child};

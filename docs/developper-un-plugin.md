@@ -129,3 +129,7 @@ Dans `ToolWindowFactory.init`, `ToolWindowManager.getInstance(window.getProject(
 Dans une fabrique de fenêtre, `ActionManager.getInstance().getAction(id)` recherche aussi les actions et groupes du premier `META-INF/plugin.xml` accessible au chargeur de cette fenêtre. L’index est construit à la première recherche. Demander un groupe construit ses enfants, y compris les groupes imbriqués, les séparateurs et les références locales résolues. Les autres actions attendent leur première utilisation. Le constructeur sans argument peut être non public.
 
 Les références externes absentes sont ignorées et les cycles refusés. Les inclusions de descripteurs, les icônes et les traductions ne sont pas résolues par cet index. Un groupe déjà construit conserve ses références si une action est ensuite désinscrite.
+
+### Boutons conditionnels
+
+Une sous-classe de `AnActionButton` peut associer un composant avec `setContextComponent` et lire ses données via `getDataContext()`. Le bouton et la barre d’outils utilisent la même recherche dans les composants parents. Les conditions enregistrées avec `addCustomUpdater` doivent toutes réussir avant l’appel à `updateButton`. Un écouteur enregistré via `addActionButtonListener` est retiré quand son parent est libéré. [API de référence IntelliJ](https://github.com/JetBrains/intellij-community/blob/master/platform/platform-api/src/com/intellij/ui/AnActionButton.java).
