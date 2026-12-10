@@ -1,6 +1,6 @@
 # Rejeu hors ligne de cinq fenêtres du catalogue
 
-Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant chaque essai. Les cinq fenêtres ont été ouvertes dans des JVM OpenJ9 distinctes, sans réseau, sans accès aux répertoires de travail et sans compte. Le tableau conserve le premier diagnostic observé avant puis après les ajouts pour les réglages. Les fenêtres restent bloquées au démarrage.
+Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant chaque essai. Le banc a tenté d’ouvrir les cinq fenêtres dans des JVM OpenJ9 distinctes, sans réseau, sans accès aux répertoires de travail et sans compte. Le tableau conserve le premier diagnostic observé avant puis après les ajouts pour les réglages. Les fenêtres restent bloquées au démarrage.
 
 | Plugin | Fenêtre | Premier diagnostic après les ajouts |
 |---|---|---|

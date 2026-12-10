@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/jzedi-kube-smoke.log /dev/ttyAMA0) 2>&1
+seed=/mnt/jzedi-seed
+install -m 755 "$seed/k3s-arm64" /usr/local/bin/k3s
+mkdir -p /var/lib/rancher/k3s/agent/images
+cp "$seed/images.zst" /var/lib/rancher/k3s/agent/images/k3s-airgap-images-arm64.tar.zst
+node=$(ip -4 route get 10.0.2.2 | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)
+test -n "$node"
+systemd-run --unit=jzedi-throwaway-k3s /usr/local/bin/k3s server --node-ip "$node" \
+    --disable traefik --disable metrics-server --disable servicelb --disable coredns --disable local-storage \
+    --flannel-backend=none --disable-network-policy --write-kubeconfig-mode 0600
+trap 'systemctl stop jzedi-throwaway-k3s 2>/dev/null || true' EXIT
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+kube() { /usr/local/bin/k3s kubectl --kubeconfig "$KUBECONFIG" "$@"; }
+for attempt in $(seq 1 50); do
+    if kube get --raw=/readyz 2>/dev/null | grep -qx ok; then break; fi
+    if ! systemctl is-active --quiet jzedi-throwaway-k3s || [[ "$attempt" == 50 ]]; then
+        journalctl -u jzedi-throwaway-k3s -n 30 --no-pager
+        exit 1
+    fi
+    sleep 2
+done
+kube get --raw=/readyz | grep -qx ok
+echo 'JZEDI K3S API_READY'
+node_name=''
+for attempt in $(seq 1 30); do
+    node_name=$(kube get nodes -o name)
+    [[ -n "$node_name" ]] && break
+    sleep 2
+done
+[[ "$node_name" == node/jzedi-k3s-fixture ]]
+kube get "$node_name" >/dev/null
+for attempt in $(seq 1 30); do
+    if /usr/local/bin/k3s crictl images -o json 2>/dev/null | grep -q 'rancher/mirrored-pause:3.6'; then break; fi
+    if [[ "$attempt" == 30 ]]; then
+        journalctl -u jzedi-throwaway-k3s --no-pager | grep -Ei 'images|import' | tail -25
+        exit 1
+    fi
+    sleep 2
+done
+echo 'JZEDI K3S OFFLINE_SANDBOX_IMAGE_IMPORTED'
+
+namespace=fixture-space
+kube create namespace "$namespace"
+kube -n "$namespace" create serviceaccount services-fixture
+kube -n "$namespace" create serviceaccount fixture-reader
+kube create clusterrole fixture-reader --verb=get,list,watch --resource=namespaces,pods,pods/log
+kube create clusterrolebinding fixture-reader --clusterrole=fixture-reader --serviceaccount="$namespace:fixture-reader"
+kube -n "$namespace" run fixture-worker --restart=Never --image-pull-policy=Never \
+    --image=docker.io/rancher/mirrored-library-busybox:1.37.0 \
+    --overrides='{"spec":{"serviceAccountName":"services-fixture","automountServiceAccountToken":false,"hostNetwork":true,"nodeName":"jzedi-k3s-fixture"}}' \
+    --command -- /bin/sh -c 'printf "%s\n" fixture-pod-log-line; sleep 180'
+kube -n "$namespace" wait --for=condition=Ready pod/fixture-worker --timeout=60s
+kube -n "$namespace" logs fixture-worker | grep -qx fixture-pod-log-line
+
+reader=$(mktemp /run/jzedi-reader.XXXXXX)
+token=$(kube -n "$namespace" create token fixture-reader --duration=10m)
+read_kube() { /usr/local/bin/k3s kubectl --kubeconfig "$reader" "$@"; }
+read_kube config set-cluster test-only --server=https://127.0.0.1:6443 --insecure-skip-tls-verify=true
+read_kube config set-credentials fixture-reader --token="$token"
+unset token
+read_kube config set-context test-only --cluster=test-only --user=fixture-reader
+read_kube config use-context test-only
+read_kube auth can-i get pods --subresource=log --namespace "$namespace" --quiet
+if read_kube auth can-i delete pods --namespace "$namespace" --quiet; then
+    echo 'Fixture reader unexpectedly has permission to delete pods'
+    exit 1
+fi
+echo 'JZEDI K3S READ_AND_DENIAL_VERIFIED'
+read_kube proxy --address=0.0.0.0 --port=18081 --accept-hosts='^127[.]0[.]0[.]1(:[0-9]+)?$' &
+proxy=$!
+trap 'kill "$proxy" 2>/dev/null || true; rm -f "$reader"; systemctl stop jzedi-throwaway-k3s || true' EXIT
+for attempt in $(seq 1 30); do
+    if curl --noproxy '*' -fsS "http://127.0.0.1:18081/api/v1/namespaces/$namespace/pods/fixture-worker/log" | grep -qx fixture-pod-log-line; then break; fi
+    if [[ "$attempt" == 30 ]]; then exit 1; fi
+    sleep 1
+done
+echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
+sleep 100
+kube -n "$namespace" delete pod fixture-worker --grace-period=2 --wait=true
+kube delete namespace "$namespace" --wait=true --timeout=60s
+echo 'JZEDI K3S LIVE_REPLAY_NAMESPACE_REMOVED'

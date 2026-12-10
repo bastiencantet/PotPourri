@@ -543,6 +543,16 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
+    if args.disposable_guest_port is not None:
+        if args.scenario != "pod-logs" or not 1024 <= args.disposable_guest_port <= 65535:
+            raise ValueError("The live guest run requires a dedicated loopback port and the pod log scenario")
+        (scratch / "proxy-port").write_text(str(args.disposable_guest_port))
+        (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
+        # The real Kubernetes watch supplies the pod. This mock cannot provide it.
+        (scratch / "pods.json").write_text(json.dumps({**POD_LIST, "items": []}))
+        replay(args, directory, scratch, java, base, initial, kubectl, config, args.disposable_guest_port)
+        print("Verified Kubernetes pod logs through the disposable guest API")
+        return
     if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
@@ -635,6 +645,8 @@ if __name__ == "__main__":
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
+    parser.add_argument("--disposable-guest-port", type=int,
+                        help="Listen port forwarded from a read-only K3s fixture guest on 127.0.0.1")
     def timeout(*_):
         raise TimeoutError("Window worker timed out")
 

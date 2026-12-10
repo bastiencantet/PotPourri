@@ -13,6 +13,16 @@ Le 10 décembre 2026, K3s `v1.34.3+k3s1` a démarré dans une VM QEMU ARM64 sous
 
 Le pod utilise le réseau de l’invité, sans dépendance au réseau de pods, et cible explicitement le seul nœud de la VM. L’archive présente sur le média sous `images.zst` est copiée dans le répertoire d’import K3s avec le suffixe `.tar.zst`. Le premier média conservait le nom court dans ce répertoire. Le runtime ignorait alors l’archive et essayait de récupérer l’image de sandbox sur un registre, auquel le réseau restreint ne donne aucun accès. Le [script de validation exécuté dans la VM](verify-k3s.sh) vérifie que l’image est importée avant de créer le pod.
 
-La console série comporte les marqueurs `JZEDI K3S OFFLINE_SANDBOX_IMAGE_IMPORTED`, `JZEDI K3S CONFIGMAP_CREATE_PATCH_DELETE_VERIFIED`, `JZEDI K3S RESOURCE_AND_POD_LOG_VERIFIED` et `JZEDI K3S CREATE_PATCH_DELETE_VERIFIED`. Ces opérations passent par le client Kubernetes de l’invité. Le parcours du plugin est vérifié séparément avec l’API de test sur loopback.
+La console série comporte les marqueurs `JZEDI K3S OFFLINE_SANDBOX_IMAGE_IMPORTED`, `JZEDI K3S CONFIGMAP_CREATE_PATCH_DELETE_VERIFIED`, `JZEDI K3S RESOURCE_AND_POD_LOG_VERIFIED` et `JZEDI K3S CREATE_PATCH_DELETE_VERIFIED`. Ces opérations passent par le client Kubernetes de l’invité.
+
+## Parcours Plugin avec le cluster jetable
+
+Un [second script invité](verify-k3s-plugin-reader.sh) crée `fixture-space` et le pod `fixture-worker`, puis démarre un proxy Kubernetes utilisant un compte en lecture seule. La VM conserve le kubeconfig et le jeton. L’essai confirme l’autorisation des journaux et le refus de suppression des pods avant d’ouvrir l’unique port transféré, lié à `127.0.0.1` sur le Mac. Aucun autre port ni service de travail n’est exposé au worker.
+
+Le scénario `pod-logs` du plugin 252.28539.170 a sélectionné ce namespace, affiché le pod apparu depuis la surveillance réelle, lu son nom et sa phase puis affiché et fermé le journal `fixture-pod-log-line`. Le faux `kubectl` du banc fournit le contexte et indique le port de la VM. Sa commande de liste de pods rend une liste vide. La ligne de journal provient de la VM. La VM a ensuite supprimé son namespace et s’est arrêtée.
+
+Le module Jackson Dataformat YAML 2.23.0 a été chargé avec Jackson et SnakeYAML dans le chargeur privé pour lire les propriétés du pod réel. La commande `script/install-kotlin-mac --jackson-yaml` vérifie les empreintes des dépendances correspondantes. Le scénario utilise `script/test-kubernetes-plugin-mac … --scenario pod-logs --disposable-guest-port "$port"` avec le port du proxy de cette VM. [Artefact Maven Central](https://repo.maven.apache.org/maven2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/).
+
+Les actions de création, de modification et de suppression depuis l’interface du plugin restent à valider avec un compte dédié à une ressource jetable.
 
 Sources des binaires et images. [Guide K3s hors ligne](https://docs.k3s.io/installation/airgap), [images Ubuntu Noble ARM64](https://cloud-images.ubuntu.com/noble/current/).

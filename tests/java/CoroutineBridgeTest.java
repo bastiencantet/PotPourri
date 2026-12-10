@@ -7,6 +7,33 @@ import javax.swing.SwingUtilities;
 import kotlinx.coroutines.*;
 
 public final class CoroutineBridgeTest {
+    public static final class ScopeProbe {
+        final CoroutineScope scope;
+        public ScopeProbe(CoroutineScope scope) { this.scope = scope; }
+    }
+
+    private static CoroutineScope verifyServiceScope(Project project) throws Exception {
+        var probe = ApplicationManager.createExtension(ScopeProbe.class, project);
+        var failure = new CompletableFuture<Throwable>();
+        var context = CoroutineExceptionHandlerKt.CoroutineExceptionHandler((ignored, error) -> {
+            failure.complete(error);
+            return kotlin.Unit.INSTANCE;
+        });
+        BuildersKt.launch(probe.scope, context, CoroutineStart.DEFAULT, (scope, continuation) -> {
+            throw new IllegalStateException("Test service failed");
+        });
+        assert failure.get(5, TimeUnit.SECONDS).getMessage().equals("Test service failed");
+        assert CoroutineScopeKt.isActive(probe.scope);
+        var resumed = new CompletableFuture<ClassLoader>();
+        BuildersKt.launch(probe.scope, kotlin.coroutines.EmptyCoroutineContext.INSTANCE, CoroutineStart.DEFAULT,
+                (scope, continuation) -> {
+                    resumed.complete(Thread.currentThread().getContextClassLoader());
+                    return kotlin.Unit.INSTANCE;
+                });
+        assert resumed.get(5, TimeUnit.SECONDS) == ScopeProbe.class.getClassLoader();
+        return probe.scope;
+    }
+
     public static void main(String[] args) throws Exception {
         var loader = new ClassLoader(CoroutineBridgeTest.class.getClassLoader()) {};
         var original = Thread.currentThread().getContextClassLoader();
@@ -70,10 +97,18 @@ public final class CoroutineBridgeTest {
         SwingUtilities.invokeAndWait(() -> {
             assert Thread.currentThread().getContextClassLoader() != loader;
         });
+        CoroutineScope serviceScope = BuildersKt.runBlocking(new PluginLoaderContext(loader), (scope, continuation) -> {
+            try {
+                return verifyServiceScope(first);
+            } catch (Exception failure) {
+                throw new AssertionError(failure);
+            }
+        });
         Application app = BuildersKt.runBlocking(context, (scope, continuation) -> ApplicationManager.getApplication());
         assert !app.isDisposed();
         ApplicationManager.release(loader);
         assert app.isDisposed();
+        assert !CoroutineScopeKt.isActive(serviceScope);
         System.out.println("Coroutine dispatch and project data checks passed");
     }
 }

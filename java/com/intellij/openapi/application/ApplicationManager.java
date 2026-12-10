@@ -138,8 +138,14 @@ public final class ApplicationManager implements Application {
     private synchronized Object scope(ClassLoader loader) throws ReflectiveOperationException {
         if (scope == null) {
             var context = loader.loadClass("kotlin.coroutines.CoroutineContext");
+            // A failed service operation must not cancel other actions in this window.
+            var supervisor = loader.loadClass("kotlinx.coroutines.SupervisorKt")
+                    .getMethod("SupervisorJob", loader.loadClass("kotlinx.coroutines.Job"))
+                    .invoke(null, new Object[]{null});
             Object windowContext = new PluginLoaderContext(loader);
-            scope = loader.loadClass("kotlinx.coroutines.CoroutineScopeKt").getMethod("CoroutineScope", context).invoke(null, windowContext);
+            Object supervised = context.getMethod("plus", context).invoke(windowContext, supervisor);
+            scope = loader.loadClass("kotlinx.coroutines.CoroutineScopeKt")
+                    .getMethod("CoroutineScope", context).invoke(null, supervised);
         }
         return scope;
     }

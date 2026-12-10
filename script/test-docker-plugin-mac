@@ -94,7 +94,7 @@ def exercise(worker, initial, scenario, engine):
             frame = frame[5 + size:]
             visible_label = label[2:] if 8 <= kind <= 17 else label
             if kind in (4, 16):
-                if not (scenario == "unavailable" and engine.unavailable.is_set()
+                if not (scenario in ("unavailable", "reconnect") and engine.unavailable.is_set()
                         and "DockerException: Status 503" in visible_label
                         and "Fixture engine unavailable" in visible_label):
                     raise RuntimeError(visible_label)
@@ -150,7 +150,7 @@ def exercise(worker, initial, scenario, engine):
         return server(press(rows, 8))
 
     rows = server(press(press(send(initial), 11), 13, "Docker"))
-    if scenario == "unavailable":
+    if scenario in ("unavailable", "reconnect"):
         rows = wait_for(press(rows, 5, "Connect"), "engine connection failure",
                         lambda current: bool(engine.failed_requests)
                         and any(kind == 5 and label == "Connect" for kind, _, label in current)
@@ -159,8 +159,10 @@ def exercise(worker, initial, scenario, engine):
         if any(kind in (13, 14) and label == "fixture-app" for kind, _, label in rows):
             raise RuntimeError("The failed connection left a visible container")
         print("The unavailable engine produces a visible error", flush=True)
-        close_session()
-        return
+        if scenario == "unavailable":
+            close_session()
+            return
+        engine.unavailable.clear()
     rows = wait_for(press(rows, 5, "Connect"), "Connected",
                     lambda rows: text_visible(rows, "Connected"), refresh_server)
     print("Connected", flush=True)
@@ -170,7 +172,7 @@ def exercise(worker, initial, scenario, engine):
         raise RuntimeError(f"Missing container: {rows}")
     print("Services contains fixture-app", flush=True)
 
-    if scenario != "connection":
+    if scenario not in ("connection", "reconnect"):
         rows = press(rows, kind, "fixture-app", select=True)
         if scenario in ("details", "logs"):
             rows = wait_for(rows, "Dashboard control",
@@ -210,7 +212,7 @@ def run(args, d):
         engine.requests = set()
         engine.failed_requests = set()
         engine.unavailable = threading.Event()
-        if args.scenario == "unavailable":
+        if args.scenario in ("unavailable", "reconnect"):
             engine.unavailable.set()
         threading.Thread(target=engine.serve_forever, daemon=True).start()
         try:
@@ -231,6 +233,8 @@ def run(args, d):
                 raise RuntimeError("The fixture did not reject the requested connection")
             print("Verified Docker plugin scenario: unavailable")
             return
+        if args.scenario == "reconnect" and "_ping" not in engine.failed_requests:
+            raise RuntimeError("The initial connection was not rejected by the fixture")
         expected = {"_ping", "version", "containers/json"}
         if args.scenario in ("details", "logs"):
             expected.add(f"containers/{CONTAINER_ID}/json")
@@ -245,7 +249,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "unavailable"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "unavailable", "reconnect"), default="logs")
     def timeout(*_):
         raise TimeoutError("Window worker timed out")
     signal.signal(signal.SIGALRM, timeout)
