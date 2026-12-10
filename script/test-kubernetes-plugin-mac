@@ -339,7 +339,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"):
+    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -375,7 +375,7 @@ def exercise(worker, initial, scratch, scenario):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
-    if scenario == "events":
+    if scenario in ("events", "event-settings"):
         def events_branch(current):
             return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
 
@@ -386,6 +386,42 @@ def exercise(worker, initial, scratch, scenario):
         controls = await_rows(worker, controls, "the Event branch",
                               lambda current: events_branch(current) is not None)
         controls = rows(send(worker, events_branch(controls) + 512))
+        if scenario == "event-settings":
+            def choose(current, label):
+                return next(index for kind, index, _, text in current if kind == 5 and text == label)
+
+            def open_settings(current):
+                current = rows(send(worker, choose(current, "Configure in Settings")))
+                return await_rows(worker, current, "Kubernetes event settings",
+                                  lambda observed: any(kind == 1 and label == "Cluster events presentation mode"
+                                                       for kind, _, _, label in observed)
+                                  and any(kind == 5 and label == "Apply" for kind, _, _, label in observed))
+
+            def has_choice(current, label):
+                return any(kind == 5 and text == label for kind, _, _, text in current)
+
+            controls = open_settings(controls)
+            if not has_choice(controls, "✓ In editor"):
+                raise RuntimeError(f"The default event mode is not selected: {controls}")
+            controls = rows(send(worker, choose(controls, "In services")))
+            if not has_choice(controls, "✓ In services"):
+                raise RuntimeError(f"The alternate event mode did not select: {controls}")
+            controls = rows(send(worker, choose(controls, "Cancel")))
+            controls = open_settings(controls)
+            if not has_choice(controls, "✓ In editor"):
+                raise RuntimeError(f"Cancel changed the stored event mode: {controls}")
+            controls = rows(send(worker, choose(controls, "In services")))
+            controls = rows(send(worker, choose(controls, "Apply")))
+            if not any(kind == 0 and label == "Services" for kind, _, _, label in controls):
+                raise RuntimeError(f"Apply did not close the settings form: {controls}")
+            controls = rows(send(worker, events_branch(controls) + 512))
+            if any(label in ("Events are displayed in editor", "Configure in Settings")
+                   for _, _, _, label in controls):
+                raise RuntimeError(f"The applied event mode has no effect in Services: {controls}")
+            print("The Kubernetes event settings preserve the value on Cancel and apply the new mode", flush=True)
+            if send(worker, -2) != b"":
+                raise RuntimeError("The settings session did not close cleanly")
+            return
         open_log = next((index for kind, index, _, label in controls if kind == 5 and label == "Open Logs Tab"), None)
         if open_log is None:
             raise RuntimeError(f"The event branch has no enabled Open Logs Tab action: {controls}")
@@ -507,7 +543,7 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"):
+    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             server.closed = threading.Event()
@@ -570,7 +606,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("pod-logs", "pod-yaml", "events") and re.search(
+    if args.scenario in ("pod-logs", "pod-yaml", "events", "event-settings") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -595,7 +631,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 

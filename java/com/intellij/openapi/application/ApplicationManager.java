@@ -3,6 +3,7 @@ import com.intellij.openapi.project.Project;
 import java.lang.reflect.Constructor;
 import java.util.IdentityHashMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -115,6 +116,11 @@ public final class ApplicationManager implements Application {
 
     public String declaredValue(String key) { return bindings.get(key); }
 
+    public List<String> declaredImplementations(String prefix) {
+        return bindings.entrySet().stream().filter(entry -> entry.getKey().startsWith(prefix))
+                .map(Map.Entry::getValue).distinct().toList();
+    }
+
     public static synchronized String declaredValueForCaller(String key) {
         var app = apps.get(potpourri.WindowPool.pluginCallerLoader());
         return app == null ? null : app.declaredValue(key);
@@ -171,6 +177,11 @@ public final class ApplicationManager implements Application {
     public static <T> T createExtension(Class<T> type) throws ReflectiveOperationException {
         var app = (ApplicationManager) getApplication();
         return app.createService(type, null);
+    }
+
+    public static <T> T createExtension(Class<T> type, Project project) throws ReflectiveOperationException {
+        var app = (ApplicationManager) getApplication();
+        return app.createService(type, project);
     }
 
     private <T> T createService(Class<T> type, Project project) throws ReflectiveOperationException {

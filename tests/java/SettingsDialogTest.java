@@ -37,6 +37,61 @@ public class SettingsDialogTest {
         public void disposeUIResources() { dispose++; resetOptionsPanel(); }
     }
 
+    public interface FeatureSettings extends com.intellij.openapi.options.Configurable {}
+
+    public static final class BoundPage extends com.intellij.openapi.options.BoundConfigurable implements FeatureSettings {
+        final JTextField field = new JTextField();
+        String value = "original";
+
+        public BoundPage(Project project) {
+            super("Declared settings", null);
+            assert project == PROJECT;
+        }
+
+        public com.intellij.openapi.ui.DialogPanel createPanel() {
+            return com.intellij.ui.dsl.builder.BuilderKt.panel(panel -> {
+                panel.group("Feature", true, group -> {
+                    group.row("Value", row -> row.cell(field)
+                            .onReset(() -> { field.setText(value); return null; })
+                            .onApply(() -> { value = field.getText(); return null; })
+                            .onIsModified(() -> !value.equals(field.getText())));
+                    return null;
+                });
+                return null;
+            });
+        }
+    }
+
+    private static void declaredPage() throws Exception {
+        var loader = Thread.currentThread().getContextClassLoader();
+        com.intellij.openapi.application.ApplicationManager.bindService(loader,
+                "@projectConfigurable:fixture.page", BoundPage.class.getName());
+        var opened = new AtomicReference<BoundPage>();
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> {
+            assert project == PROJECT && configurable instanceof BoundPage;
+            var page = (BoundPage) configurable;
+            opened.set(page);
+            assert page.field.getText().equals("original");
+            page.field.setText("confirmed");
+            assert page.isModified();
+            return true;
+        })) {
+            SETTINGS.showSettingsDialog(PROJECT, FeatureSettings.class);
+            assert opened.get().value.equals("confirmed");
+            SETTINGS.showSettingsDialog(PROJECT, "fixture.page");
+            assert opened.get().value.equals("confirmed");
+        }
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> {
+            var page = (BoundPage) configurable;
+            opened.set(page);
+            page.field.setText("discarded");
+            return false;
+        })) {
+            SETTINGS.showSettingsDialog(PROJECT, FeatureSettings.class);
+            assert opened.get().value.equals("original");
+        }
+    }
+
     private static void run() throws Exception {
         assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField(" 12 "), 12);
         assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField("invalid"), 12);
@@ -105,7 +160,7 @@ public class SettingsDialogTest {
 
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            try { run(); }
+            try { run(); declaredPage(); }
             catch (Exception failure) { throw new AssertionError(failure); }
         });
         System.out.println("Settings dialog lifecycle checks passed");
