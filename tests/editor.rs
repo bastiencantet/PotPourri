@@ -382,3 +382,35 @@ fn paste_in_memory_replaces_selections_and_preserves_utf16_coordinates() -> Resu
     }
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks PSI commits with and without a syntax tree in the action JVM"]
+fn commits_plain_text_without_reusing_stale_syntax() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("CommitText")?;
+    let run = |parsed| {
+        let mut input = Snapshot::with_editor(
+            "test",
+            "f",
+            Some(Path::new("/example/f")),
+            "abc",
+            &[(1, 1)],
+            0,
+        )?;
+        if parsed {
+            input.push(0, 0, 3, "token")?;
+        }
+        Plugin::load(Some(archive.path()))?.execute(0, input, true)
+    };
+    assert!(
+        run(true)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("Reparsing requires")
+    );
+    let edit = run(false)?.edit.unwrap();
+    assert_eq!(edit.text, "😃abc!");
+    assert_eq!(edit.selections, [(5, 5)]);
+    Ok(())
+}

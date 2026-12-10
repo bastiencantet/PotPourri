@@ -113,3 +113,9 @@ Dans une commande lancée via `CommandProcessor.executeCommand`, les commandes s
 `CopyPasteManager.getInstance()` conserve un `Transferable` en mémoire dans la JVM. Le presse-papiers macOS n’est ni lu ni modifié par cette API. Une action exécutée dans une JVM neuve démarre sans contenu. Pour tester un collage, appeler `setContents(new StringSelection("example"))` dans le même processus, ou fournir un producteur à `EditorModificationUtil.getContentsToPasteToEditor`.
 
 Le test LocalPaste vérifie deux exécutions indépendantes, une sélection inversée, les fins de ligne CRLF, le partage du texte entre curseurs et la conversion des positions UTF-16 en octets UTF-8. Le composant Swing de l’éditeur est un panneau sans rendu du document. Le mode écrasement et la synchronisation avec les applications du bureau restent indisponibles.
+
+### Actualiser un fichier PSI de texte brut
+
+Après une modification, `PsiDocumentManager.commitDocument(document)` reconstruit le fichier si l’instantané initial était dépourvu de nœuds syntaxiques. Récupérer ensuite le nouveau fichier avec `getPsiFile(document)`. Les anciennes références restent invalides. `commitAllDocuments()` traite l’unique document de cette session.
+
+Sur du texte brut, `CodeStyleManager.adjustLineIndent` valide le fichier et la plage et conserve les espaces fournis. Si le document contenait un arbre syntaxique, sa reconstruction nécessite une nouvelle analyse par l’éditeur. La passerelle refuse alors la validation après modification pour éviter de présenter des nœuds périmés.
