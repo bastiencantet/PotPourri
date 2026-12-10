@@ -6,8 +6,17 @@ use std::path::PathBuf;
 fn main() -> anyhow::Result<()> {
     for path in std::env::args_os().skip(1).map(PathBuf::from) {
         let manifest = inspect(&path)?;
+        let mut metadata = std::collections::BTreeMap::new();
         let (mut actions, load_error) = match Plugin::load(Some(&path)) {
-            Ok(plugin) => (plugin.actions, None),
+            Ok(plugin) => {
+                for (index, class) in plugin.actions.iter().enumerate() {
+                    let (id, owner) = plugin.action_metadata(index).expect("Action metadata");
+                    metadata
+                        .entry(class.clone())
+                        .or_insert_with(|| json!([class, id, plugin.labels[index], owner]));
+                }
+                (plugin.actions, None)
+            }
             Err(error) => (Vec::new(), Some(format!("{error:#}"))),
         };
         actions.sort();
@@ -17,7 +26,7 @@ fn main() -> anyhow::Result<()> {
         })).collect::<Vec<_>>();
         println!(
             "{}",
-            json!({"file": path, "load_error":load_error, "actions":actions, "windows":windows})
+            json!({"file": path, "metadata":metadata, "load_error":load_error, "actions":actions, "windows":windows})
         );
     }
     Ok(())

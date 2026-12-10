@@ -72,3 +72,30 @@ Quatre actions PlantUML passent d’une erreur à une réponse sans effet sur le
 Les 501 actions produisent 378 erreurs, 83 réponses sans effet observable, 31 modifications, 7 annulations, une réponse de sélection et une demande de panneau. Les 27 fenêtres donnent les mêmes statuts en mode isolé et partagé. Les 25 fenêtres en erreur restent ouvertes au diagnostic. Terraform and HCL dépasse toujours la limite unitaire avec une bibliothèque de 305 121 868 octets.
 
 Validation locale du pont avec les 54 tests de la suite standard et les tests Java ciblés. Les essais Marketplace ont utilisé le protocole Java en environnement isolé. L’intégration graphique dans la distribution macOS reste à effectuer.
+
+## Lot 2 · modules, contexte et contrôles Swing
+
+[Archives et versions](compatibility/2026-12-10/lot-2/plugins.csv) · [Actions](compatibility/2026-12-10/lot-2/actions.csv) · [Fenêtres](compatibility/2026-12-10/lot-2/windows.csv) · [Écarts avec le lot 1](compatibility/2026-12-10/lot-2/changes.csv)
+
+Les quatre sessions ont partagé leurs contrats de données et leurs résultats. Le test croisé vérifie que le promoteur et l’action lisent la même clé de composant dans un contexte synthétique. Le test éditeur vérifie séparément les clés effectivement disponibles. Les clés d’interface sans producteur restent nulles.
+
+- Les déclarations locales des modules XML sont lues en complément du descripteur principal. Le lecteur déduplique les identifiants et exclut les modules exigeant le frontend distant. La présence d’une classe ne garantit pas la résolution de ses dépendances.
+- Le pont expose ActionPromoter, DumbAwareToggleAction, PlatformDataKeys, PlatformCoreDataKeys et l’accès Kotlin à DataKey. Le test des promoteurs ne valide pas le routage des raccourcis dans Jzedi.
+- JBList, JBTextArea et Tree utilisent les modèles Swing. La fenêtre de test couvre la sélection, le dépliage et le rejet d’un clic périmé. Les lignes interactives utilisent les boutons du protocole existant. Les zones de texte modifiables et le déplacement visuel des fenêtres ne sont pas validés. La position demandée par un plugin est conservée dans son hôte Java.
+
+### Résultats du 10 décembre 2026
+
+Les 57 archives de la campagne Java ont été revérifiées par empreinte. Les 43 autres n’ont pas été rejouées. Sur 56 plugins sollicités, 1 056 classes d’actions sont testées contre 501 auparavant. Les 555 nouveaux essais donnent 547 erreurs et 8 réponses sans effet observable. Sur les 501 essais communs, quatre erreurs deviennent des réponses sans effet et les autres statuts sont conservés.
+
+Le total comprend 921 erreurs ou indisponibilités, 95 réponses sans effet sur le texte, 31 modifications, 7 annulations, une réponse de sélection et une demande de panneau. Les résultats incluent la reprise ciblée des 71 actions arrêtées sur DataKey.Companion après correction. Cinq reviennent sans effet et 66 rencontrent une autre erreur. Les autres essais et la mémoire correspondent au passage précédant ce dernier correctif.
+
+Les 27 fenêtres donnent les mêmes statuts en JVM isolée et partagée. Seules les vues Services de Docker et Kubernetes renvoient des contrôles. Sur trois passages, les empreintes physiques finales de la JVM sont 54,7, 52,4 et 56,8 Mio, pour un pic médian de 58,8 Mio. La mesure porte sur le processus Java pendant des tests concurrents, hors IDE. Aucune connexion externe.
+
+### Prochains travaux issus des mesures
+
+1. Vérifier ServiceViewActionUtils dans un contexte de sélection Services. Sur 61 actions Docker, 60 échouent, dont 30 sur cette classe, et une revient sans effet.
+2. Traiter ArrayUtil et LightVirtualFile. Les 62 actions Kubernetes échouent sur le document de test, dont 26 sur ArrayUtil et 10 sur LightVirtualFile.
+3. Vérifier JBSplitter, NamedScopesHolder, Alarm et les constructeurs de fenêtres avec injection de dépendances. Comparer les erreurs de Key Promoter X, CheckStyle, PlantUML et Dart Analysis.
+4. Rejouer les fenêtres dans la distribution macOS et contrôler les interactions avec des services de test dédiés.
+
+Pour reproduire la comparaison des résultats enregistrés, lancer `script/compare-plugin-runs docs/compatibility/2026-12-10/lot-1 docs/compatibility/2026-12-10/lot-2`.

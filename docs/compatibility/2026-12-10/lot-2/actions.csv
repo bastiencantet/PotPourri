@@ -1,0 +1,1057 @@
+rank,class,status,diagnostic
+3,org.jetbrains.idea.svn.actions.BrowseRepositoryAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/wm/ToolWindowManager.Companion
+3,org.jetbrains.idea.svn.actions.CleanupAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.CleanupProjectAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+3,org.jetbrains.idea.svn.actions.CreateExternalAction,error,java.lang.ClassNotFoundException: com.intellij.util.ThrowableConsumer
+3,org.jetbrains.idea.svn.actions.ImportToRepositoryAction,error,java.lang.ClassNotFoundException: com.intellij.ide.trustedProjects.TrustedProjects
+3,org.jetbrains.idea.svn.actions.IntegrateChangeSetAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.committed.CommittedChangesBrowserUseCase
+3,org.jetbrains.idea.svn.actions.LockAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.MarkResolvedAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.MarkTreeConflictResolvedAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.VcsDataKeys
+3,org.jetbrains.idea.svn.actions.RelocateAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.ResolveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.merge.MergeProvider
+3,org.jetbrains.idea.svn.actions.SetPropertyAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.ShareProjectAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+3,org.jetbrains.idea.svn.actions.ShareWholeProject,error,java.lang.NoSuchMethodError: com/intellij/openapi/project/Project.getBaseDir()Lcom/intellij/openapi/vfs/VirtualFile;
+3,org.jetbrains.idea.svn.actions.ShowPropertiesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.actions.ShowSvnMapAction,error,java.lang.ClassNotFoundException: com.intellij.vcs.VcsShowToolWindowTabAction
+3,org.jetbrains.idea.svn.actions.UnlockAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.branchConfig.CreateBranchOrTagAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.update.AbstractCommonUpdateAction
+3,org.jetbrains.idea.svn.dialogs.RefreshWorkingCopiesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.ui.ChangesViewContentManager
+3,org.jetbrains.idea.svn.diff.CompareWithBranchAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+3,org.jetbrains.idea.svn.history.SvnEditCommitMessageAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+4,com.jetbrains.tbe.client.auth.daemon.ForceAuthNReloginAction,error,java.lang.ClassNotFoundException: com.intellij.codeWithMe.ClientId
+4,com.jetbrains.tbe.client.management.settings.sandbox.SandboxAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.UpdateInBackground
+7,com.intellij.ml.llm.matterhorn.junie.shared.ShowJunieFeedbackDialogAction,error,java.lang.ClassNotFoundException: com.intellij.platform.feedback.dialog.BlockBasedFeedbackDialogWithEmail
+9,com.intellij.docker.action.AddDockerConnectionAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/util/registry/Registry$Companion.is(Ljava/lang/String;)Z
+9,com.intellij.docker.action.DeleteConnectionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.DockerConnectAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.DockerDeploymentEditConfigurationAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.DockerDisconnectAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.DockerFilterActionGroup$FilterDevcontainersAction,error,java.lang.IllegalStateException: No enabled implementation found for DockerModelProxyRegistry extension point
+9,com.intellij.docker.action.DockerFilterActionGroup$FilterStoppedContainersAction,error,java.lang.IllegalStateException: No enabled implementation found for DockerModelProxyRegistry extension point
+9,com.intellij.docker.action.DockerFilterActionGroup$FilterUntaggedImagesAction,error,java.lang.IllegalStateException: No enabled implementation found for DockerModelProxyRegistry extension point
+9,com.intellij.docker.action.DockerInspectAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.DockerServerEditConfigurationAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.ImportDockerConnectionsFromContextsAction,no-effect,
+9,com.intellij.docker.action.NewDockerfileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.NewFileActionWithCategory
+9,com.intellij.docker.action.PruneAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.RedeployRuntimeAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.StopDeployAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.compose.ComposeAllDownAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.compose.ComposeAllStopAction,error,java.lang.ClassNotFoundException: com.intellij.remoteServer.util.ServerRuntimeException
+9,com.intellij.docker.action.compose.ComposeDeleteServiceAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+9,com.intellij.docker.action.compose.ComposeRestartServicesAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.compose.ComposeScaleAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.compose.ComposeStartAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.compose.ComposeStartAllServicesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.compose.ComposeStopAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.AttachToContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.CommitContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.CopyContainerIdAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.CopyContainerImageIdAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.CreateTerminalAction$AsContainerUser,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.CreateTerminalAction$AsRoot,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.DeleteContainerAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+9,com.intellij.docker.action.containers.ExecInContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.OpenProjectAction$FromLabelPath,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.OpenProjectAction$SelectDirectory,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.PauseContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.RestartContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.SelectContainerImageAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.ShowContainerProcessesAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.ShowFilesAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.StartContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.StopContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.containers.UnpauseContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.images.CopyImageIdAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.images.CreateContainerAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.images.DeleteImageAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+9,com.intellij.docker.action.images.DockerShowImageLayersAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.images.DockerTransferImageAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.images.PullImageAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.images.PushImageAction,error,java.lang.ClassNotFoundException: com.intellij.execution.services.ServiceViewActionUtils
+9,com.intellij.docker.action.networks.CreateNetworkAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.networks.DeleteNetworkAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+9,com.intellij.docker.action.volumes.CreateVolumeAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification
+9,com.intellij.docker.action.volumes.DeleteVolumeAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+9,com.intellij.docker.composeFile.NewDockerComposeFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+9,com.intellij.docker.composeFile.actions.SyncComposeFileWithServiceView,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.TooltipDescriptionProvider
+9,com.intellij.docker.kubernetes.SuggestKubernetesInstallation,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManager
+9,com.intellij.docker.kubernetes.SuppressSuggestKubernetesInstallation,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManager
+9,com.intellij.docker.splitApi.registry.actions.AddDockerRegistryAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$FrontendOtherwiseBackend
+9,com.intellij.docker.splitApi.registry.actions.DockerRegistryEditConfigurationAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$FrontendOtherwiseBackend
+9,com.intellij.docker.splitApi.registry.actions.DockerRegistryPullAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$FrontendOtherwiseBackend
+9,com.intellij.docker.splitApi.registry.actions.DockerRegistryRefreshAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$FrontendOtherwiseBackend
+9,com.intellij.docker.splitApi.registry.actions.DockerRegistryRemoveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$FrontendOtherwiseBackend
+11,com.jetbrains.lang.dart.ide.actions.CreateDartFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+11,com.jetbrains.lang.dart.ide.actions.DartPubBuildAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+11,com.jetbrains.lang.dart.ide.actions.DartPubCacheRepairAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+11,com.jetbrains.lang.dart.ide.actions.DartPubGetAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+11,com.jetbrains.lang.dart.ide.actions.DartPubOutdatedAction,error,java.lang.ClassNotFoundException: com.intellij.psi.util.CachedValuesManager
+11,com.jetbrains.lang.dart.ide.actions.DartPubUpgradeAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+11,com.jetbrains.lang.dart.ide.actions.DartSortMembersAction,error,java.lang.ClassNotFoundException: com.intellij.psi.search.SearchScope
+11,com.jetbrains.lang.dart.ide.actions.DartStyleAction,error,java.lang.ClassNotFoundException: com.intellij.psi.search.SearchScope
+11,com.jetbrains.lang.dart.ide.errorTreeView.AnalysisServerDiagnosticsAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+11,com.jetbrains.lang.dart.ide.errorTreeView.ReanalyzeDartSourcesAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+11,com.jetbrains.lang.dart.ide.errorTreeView.RestartDartAnalysisServerAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateConstructorAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateEqualsAndHashcodeAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateGetterAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateGetterSetterAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateNamedConstructorAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateSetterAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.generation.DartGenerateToStringAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageCodeInsightActionHandler
+11,com.jetbrains.lang.dart.ide.toolingDaemon.DartCopyDtdUriAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/PathManager.getLogPath()Ljava/lang/String;
+11,com.jetbrains.lang.dart.pubServer.StopDartWebdevServerAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileListener
+12,com.intellij.vcs.github.git.share.GithubShareAction,error,java.lang.ClassNotFoundException: com.intellij.ide.trustedProjects.TrustedProjects
+12,com.intellij.vcs.github.ultimate.features.ide.actions.CreateActionFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+12,com.intellij.vcs.github.ultimate.features.ide.actions.CreateWorkflowFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+12,com.intellij.vcs.github.ultimate.features.ide.actions.GitHubRefreshActionsCatalogAction,error,java.lang.IllegalArgumentException: Unknown advanced setting: github.actions.support.enabled
+12,org.jetbrains.plugins.github.GithubCreateGistAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.Condition
+12,org.jetbrains.plugins.github.GithubSyncForkAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+12,org.jetbrains.plugins.github.GithubViewPullRequestsAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+12,org.jetbrains.plugins.github.api.GHRequestExecutorBreaker$Action,no-effect,
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRCheckoutBranchAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRCreatePullRequestAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRDeleteMergedHeadAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+12,org.jetbrains.plugins.github.pullrequest.action.GHPROpenInWorktreeAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+12,org.jetbrains.plugins.github.pullrequest.action.GHPROpenPullRequestAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/project/DumbAwareAction.<init>(Ljava/util/function/Supplier;Ljava/util/function/Supplier;)V
+12,org.jetbrains.plugins.github.pullrequest.action.GHPROpenPullRequestTimelineAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRReloadDetailsAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.RefreshAction
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRReloadListAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.RefreshAction
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRReviewSubmitAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.JButtonAction
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRUpdateTimelineAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.RefreshAction
+12,org.jetbrains.plugins.github.pullrequest.action.GHPRViewedStateToggleAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+12,org.jetbrains.plugins.github.pullrequest.action.GHPullRequestCopyURLAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+12,org.jetbrains.plugins.github.pullrequest.action.GHPullRequestOpenURLAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+12,org.jetbrains.plugins.github.pullrequest.ui.review.GHPROnCurrentBranchService$ShowAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+12,org.jetbrains.plugins.github.pullrequest.ui.review.GHPROnCurrentBranchService$ToggleReviewAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+12,org.jetbrains.plugins.github.pullrequest.ui.review.GHPROnCurrentBranchService$UpdateAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+12,org.jetbrains.plugins.github.ui.GHOpenSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.project.ProjectUtil
+12,org.jetbrains.plugins.github.ui.cloneDialog.GHCloneRepositoryAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.cloneDialog.VcsCloneWithExtensionAction
+13,com.intellij.vcs.gitlab.git.GitLabShareProjectAction,error,java.lang.ClassNotFoundException: com.intellij.ide.trustedProjects.TrustedProjects
+13,com.intellij.vcs.gitlab.ultimate.ci.sh.injection.GitLabCiSwitchShellLanguageInjectionAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,com.intellij.vcs.gitlab.ultimate.features.backend.codeInsight.variables.GitLabCiClearDownloadedVariablesDataAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/diagnostic/Logger.trace(Ljava/lang/String;)V
+13,org.jetbrains.plugins.gitlab.GitLabOpenSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.project.ProjectUtil
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestCheckoutBranchAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestCopyURLAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestListRefreshAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestOpenInWorktreeAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestOpenURLAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabMergeRequestRefreshAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabShowMergeRequestAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.mergerequest.action.GitLabShowMergeRequestsAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.SingleHostedGitRepositoryConnectionManager
+13,org.jetbrains.plugins.gitlab.mergerequest.diff.action.GitLabMergeRequestDiffSubmitReviewAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.JButtonAction
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.create.action.GitLabMergeRequestOpenCreateTabAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.SingleHostedGitRepositoryConnectionManager
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.details.GitLabMarkFilesNotViewedAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.details.GitLabMarkFilesViewedAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.review.GitLabMergeRequestOnCurrentBranchService$ShowAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/ComponentManager.getServiceIfCreated(Ljava/lang/Class;)Ljava/lang/Object;
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.review.GitLabMergeRequestOnCurrentBranchService$ToggleReviewAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/ComponentManager.getServiceIfCreated(Ljava/lang/Class;)Ljava/lang/Object;
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.review.GitLabMergeRequestOnCurrentBranchService$UpdateAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/ComponentManager.getServiceIfCreated(Ljava/lang/Class;)Ljava/lang/Object;
+13,org.jetbrains.plugins.gitlab.mergerequest.ui.timeline.action.GitLabMergeRequestTimelineShowEventsAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+13,org.jetbrains.plugins.gitlab.snippets.GitLabCreateSnippetAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+13,org.jetbrains.plugins.gitlab.ui.clone.GitLabCloneAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.cloneDialog.VcsCloneWithExtensionAction
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokBuilderAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokConstructorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokDataAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokDelegateAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokEqualsAndHashCodeAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokEverythingAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokFieldNameConstantsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokGetterAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokLoggerAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokSetterAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokStandardExceptionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokSuperBuilderAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokToStringAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokUtilityClassAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokValueAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.delombok.DelombokWitherAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VirtualFileVisitor
+14,de.plushnikov.intellij.plugin.action.lombok.LombokDataAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+14,de.plushnikov.intellij.plugin.action.lombok.LombokEqualsAndHashcodeAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+14,de.plushnikov.intellij.plugin.action.lombok.LombokGetterAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+14,de.plushnikov.intellij.plugin.action.lombok.LombokLoggerAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+14,de.plushnikov.intellij.plugin.action.lombok.LombokSetterAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+14,de.plushnikov.intellij.plugin.action.lombok.LombokToStringAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+15,io.flutter.actions.AttachDebuggerAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.DeviceSelectorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.CustomComponentAction
+15,io.flutter.actions.DeviceSelectorRefresherAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.ExtractWidgetAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$AAR,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$APK,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$AppBundle,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Bundle,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Ios,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Linux,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Macos,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Web,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterBuildActionGroup$Windows,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterCleanAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.FlutterDoctorAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.FlutterGettingStartedAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterPackagesAddAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.FlutterPackagesGetAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.FlutterPackagesUpgradeAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.FlutterSubmitFeedback,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.FlutterUpgradeAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.OpenInAppCodeAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.OpenInXcodeAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.RefreshToolWindowAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.ReloadAllFlutterAppsRetarget,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.ReloadFlutterAppRetarget,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.DataValue
+15,io.flutter.actions.RestartAllFlutterAppsRetarget,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.RestartFlutterAppRetarget,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.RestartFlutterDaemonAction,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.analytics.AnalyticsData
+15,io.flutter.actions.RunProfileFlutterApp,error,java.lang.ClassNotFoundException: com.intellij.execution.configurations.RunConfiguration
+15,io.flutter.actions.RunReleaseFlutterApp,error,java.lang.ClassNotFoundException: com.intellij.execution.configurations.RunConfiguration
+15,io.flutter.run.OpenDevToolsAction,error,java.lang.ClassNotFoundException: com.intellij.execution.process.ColoredProcessHandler
+19,org.jetbrains.vuejs.CreateVueSingleFileComponentAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+19,org.jetbrains.vuejs.intentions.extractComponent.VueExtractComponentAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+20,com.intellij.space.actions.SpaceLoginAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/CoroutinesKt.getEDT(Lkotlinx/coroutines/Dispatchers;)Lkotlin/coroutines/CoroutineContext;
+20,com.intellij.space.actions.SpaceLogoutAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/CoroutinesKt.getEDT(Lkotlinx/coroutines/Dispatchers;)Lkotlin/coroutines/CoroutineContext;
+20,com.intellij.space.vcs.actions.CreateMergeRequestFromChangesAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+20,com.intellij.space.vcs.actions.SpaceMainToolBarAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.RightAlignedToolbarAction
+20,com.intellij.space.vcs.clone.SpaceCloneAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.cloneDialog.VcsCloneWithExtensionAction
+20,com.intellij.space.vcs.review.ShowBranchMrAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+20,com.intellij.space.vcs.review.SpaceShowReviewsAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+20,com.intellij.space.vcs.review.create.SpaceCreateCommitSetReviewAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+20,com.intellij.space.vcs.review.create.SpaceCreateMergeRequestAction,error,java.lang.ClassNotFoundException: git4idea.remote.hosting.HostedGitRepositoriesManager
+20,com.intellij.space.vcs.review.details.SpaceReviewMarkChangesReadAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+20,com.intellij.space.vcs.review.details.SpaceReviewMarkChangesUnreadAction,error,java.lang.ClassNotFoundException: com.intellij.collaboration.messages.CollaborationToolsBundle
+20,com.intellij.space.vcs.review.details.diff.actions.SpaceReviewCollapseAllDiffDiscussionsAction,error,java.lang.ClassNotFoundException: com.intellij.diff.tools.util.DiffDataKeys
+20,com.intellij.space.vcs.review.list.SpaceOpenCodeReviewDetailsAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+20,com.intellij.space.vcs.review.list.SpaceRefreshReviewsListAction,no-effect,
+20,com.intellij.space.vcs.review.list.SpaceReviewOpenInBrowserAction,error,java.lang.ClassNotFoundException: com.intellij.icons.AllIcons$Ide
+20,com.intellij.space.vcs.review.stackedDiffs.SpaceStackedDiffsRefreshListAction,no-effect,
+20,com.intellij.space.vcs.share.SpaceShareProjectAction,error,java.lang.ClassNotFoundException: com.intellij.ide.impl.ProjectUtil
+21,com.intellij.packageChecker.actions.AnalyzeVulnerableDependencies,no-effect,
+21,com.intellij.packageChecker.actions.FindUsagesAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+21,com.intellij.packageChecker.actions.NavigateToSource,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.BaseNavigateToSourceAction
+21,com.intellij.packageChecker.toolwindow.tree.actions.OnlyVulnerableToggleAction,no-effect,
+21,com.intellij.packageChecker.toolwindow.tree.actions.RefreshAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/util/registry/Registry$Companion.intValue(Ljava/lang/String;I)I
+25,com.intellij.kubernetes.debug.KubectlDebugWithBusyboxSingleTargetAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.debug.KubectlDebugWithCustomParamsAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.debug.recents.KubectlOpenRecentDebugsSettingsAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/util/registry/Registry$Companion.get(Ljava/lang/String;)Lcom/intellij/openapi/util/registry/RegistryValue;
+25,com.intellij.kubernetes.install.kubectl.HowToInstallKubectlAction,error,java.lang.ClassNotFoundException: com.intellij.internal.statistic.service.fus.collectors.CounterUsagesCollector
+25,com.intellij.kubernetes.install.kubectl.InstallKubectlAction,error,java.lang.ClassNotFoundException: com.intellij.notification.Notification
+25,com.intellij.kubernetes.logs.actions.KubernetesChangeLogSourcesAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesClearLogsAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesClearLogsFiltersAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesDownloadFilteredContextLogsAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesJumpToTimestampAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesLogEnableFilterByRegexAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesLogMatchCaseAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesLogsPatternMatchingAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesOpenLogsTabAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.logs.actions.KubernetesOpenLogsTabForResourceAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.logs.actions.KubernetesScrollToTheEndAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.logs.actions.KubernetesSoftWrapLogsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.actions.ToggleUseSoftWrapsToolbarAction
+25,com.intellij.kubernetes.logs.actions.ToggleLogColumnsAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+25,com.intellij.kubernetes.model.OpenKubeConfigAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/ComponentManager.getServiceIfCreated(Ljava/lang/Class;)Ljava/lang/Object;
+25,com.intellij.kubernetes.model.ToggleKubeConfigWatcherAction,error,java.lang.ClassNotFoundException: com.intellij.internal.statistic.service.fus.collectors.CounterUsagesCollector
+25,com.intellij.kubernetes.survey.ShowDebugInKubernetesSurveyAction,error,java.lang.ClassNotFoundException: com.intellij.platform.feedback.FeedbackSurvey
+25,com.intellij.kubernetes.telepresence.TelepresenceConnectAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.telepresence.TelepresenceCreateInterceptionAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.telepresence.TelepresenceCreateInterceptionFromList,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.telepresence.TelepresenceLeaveInterceptionAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.telepresence.TelepresenceQuitAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.telepresence.debugWithTelepresence.TelepresenceRunConfigurationAction,error,java.lang.ClassNotFoundException: com.intellij.execution.actions.RunConfigurationSpecificActionBase
+25,com.intellij.kubernetes.ui.ConfigureExternalSchemaAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+25,com.intellij.kubernetes.ui.actions.ConfigureHelmParametersAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/vfs/VirtualFile.getParent()Lcom/intellij/openapi/vfs/VirtualFile;
+25,com.intellij.kubernetes.ui.actions.GenerateHelmDependencyAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.template.impl.TemplateImpl
+25,com.intellij.kubernetes.ui.actions.HelmCreateChartAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+25,com.intellij.kubernetes.ui.actions.HelmLintAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/vfs/VirtualFile.getParent()Lcom/intellij/openapi/vfs/VirtualFile;
+25,com.intellij.kubernetes.ui.actions.HelmUpdateDependenciesAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/vfs/VirtualFile.getParent()Lcom/intellij/openapi/vfs/VirtualFile;
+25,com.intellij.kubernetes.ui.actions.HelmViewTemplateRenderAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.VfsUtilCore
+25,com.intellij.kubernetes.ui.actions.KubernetesResourceFromTemplateAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+25,com.intellij.kubernetes.view.ui.actions.KubernetesAllNamespacesAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesApplyAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/Presentation.restoreTextWithMnemonic(Lcom/intellij/openapi/actionSystem/Presentation;)V
+25,com.intellij.kubernetes.view.ui.actions.KubernetesCompareWithClusterAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/Presentation.restoreTextWithMnemonic(Lcom/intellij/openapi/actionSystem/Presentation;)V
+25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerOpenConsoleAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerRunShellAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesCreateNewSecretAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesCustomizeNotificationsAction,error,java.lang.ClassNotFoundException: com.intellij.notification.impl.NotificationsConfigurable
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDeleteAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/Presentation.restoreTextWithMnemonic(Lcom/intellij/openapi/actionSystem/Presentation;)V
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDeleteResourceAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDeploymentDownloadLogAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDescribeResourceAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDownloadLogsTabForResourceAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesEditSecretAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesFindUsagesAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+25,com.intellij.kubernetes.view.ui.actions.KubernetesNamespacesAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesPodForwardPortsAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesPodForwardPortsRestartAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesRefreshModelAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesReloadContentAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/Presentation.restoreTextWithMnemonic(Lcom/intellij/openapi/actionSystem/Presentation;)V
+25,com.intellij.kubernetes.view.ui.actions.KubernetesSetCurrentContextServiceViewAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesShowSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesStopPortForwardingAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.KubernetesViewYAMLAction,error,java.lang.ClassNotFoundException: com.intellij.util.ArrayUtil
+25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAddContextAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/fileEditor/FileDocumentManager.saveAllDocuments()V
+25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAttachContextAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/fileEditor/FileDocumentManager.saveAllDocuments()V
+25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesPasteContextContentAction,error,java.lang.ClassNotFoundException: com.intellij.internal.statistic.service.fus.collectors.CounterUsagesCollector
+26,com.intellij.clouds.docker.gateway.actions.DevcontainerCreateAction,error,java.lang.ClassNotFoundException: com.jetbrains.gateway.ssh.HostDeployContext
+26,com.intellij.clouds.docker.gateway.actions.DevcontainerCreateWithGitClone,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/CoroutinesKt.readAction(Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+26,com.intellij.clouds.docker.gateway.actions.DevcontainerManageBackendsAction,error,java.lang.ClassNotFoundException: com.jetbrains.rd.util.lifetime.Lifetime
+26,com.intellij.clouds.docker.gateway.actions.NewDevContainerFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.NewFileActionWithCategory
+26,com.intellij.clouds.docker.gateway.actions.NewDevcontainerAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/vfs/VirtualFile.getParent()Lcom/intellij/openapi/vfs/VirtualFile;
+26,com.intellij.clouds.docker.gateway.actions.OpenDevcontainerProjectAction,error,java.lang.ClassNotFoundException: com.intellij.docker.action.containers.ContainerActionBase
+26,com.intellij.clouds.docker.gateway.actions.ShowRecentDevcontainersAction,error,java.lang.ClassNotFoundException: com.jetbrains.gateway.api.GatewayUI
+26,com.intellij.clouds.docker.gateway.json.ideSettings.DevcontainerAddSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.json.psi.JsonFile
+26,com.intellij.clouds.docker.gateway.ui.dashboard.DevcontainerDashboardAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.roots.ui.configuration.actions.IconWithTextAction
+27,mobi.hsz.idea.gitignore.actions.AddTemplateAction,error,java.lang.ClassNotFoundException: com.intellij.psi.impl.source.PsiFileImpl
+27,mobi.hsz.idea.gitignore.actions.CloseIgnoredEditorsAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CloseEditorsActionBase
+27,mobi.hsz.idea.gitignore.actions.CreateUserTemplateAction,error,java.lang.ClassNotFoundException: com.intellij.psi.impl.source.PsiFileImpl
+29,com.intellij.jupyter.core.core.impl.actions.NotebookEditorGotoRunCellAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil
+29,com.intellij.jupyter.core.core.impl.actions.ToggleReadOnlyAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.common.NotebookCopyCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.common.NotebookCutCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.common.NotebookDeleteCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.common.NotebookPasteCellAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.common.NotebookPasteCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.convert.NotebookConvertToCodeCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.convert.NotebookConvertToMarkdownCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.duplicate.NotebookDuplicateCellBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.expand.NotebookExpandSelectionToCellAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.expand.NotebookExpandSelectionToCellBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertCodeCellAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertCodeCellAboveCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertCodeCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertCodeCellBelowCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertMarkdownCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.insert.NotebookInsertRawNBCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterFoldMarkdownSectionAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterMarkdownSetEditModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterMarkdownToggleCellStateAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterNavigateToNextMarkdownHeadingAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterNavigateToPreviousMarkdownHeadingAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.markdown.JupyterUnfoldMarkdownSectionAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.merge.NotebookMergeCellAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.merge.NotebookMergeCellBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.merge.NotebookMergeSelectedCellsAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterExpandSelectionToCellAboveCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterExpandSelectionToCellBelowCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookCollapseOutputsCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.outputs.action.NotebookOutputCollapseAllInSelectedCellsAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookConvertToCodeCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookConvertToMarkdownCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookCopyCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookCutCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookDeleteCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookInterruptKernelCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookMergeSelectedCellsCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookMoveCellDownCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookMoveCellUpCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookPasteCellAboveCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookPasteCellCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterNotebookRunCellInsertBelowCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterSelectCellAboveCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterSelectCellBelowCommandModeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterTurnCommandModeOnAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.mode.actions.JupyterTurnEditModeOnAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.move.NotebookMoveCellDownAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.move.NotebookMoveCellUpAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.JupyterRunSelectedCellsToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllAboveBackendAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllBackendAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunAllBelowBackendAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunCellBackendAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunCellInsertBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.run.NotebookRunCellSelectBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.select.NotebookSelectCellAboveAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.select.NotebookSelectCellBelowAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.split.NotebookSplitCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.tags.NotebookCellAddTagAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.core.impl.actions.tags.NotebookCellRemoveTagAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.editor.markdown.RunMarkdownSectionEditorAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.editor.markdown.RunMarkdownSectionEditorBackendAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$BackendOnly
+29,com.intellij.jupyter.core.jupyter.actions.JupyterClearCellOutputAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterClearOutputsAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterConfigureShortcutsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+29,com.intellij.jupyter.core.jupyter.actions.JupyterConvertToRawCellAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterCopyCellOutputAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterEditorCopyAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterEditorCutAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterEditorPasteAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterEnableCellOutputScrollingAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.actions.JupyterOpenSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+29,com.intellij.jupyter.core.jupyter.actions.JupyterSelectSourceAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.core.jupyter.connections.action.JupyterInterruptKernelAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.connections.action.JupyterRestartKernelAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.connections.action.JupyterRestartKernelAndRunAllAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.connections.action.JupyterShutdownNotebookAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterCommentByLineCommentAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.CommentByLineCommentAction
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterCopyImageOutputAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CopyAction
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterCopySvgOutputAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterCustomizeCellFloatingToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.ide.ui.customization.CustomizationUtil
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterCustomizeToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.ide.ui.customization.CustomizationUtil
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterErrorOutputColoringAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterFitImageOutputAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterOpenTextOutputInNewTabAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterSaveImageOutputAsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterSaveSvgOutputAsAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterSaveTextOutputAsAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.core.jupyter.editor.actions.JupyterSelectedCellsCountToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.core.jupyter.editor.actions.OpenJupyterInversionSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.jupyter.core.jupyter.JupyterFileType
+29,com.intellij.jupyter.core.jupyter.remote.actions.JupyterReconnectToServerAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/actionSystem/CommonDataKeys.NAVIGATABLE_ARRAY
+29,com.intellij.jupyter.core.jupyter.remote.actions.JupyterReloadFilesFromServerAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/actionSystem/CommonDataKeys.NAVIGATABLE_ARRAY
+29,com.intellij.jupyter.core.jupyter.structure.actions.ErrorsAndDeclinedOnTopToggleAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterRunSectionAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/util/registry/Registry$Companion.is(Ljava/lang/String;)Z
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowAllPythonCellsAction,no-effect,
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowCommentedPythonCellsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowHeadingNumbersAllAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowHeadingNumbersMarkdownOnlyAction,no-effect,
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowNoHeadingNumbersAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureShowNoPythonCellsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureSortByCellsOrderAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.core.jupyter.structure.actions.JupyterStructureSortByExecutionOrderAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.core.jupyter.structure.actions.NonExecutedOnTopToggleAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.core.jupyter.trust.JupyterTrustAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.execution.toolwindow.KernelProcessToolWindowClearConsoleAction,no-effect,
+29,com.intellij.jupyter.git.actions.AboutNbstripoutFilter,error,java.lang.ClassNotFoundException: com.intellij.ide.BrowserUtil
+29,com.intellij.jupyter.git.actions.IgnoreNbstripoutFilter,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.git.actions.InstallNbstripoutFilter,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.github.actions.JupyterNotebookGithubCreateGistAction,error,java.lang.ClassNotFoundException: org.jetbrains.plugins.github.GithubCreateGistAction
+29,com.intellij.jupyter.py.actions.JupyterMemoryUsageToggleAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+29,com.intellij.jupyter.py.actions.NewJupyterNotebookAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+29,com.intellij.jupyter.py.actions.convert.ConvertJupyterToPythonAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.jupyter.core.jupyter.JupyterLanguage
+29,com.intellij.jupyter.py.actions.convert.ConvertPythonToJupyterAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.PythonLanguage
+29,com.intellij.jupyter.py.actions.convert.ExtractSelectedJupyterCellsToPythonAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.py.actions.output.fix.JupyterFixModuleNotFoundErrorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil
+29,com.intellij.jupyter.py.actions.output.fix.JupyterFixRerunCellsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil
+29,com.intellij.jupyter.py.connections.actions.JupyterOpenJupyterSettingsAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/actionSystem/CommonDataKeys.NAVIGATABLE_ARRAY
+29,com.intellij.jupyter.py.connections.actions.JupyterOpenNotebookInBrowserAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.py.connections.managed.actions.JupyterStartServerAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.py.connections.managed.actions.JupyterStopServerAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.py.dap.actions.JupyterDapRestartDebugAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.py.dap.actions.JupyterDapResumeAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.py.debugger.JupyterDebugAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.ui.editor.actions.JupyterEditorAction
+29,com.intellij.jupyter.py.pro.actions.AddRemoteJupyterAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.SearchableConfigurable
+29,com.intellij.jupyter.py.pro.actions.JupyterConnectToServerAction,error,java.lang.ClassNotFoundException: com.intellij.notebooks.visualization.context.NotebookDataContext
+29,com.intellij.jupyter.py.pro.actions.JupyterConsoleInsertToMainNotebookAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+29,com.intellij.jupyter.py.pro.actions.JupyterExecuteSelectedTextInConsoleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.Disposable$Default
+29,com.intellij.jupyter.py.pro.actions.JupyterPyOpenConsoleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$BackendOnly
+29,com.intellij.jupyter.py.pro.actions.JupyterShowImageInPlotsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.py.pro.actions.JupyterTryRestoreSessionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil
+29,com.intellij.jupyter.py.pro.actions.NewJupyterConnectionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.LangDataKeys
+29,com.intellij.jupyter.py.pro.actions.OpenDSTableInDataView,error,java.lang.ClassNotFoundException: com.intellij.scientific.tables.panel.DSTableKt
+29,com.intellij.jupyter.py.pro.actions.OpenDSTableInNewTab,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+29,com.intellij.jupyter.py.showAsImage.backend.actions.JupyterShowAsImageAction,error,java.lang.ClassNotFoundException: com.intellij.xdebugger.impl.ui.tree.actions.XDebuggerTreeBackendOnlyActionBase
+29,com.intellij.jupyter.py.survey.ShowInIdePycharmJupyterSurveyAction,error,java.lang.ClassNotFoundException: com.intellij.platform.feedback.FeedbackSurvey
+29,com.intellij.jupyter.py.variables.toolwindow.actions.JupyterDeleteVariableAction,error,java.lang.ClassNotFoundException: com.intellij.xdebugger.impl.ui.tree.actions.XDebuggerTreeActionBase
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PyJupyterVarsSortByNameAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PyJupyterVarsSortBySizeAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PyJupyterVarsSortByTypeAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PythonJupyterVarsRefreshAction,no-effect,
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PythonJupyterVarsTabularDataOnTopToggleAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/components/BaseState.doEnum(Ljava/lang/Enum;Ljava/lang/Class;)Lcom/intellij/openapi/components/StoredPropertyBase;
+29,com.intellij.jupyter.py.variables.toolwindow.actions.PythonJupyterVarsToggleConsoleAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.notebooks.visualization.outputs.action.NotebookOutputCollapseAllAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.notebooks.visualization.outputs.action.NotebookOutputCollapseAllInCellAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageExtension
+30,com.intellij.notebooks.visualization.outputs.action.NotebookOutputCollapseAllInSelectedCellsAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.notebooks.visualization.outputs.action.NotebookOutputCollapseSingleInCellAction,error,java.lang.ClassNotFoundException: com.intellij.lang.LanguageExtension
+30,com.intellij.notebooks.visualization.outputs.action.NotebookResetCellOutputSizeAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.notebooks.visualization.r.inlays.components.NotebookOutputSelectAllAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.notebooks.visualization.ui.cell.toolbar.CellToolbarStickyVisibilityToggleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.notebooks.visualization.ui.cell.toolbar.ShowToolbarForSelectedCellToggleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.charts.interactiveChartBuilder.actions.ApplyStoredChartSettingsAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.scientific.tables.charts.interactiveChartBuilder.actions.ShowInteractiveChartBuilder,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.charts.interactiveChartBuilder.actions.ShowTableAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.charts.interactiveChartBuilder.actions.StoreChartSettingsAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+30,com.intellij.scientific.tables.charts.legacyChartBuilder.actions.ShowLegacyChartBuilder,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.charts.legacyChartBuilder.actions.ShowLegacyTableAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSCustomizeTablesRightToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSDimensionsWidget,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSOpenFilterAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSOpenInNewTabAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSOpenStatisticsHeadersSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DSSampledStatisticsWidget,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.CustomComponentAction
+30,com.intellij.scientific.tables.panel.actions.DSShowDumpDialogGrid,error,java.lang.ClassNotFoundException: com.intellij.database.dump.ShowDumpDialogGridAction
+30,com.intellij.scientific.tables.panel.actions.DSStaticOutput,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+30,com.intellij.scientific.tables.panel.actions.DataViewOpenTableDocumentationAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+31,com.intellij.javascript.debugger.DisableSourceMapsAction,error,java.lang.ClassNotFoundException: com.intellij.xdebugger.settings.XDebuggerSettings
+31,com.intellij.javascript.debugger.actions.JSRestartFrameAction,error,java.lang.ClassNotFoundException: com.intellij.icons.AllIcons$Actions
+31,com.intellij.javascript.debugger.actions.OpenUrlAction,error,java.lang.ClassNotFoundException: com.intellij.ui.dsl.builder.Panel
+31,com.intellij.javascript.debugger.actions.ReloadInBrowserAction,error,java.lang.ClassNotFoundException: com.intellij.icons.AllIcons$Actions
+31,com.intellij.javascript.debugger.actions.ToggleExceptionBreakpointAction,error,java.lang.ClassNotFoundException: com.intellij.xdebugger.breakpoints.XBreakpointType
+31,com.intellij.javascript.debugger.sourcemap.visualizer.actions.AddSourceContentsAction,error,java.lang.ClassNotFoundException: com.intellij.json.JsonLanguage
+31,com.intellij.javascript.debugger.sourcemap.visualizer.actions.VisualizeSourceMapAction,error,java.lang.ClassNotFoundException: com.intellij.json.JsonLanguage
+34,org.editorconfig.configmanagement.create.CreateEditorConfigAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.NewFileActionWithCategory
+34,org.editorconfig.configmanagement.generate.EditorConfigGenerateLanguagePropertiesAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+34,org.editorconfig.language.codeinsight.actions.CreateEditorConfigFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateInDirectoryActionBase
+35,com.intellij.markdown.backend.reference.headers.MarkdownHeaderCopyAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CopyReferenceAction
+35,org.intellij.plugins.markdown.editor.tables.actions.column.InsertTableColumnAction$InsertAfter,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.InsertTableColumnAction$InsertBefore,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.RemoveCurrentColumnAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SelectCurrentColumnAction$SelectContentCells,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SetColumnAlignmentAction$Center,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SetColumnAlignmentAction$Left,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SetColumnAlignmentAction$Right,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SwapColumnsAction$SwapWithLeftColumn,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.column.SwapColumnsAction$SwapWithRightColumn,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.InsertRowAction$InsertAbove,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.InsertRowAction$InsertBelow,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.RemoveCurrentRowAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.SelectRowAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.SwapRowsAction$SwapWithAbove,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.tables.actions.row.SwapRowsAction$SwapWithBelow,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.editor.toc.GenerateTableOfContentsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ActionPlaces
+35,org.intellij.plugins.markdown.extensions.CleanupExtensionsExternalFilesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.ProgressManager
+35,org.intellij.plugins.markdown.fileActions.MarkdownCreateFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+35,org.intellij.plugins.markdown.fileActions.export.MarkdownExportAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.fileActions.importFrom.docx.MarkdownImportFromDocxAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileChooser.FileChooserDescriptor
+35,org.intellij.plugins.markdown.images.editor.actions.InsertImageAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.ReadOnlyModificationException
+35,org.intellij.plugins.markdown.ui.actions.ConfigurePandocAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.ShowSettingsUtilImpl
+35,org.intellij.plugins.markdown.ui.actions.MarkdownOpenDevtoolsAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/Application.isInternal()Z
+35,org.intellij.plugins.markdown.ui.actions.ResetFontSizeAction,error,java.lang.NoSuchMethodError: org/intellij/plugins/markdown/settings/MarkdownSettingsState.map()Lcom/intellij/openapi/components/StoredPropertyBase;
+35,org.intellij.plugins.markdown.ui.actions.scrolling.AutoScrollAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+35,org.intellij.plugins.markdown.ui.actions.styling.CreateOrChangeListPopupAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.client.ClientSessionsUtil
+35,org.intellij.plugins.markdown.ui.actions.styling.HeaderDownAction,error,java.lang.ClassNotFoundException: com.intellij.psi.NavigatablePsiElement
+35,org.intellij.plugins.markdown.ui.actions.styling.HeaderUpAction,error,java.lang.ClassNotFoundException: com.intellij.psi.NavigatablePsiElement
+35,org.intellij.plugins.markdown.ui.actions.styling.MarkdownCreateLinkAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+35,org.intellij.plugins.markdown.ui.actions.styling.MarkdownIntroduceLinkReferenceAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.template.Expression
+35,org.intellij.plugins.markdown.ui.actions.styling.SetHeaderLevelAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.CustomComponentAction
+35,org.intellij.plugins.markdown.ui.actions.styling.ToggleBoldAction,error,java.lang.ClassNotFoundException: com.intellij.psi.tree.OuterLanguageElementType
+35,org.intellij.plugins.markdown.ui.actions.styling.ToggleCodeSpanAction,error,java.lang.ClassNotFoundException: com.intellij.psi.tree.OuterLanguageElementType
+35,org.intellij.plugins.markdown.ui.actions.styling.ToggleItalicAction,error,java.lang.ClassNotFoundException: com.intellij.psi.tree.OuterLanguageElementType
+35,org.intellij.plugins.markdown.ui.actions.styling.ToggleStrikethroughAction,error,java.lang.ClassNotFoundException: com.intellij.psi.tree.OuterLanguageElementType
+36,org.jetbrains.idea.perforce.actions.ActionEdit,error,java.lang.ClassNotFoundException: com.intellij.CommonBundle
+36,org.jetbrains.idea.perforce.actions.CheckLoginStateAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+36,org.jetbrains.idea.perforce.actions.EnableAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+36,org.jetbrains.idea.perforce.actions.ForceRefreshAction,error,java.lang.ClassNotFoundException: com.intellij.idea.ActionsBundle
+36,org.jetbrains.idea.perforce.actions.LinkChangeListToJobsAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+36,org.jetbrains.idea.perforce.actions.PerforceFilterCommittedAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.ui.ChangesViewContentManager
+36,org.jetbrains.idea.perforce.actions.PerforceQuickActionsToolbarPopup,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.actions.VcsQuickActionsToolbarPopup
+36,org.jetbrains.idea.perforce.actions.PerforceToolbarWidgetAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.impl.ExpandableComboAction
+36,org.jetbrains.idea.perforce.actions.PerforceWorkspaceComboBoxAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ComboBoxAction
+36,org.jetbrains.idea.perforce.actions.ResolveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.Condition
+36,org.jetbrains.idea.perforce.actions.ResolveAllAction,error,java.lang.ClassNotFoundException: com.intellij.vcsUtil.VcsRunnable
+36,org.jetbrains.idea.perforce.actions.RevertAllUnchangedFilesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.ui.Refreshable
+36,org.jetbrains.idea.perforce.actions.RevisionGraphAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+36,org.jetbrains.idea.perforce.actions.ShelveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.actions.commit.AbstractCommitChangesAction
+36,org.jetbrains.idea.perforce.actions.SyncToRevisionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+36,org.jetbrains.idea.perforce.actions.TimeLapseViewAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+36,org.jetbrains.idea.perforce.actions.UnshelveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.VcsDataKeys
+36,org.jetbrains.idea.perforce.actions.UnshelveAndDeleteAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.VcsDataKeys
+37,com.intellij.react.refactoring.ReactClassToFunctionComponentAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+37,com.intellij.react.refactoring.ReactFunctionToClassComponentAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+37,com.intellij.react.refactoring.extractComponent.ReactExtractComponentAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvEditorViewActions$ShowTableEditor,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvEditorViewActions$ShowTextEditor,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$AddColumnAfter,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$AddColumnBefore,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$AddRowAfter,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$AddRowBefore,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$AdjustColumnWidths,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$ClearSelectedCells,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$DeleteSelectedColumns,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$DeleteSelectedRows,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$FreezeColumns,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$MoveColumnsLeft,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$MoveColumnsRight,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$MoveRowsDown,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$MoveRowsUp,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$ResetColumnWidths,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.actions.CsvTableEditorActions$UnfreezeColumns,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+43,net.seesharpsoft.intellij.plugins.csv.diff.CsvTableDiffNavigationActions$Next,error,java.lang.ClassNotFoundException: com.intellij.openapi.extensions.PluginDescriptor
+43,net.seesharpsoft.intellij.plugins.csv.diff.CsvTableDiffNavigationActions$Previous,error,java.lang.ClassNotFoundException: com.intellij.openapi.extensions.PluginDescriptor
+44,com.intellij.lang.properties.create.AddNewPropertyFileAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnAction.<init>(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Supplier;)V
+44,com.intellij.lang.properties.create.CreateResourceBundleAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateElementActionBase
+44,com.intellij.lang.properties.customizeActions.CombinePropertiesFilesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.ui.InputValidator
+44,com.intellij.lang.properties.customizeActions.DissociateResourceBundleAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+46,com.intellij.python.pro.devmode.AnalyzeParameterTypesAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+46,com.intellij.python.pro.devmode.AnalyzeReturnsAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+46,com.intellij.python.pro.devmode.AnalyzeTypeParserAction,error,java.lang.ClassNotFoundException: com.intellij.psi.PsiElementVisitor
+46,com.intellij.python.pro.fastapi.dependencies.ShowFastApiDependencyUsagesAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.psi.PyFile
+46,com.intellij.python.pro.rust.debugger.Pyo3NativeDebugModeSwitcherAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ComboBoxAction
+46,com.intellij.python.pro.sdk.RescanPythonModulesAndPackagesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.module.ModuleUtilCore
+46,com.intellij.python.profiler.NavigateToSourceAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/actionSystem/CommonDataKeys.NAVIGATABLE_ARRAY
+46,com.intellij.python.profiler.PyOpenPStatAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
+46,com.intellij.python.profiler.ShowOnCallGraphAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+46,com.intellij.python.scientific.PyPlotsAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/wm/ToolWindowManager.Companion
+46,com.intellij.python.scientific.actions.OpenPlotInEditorAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+46,com.intellij.python.scientific.cells.PyCellMoveDownAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.actions.PyExecuteSelectionAction
+46,com.intellij.python.scientific.cells.PyCellMoveUpAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.actions.PyExecuteSelectionAction
+46,com.intellij.python.scientific.cells.PyExecuteCellAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.actions.PyExecuteSelectionAction
+46,com.intellij.python.scientific.cells.PyExecuteCellActionWithMove,error,java.lang.ClassNotFoundException: com.jetbrains.python.actions.PyExecuteSelectionAction
+46,com.intellij.python.scientific.powerfuldataviewer.actions.DataViewHideSlicingPanelAction,error,java.lang.ClassNotFoundException: com.intellij.icons.AllIcons$Actions
+46,com.intellij.python.scientific.powerfuldataviewer.actions.DataViewOpenSlicingDocumentationAction,error,java.lang.ClassNotFoundException: com.intellij.icons.AllIcons$Actions
+46,com.intellij.python.scientific.powerfuldataviewer.actions.DataViewShowSlicingPanelAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerAbstractPanel
+46,com.intellij.python.scientific.powerfuldataviewer.actions.ExportTableAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.PyDebuggerException
+46,com.intellij.python.scientific.powerfuldataviewer.actions.ManualReloadTableAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerAbstractPanel
+46,com.intellij.python.scientific.powerfuldataviewer.actions.OpenFormattingTableAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerAbstractPanel
+46,com.intellij.python.scientific.powerfuldataviewer.actions.OpenInEditorAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerPanel
+46,com.intellij.python.scientific.powerfuldataviewer.actions.SwitchBetweenTableModesAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerPanel
+46,com.intellij.python.scientific.powerfuldataviewer.actions.ToggleDataViewColoringAction,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataViewerPanel
+46,com.intellij.python.templateLanguages.PyMarkTemplateDirectoryAction,error,java.lang.NoSuchFieldError: com/intellij/icons/AllIcons$Nodes.TemplateRoot
+46,com.intellij.python.uml.fastapi.ShowFastApiDependencyGraphAction,error,java.lang.ClassNotFoundException: com.intellij.uml.core.actions.ShowDiagram
+46,com.intellij.scientific.py.tables.actions.TableInspectionsInGroupMoreAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+46,com.intellij.scientific.py.tables.actions.TableInspectionsToolbarAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+46,com.intellij.scientific.py.tables.charts.actions.CopyChartCodeToClipboardAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+47,com.intellij.ideolog.editorActions.GoToNextEntryAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+47,com.intellij.ideolog.editorActions.GoToNextErrorAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+47,com.intellij.ideolog.editorActions.GoToPrevEntryAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+47,com.intellij.ideolog.editorActions.JumpToSourceAction,error,java.lang.NoSuchMethodError: com/intellij/psi/PsiFile.getFileType()Lcom/intellij/openapi/fileTypes/FileType;
+48,com.jetbrains.nodejs.run.profile.cpu.v8log.ReadV8LogRawAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+48,com.jetbrains.nodejs.run.profile.heap.view.main.LoadSnapshotAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileChooser.ex.FileChooserDialogImpl
+50,com.intellij.swagger.core.actions.CreateOpenapiSpecificationFromTemplateAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+50,com.intellij.swagger.core.actions.SwCopyJsonSchemaCoordinatesAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.completion.CompletionUtil
+50,com.intellij.swagger.core.actions.SwGenerateJsonSelfContainedSpecificationAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.completion.CompletionUtil
+50,com.intellij.swagger.core.actions.SwGenerateYamlSelfContainedSpecificationAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.completion.CompletionUtil
+50,com.intellij.swagger.core.actions.SwOpenInjectedJsonSchemaAction,error,java.lang.ClassNotFoundException: com.intellij.lang.injection.InjectedLanguageManager
+50,com.intellij.swagger.core.actions.SwOpenJsonSchemaAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.completion.CompletionUtil
+50,com.intellij.swagger.core.diff.actions.ComputeDiffBetweenPhysicalFilesAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+50,com.intellij.swagger.core.diff.actions.ComputeDiffWithPreviousRevisionAction,error,java.lang.ClassNotFoundException: org.jetbrains.yaml.YAMLFileType
+50,com.intellij.swagger.core.httpClient.ConvertSwaggerToHttpFileAction,error,java.lang.ClassNotFoundException: com.intellij.httpClient.http.request.HttpRequestFileType
+50,com.intellij.swagger.core.httpClient.SwGenerateAllHttpRequestsInFileAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.completion.CompletionUtil
+50,com.intellij.swagger.core.synthetic.DumpOasModelAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+50,com.intellij.swagger.core.ui.actions.SwDynamicSwitchPreviewProviderAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+50,com.intellij.swagger.core.ui.actions.SwEditorAutoScrollPreviewToggleAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+50,com.intellij.swagger.core.ui.actions.SwEditorOpenDevToolsAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/application/Application.isInternal()Z
+50,com.intellij.swagger.core.ui.actions.SwEditorReloadPageAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+50,com.intellij.swagger.endpoints.actions.EditOpenapiRemoteSpecificationAction,error,java.lang.ClassNotFoundException: com.intellij.internal.statistic.service.fus.collectors.CounterUsagesCollector
+50,com.intellij.swagger.endpoints.synthetic.OasEndpointsSidePanelExportAction,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsSidePanel
+52,cn.yiiguxing.plugin.translate.action.EditorTranslateAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+52,cn.yiiguxing.plugin.translate.action.ExclusiveTranslateAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+52,cn.yiiguxing.plugin.translate.action.GettingStartedAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/project/DumbAwareAction.<init>(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljavax/swing/Icon;)V
+52,cn.yiiguxing.plugin.translate.action.InclusiveTranslateAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+52,cn.yiiguxing.plugin.translate.action.PinBalloonAction,error,java.lang.ClassNotFoundException: com.intellij.AbstractBundle
+52,cn.yiiguxing.plugin.translate.action.ReplaceWithTranslationAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+52,cn.yiiguxing.plugin.translate.action.ShowTranslationDialogAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+52,cn.yiiguxing.plugin.translate.action.ShowWordOfTheDayAction,error,java.lang.ClassNotFoundException: com.intellij.AbstractBundle
+52,cn.yiiguxing.plugin.translate.action.SupportAction,error,java.lang.IllegalArgumentException: Missing or unsupported icon: /icons/arrowDownExpand.svg
+52,cn.yiiguxing.plugin.translate.action.SwitchEngineAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ComboBoxAction
+52,cn.yiiguxing.plugin.translate.action.TerminalTranslationAction,error,java.lang.ClassNotFoundException: com.intellij.terminal.JBTerminalWidget
+52,cn.yiiguxing.plugin.translate.action.TranslateTextComponentAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.hint.HintManagerImpl$ActionToIgnore
+52,cn.yiiguxing.plugin.translate.action.TranslationEngineSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.AbstractBundle
+52,cn.yiiguxing.plugin.translate.action.WhatsNewAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/project/DumbAwareAction.<init>(Ljava/util/function/Supplier;)V
+52,cn.yiiguxing.plugin.translate.documentation.actions.ShowTranslatedQuickDocInfoAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.hint.HintManagerImpl$ActionToIgnore
+52,cn.yiiguxing.plugin.translate.documentation.actions.ToggleQuickDocTranslationAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.hint.HintManagerImpl$ActionToIgnore
+52,cn.yiiguxing.plugin.translate.documentation.actions.TranslateRenderedDocSelectionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PopupAction
+54,com.intellij.microservices.ui.diagrams.actions.MsShowWholeProjectDiagramAction,error,java.lang.ClassNotFoundException: com.intellij.uml.core.actions.ShowDiagram
+54,com.intellij.microservices.ui.flat.CompactListItemsAction,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsViewListener$ChangeType
+54,com.intellij.microservices.ui.flat.OpenInScratchFileAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+54,com.intellij.microservices.ui.flat.ShowFromLibrariesAction,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsViewListener$ChangeType
+54,com.intellij.microservices.ui.flat.ShowFromTestsAction,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsViewListener$ChangeType
+54,com.intellij.microservices.ui.flat.ShowModulesAction,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsProjectModel
+54,com.intellij.microservices.ui.flat.ShowSidePanelAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/wm/ToolWindowManager.Companion
+54,com.intellij.microservices.ui.flat.ToggleBoilerplateCodeInClientGeneratorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.KeepPopupOnPerform
+54,com.intellij.microservices.ui.gotourl.UrlSearchEveryWhereAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.SearchEverywhereBaseAction
+55,com.maddyhome.idea.copyright.actions.GenerateCopyrightAction,error,java.lang.ClassNotFoundException: com.intellij.psi.PsiDirectory
+55,com.maddyhome.idea.copyright.actions.UpdateCopyrightAction,error,java.lang.ClassNotFoundException: com.intellij.analysis.BaseAnalysisAction
+57,com.mallowigi.actions.AddFileAssociationAction,error,java.lang.ClassNotFoundException: com.intellij.util.ui.CollectionModelEditor
+57,com.mallowigi.actions.AddFolderAssociationAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+59,com.intellij.spring.diagrams.contexts.actions.ShowBeansDiagramAction,error,java.lang.ClassNotFoundException: com.intellij.uml.core.actions.ShowDiagram
+59,com.intellij.spring.facet.validation.SpringConfigurationCheckAction,error,java.lang.ClassNotFoundException: com.intellij.psi.PsiModifierListOwner
+59,com.intellij.spring.model.actions.DumpSpringConfigurationAction,error,java.lang.ClassNotFoundException: com.intellij.testFramework.LightVirtualFile
+59,com.intellij.spring.model.actions.GenerateSpringBeanConstructorDependencyAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+59,com.intellij.spring.model.actions.GenerateSpringBeanSetterDependencyAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+59,com.intellij.spring.model.actions.create.CreateJavaSpringComponentAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.JavaCreateTemplateInPackageAction
+59,com.intellij.spring.model.actions.create.CreateKotlinSpringComponentAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.JavaCreateTemplateInPackageAction
+59,com.intellij.spring.model.actions.create.CreateSpringConfigAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileAction
+59,com.intellij.spring.model.actions.generate.GenerateSpringComponentAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/util/registry/Registry$Companion.is(Ljava/lang/String;)Z
+59,com.intellij.spring.model.actions.generate.autowire.AutowireBeanGenerateAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+59,com.intellij.spring.model.actions.generate.event.GenerateEventListenerMethodAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+59,com.intellij.spring.profiles.SpringChangeActiveProfilesAction,error,java.lang.ClassNotFoundException: org.jetbrains.uast.UElement
+59,com.intellij.spring.toolWindow.SpringBeansViewImplicitToggleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ActionUpdateThreadAware
+59,com.intellij.spring.toolWindow.SpringBeansViewInfrastructureToggleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ActionUpdateThreadAware
+60,com.intellij.settingsSync.jba.SettingsSyncTroubleshootingAction,error,java.lang.ClassNotFoundException: com.intellij.settingsSync.core.SettingsSyncMainKt
+61,com.intellij.protobuf.ide.actions.InsertSchemaDirectiveAction,error,java.lang.ClassNotFoundException: com.intellij.psi.impl.PsiFileEx
+62,com.intellij.prettierjs.PrettierImportCodeStyleAction,error,java.lang.ClassNotFoundException: com.intellij.util.concurrency.ThreadingAssertions
+62,com.intellij.prettierjs.ReformatWithPrettierAction,error,java.lang.ClassNotFoundException: com.intellij.ide.TrustedFiles
+64,org.zmlx.hg4idea.action.HgAbortRebaseAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.repo.Repository$State
+64,org.zmlx.hg4idea.action.HgCommitAndPushExecutorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.actions.BaseCommitExecutorAction
+64,org.zmlx.hg4idea.action.HgCompareWithBranchAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.actions.DvcsCompareWithBranchAction
+64,org.zmlx.hg4idea.action.HgContinueGraftAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.repo.Repository$State
+64,org.zmlx.hg4idea.action.HgContinueRebaseAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.repo.Repository$State
+64,org.zmlx.hg4idea.action.HgCreateNewBranchFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.HgCreateTagAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+64,org.zmlx.hg4idea.action.HgCreateTagFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.HgInit,error,java.lang.ClassNotFoundException: com.intellij.ide.trustedProjects.TrustedProjects
+64,org.zmlx.hg4idea.action.HgMarkResolved,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.TransactionRunnable
+64,org.zmlx.hg4idea.action.HgMerge,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+64,org.zmlx.hg4idea.action.HgMergeWithRevisionFromLog,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.HgPullAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+64,org.zmlx.hg4idea.action.HgRunConflictResolverAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+64,org.zmlx.hg4idea.action.HgUpdateToAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+64,org.zmlx.hg4idea.action.HgUpdateToFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.mq.HgQFinishFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.mq.HgQFoldActionFromPatches,error,java.lang.ClassNotFoundException: com.intellij.ui.table.JBTable
+64,org.zmlx.hg4idea.action.mq.HgQGotoActionFromMqPatches,error,java.lang.ClassNotFoundException: com.intellij.ui.table.JBTable
+64,org.zmlx.hg4idea.action.mq.HgQGotoFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.mq.HgQImportFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.mq.HgQPushActionFromPatches,error,java.lang.ClassNotFoundException: com.intellij.ui.table.JBTable
+64,org.zmlx.hg4idea.action.mq.HgQRenameFromLogAction,error,java.lang.ClassNotFoundException: com.intellij.dvcs.ui.VcsLogSingleCommitAction
+64,org.zmlx.hg4idea.action.mq.HgShowUnAppliedPatchesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.ui.InputValidator
+64,org.zmlx.hg4idea.branch.HgBranchesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vcs.changes.CommitExecutor
+67,com.jetbrains.plugins.remotesdk.console.RunSshConsoleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+67,com.jetbrains.plugins.remotesdk.console.RunSshConsoleInFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+70,org.jetbrains.idea.maven.dom.refactorings.extract.ExtractManagedDependenciesAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+70,org.jetbrains.idea.maven.dom.refactorings.introduce.IntroducePropertyAction,error,java.lang.ClassNotFoundException: com.intellij.refactoring.actions.BaseRefactoringAction
+70,org.jetbrains.idea.maven.internal.MavenKillallConnectors,error,java.lang.NullPointerException: getService(...) must not be null
+70,org.jetbrains.idea.maven.internal.MavenReadExistingTreeAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.internal.MavenResetStatisticsAction,error,java.lang.NullPointerException: getService(...) must not be null
+70,org.jetbrains.idea.maven.internal.MavenShowReadStatisticsAction,error,java.lang.NullPointerException: getService(...) must not be null
+70,org.jetbrains.idea.maven.navigator.actions.AlwaysShowArtifactIdAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.WriteExternalException
+70,org.jetbrains.idea.maven.navigator.actions.EditMavenRunConfigurationAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.navigator.actions.GroupProjectsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.WriteExternalException
+70,org.jetbrains.idea.maven.navigator.actions.IndexUpdateAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.navigator.actions.MavenExecuteGoalAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.runAnything.RunAnythingManager
+70,org.jetbrains.idea.maven.navigator.actions.MavenTreeAction$CollapseAll,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.navigator.actions.MavenTreeAction$ExpandAll,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.navigator.actions.RemoveMavenRunConfigurationAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.navigator.actions.ShowBasicPhasesOnlyAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.WriteExternalException
+70,org.jetbrains.idea.maven.navigator.actions.ShowIgnoredProjectsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.WriteExternalException
+70,org.jetbrains.idea.maven.navigator.actions.ShowVersionsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.WriteExternalException
+70,org.jetbrains.idea.maven.project.actions.AddFileAsMavenProjectAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.service.execution.ExternalSystemJdkException
+70,org.jetbrains.idea.maven.project.actions.AddManagedFilesAction,error,java.lang.ClassNotFoundException: com.intellij.platform.backend.observation.TrackingUtil
+70,org.jetbrains.idea.maven.project.actions.DownloadAllDocsAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.DownloadAllSourcesAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.DownloadAllSourcesAndDocsAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.DownloadSelectedDocsAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.DownloadSelectedSourcesAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.DownloadSelectedSourcesAndDocsAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.EditSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+70,org.jetbrains.idea.maven.project.actions.IncrementalSyncAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.LookForNestedToggleAction,error,java.lang.NoSuchMethodError: com/intellij/ide/util/PropertiesComponent.setValue(Ljava/lang/String;Z)V
+70,org.jetbrains.idea.maven.project.actions.MavenDependencyAnalyzerGoToAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.dependency.analyzer.DependencyAnalyzerGoToAction
+70,org.jetbrains.idea.maven.project.actions.MavenDependencyAnalyzerOpenConfigAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.dependency.analyzer.DependencyAnalyzerOpenConfigAction
+70,org.jetbrains.idea.maven.project.actions.MavenShowEffectivePom,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.NavigatorDependencyAnalyzerAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.dependency.analyzer.DependencyAnalyzerAction
+70,org.jetbrains.idea.maven.project.actions.OpenOrCreateSettingsXmlAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/progress/CoroutinesKt.runBlockingMaybeCancellable(Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+70,org.jetbrains.idea.maven.project.actions.OpenOrCreateToolchainsXmlAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/progress/CoroutinesKt.runBlockingMaybeCancellable(Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+70,org.jetbrains.idea.maven.project.actions.ProjectViewDependencyAnalyzerAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.dependency.analyzer.AbstractDependencyAnalyzerAction
+70,org.jetbrains.idea.maven.project.actions.ReimportAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.ReimportProjectAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.RemoveManagedFilesAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.ResetProfilesAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.RunBuildAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.project.actions.SyncAllSplitAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.SplitButtonAction
+70,org.jetbrains.idea.maven.project.actions.ToggleIgnoredProjectsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.Configurable
+70,org.jetbrains.idea.maven.project.actions.ToggleOfflineAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.ToggleProfileAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.project.actions.ToggleSkipTestsAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/project/Project.getServiceIfCreated(Ljava/lang/Class;)Ljava/lang/Object;
+70,org.jetbrains.idea.maven.project.actions.UpdateFoldersAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.UpdateFoldersForProjectAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.project.actions.ViewDependencyAnalyzerAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.externalSystem.dependency.analyzer.AbstractDependencyAnalyzerAction
+70,org.jetbrains.idea.maven.server.ui.ShowMavenConnectorsAction,error,java.lang.ClassNotFoundException: com.intellij.internal.statistic.service.fus.collectors.CounterUsagesCollector
+70,org.jetbrains.idea.maven.tasks.actions.AssignShortcutAction,error,java.lang.ClassNotFoundException: com.intellij.configurationStore.SettingsSavingComponentJavaAdapter
+70,org.jetbrains.idea.maven.tasks.actions.ToggleAfterCompileTasksAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.tasks.actions.ToggleAfterRebuildTasksAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.tasks.actions.ToggleBeforeCompileTasksAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.tasks.actions.ToggleBeforeRebuildTasksAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+70,org.jetbrains.idea.maven.tasks.actions.ToggleBeforeRunTaskAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.AnalyseCurrentFile,no-effect,
+72,org.infernus.idea.checkstyle.actions.Close,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.CollapseAll,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.DetectConventionalConfigurationLocation,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task
+72,org.infernus.idea.checkstyle.actions.DisplayErrors,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.DisplayInfo,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.DisplayWarnings,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.ExpandAll,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.GroupByConfigurationLocation,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.GroupByFile,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.GroupByPackage,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.GroupBySeverity,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.GroupBySourceCheck,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.JumpToSource,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.NextResult,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.PreviousResult,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.RefreshResults,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.ResetLoadedRulesFiles,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+72,org.infernus.idea.checkstyle.actions.ScanAllSearchResults,error,java.lang.ClassNotFoundException: com.intellij.usages.UsageView
+72,org.infernus.idea.checkstyle.actions.ScanCurrentChangeList,no-effect,
+72,org.infernus.idea.checkstyle.actions.ScanCurrentFile,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManager
+72,org.infernus.idea.checkstyle.actions.ScanModifiedFiles,no-effect,
+72,org.infernus.idea.checkstyle.actions.ScanModule,no-effect,
+72,org.infernus.idea.checkstyle.actions.ScanProject,no-effect,
+72,org.infernus.idea.checkstyle.actions.ScanSelectedSearchResults,error,java.lang.ClassNotFoundException: com.intellij.usages.UsageView
+72,org.infernus.idea.checkstyle.actions.ScrollToSource,error,"java.lang.NullPointerException: Cannot invoke ""com.intellij.openapi.wm.ToolWindow.getContentManager()"" because ""toolWindow"" is null"
+72,org.infernus.idea.checkstyle.actions.StopCheck,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+75,com.jetbrains.liveEdit.actions.UpdateRunningApplicationAction,error,java.lang.ClassNotFoundException: com.intellij.concurrency.ConcurrentCollectionFactory
+76,com.intellij.jpb.action.ConfigureToolWindowAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+76,com.intellij.jpb.action.CreateRepositoryMethodAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.JpaBaseGenerateAction
+76,com.intellij.jpb.action.RefreshJpaStructureAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbProjectAction
+76,com.intellij.jpb.action.ShowInspectorPopup,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbProjectAction
+76,com.intellij.jpb.action.creation.converter.CreateJpaConverterAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.customType.CreateCustomTypeAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.ds.CreateSpringDataSourceAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.JpaBaseGenerateAction
+76,com.intellij.jpb.action.creation.entity.CreateEntityAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.entity.CreateEntityFromPojoAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.entity.CreateIndexAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.action.creation.entity.CreateRevisionEntityAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.entity.GenerateEntityAttributeAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.action.creation.entity.GenerateLifecycleCallbackAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.action.creation.entity.GenerateNamedQueryAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.action.creation.entity.GenerateUtilitiesAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.action.creation.entity.related.CreateRelatedEntityPopupAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.entity.related.CreateWithRelationFromAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.entity.related.CreateWithRelationToAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.hibernateEvent.CreateHibernateEventAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.mappedSuperClass.ExtractMappedSuperClassAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.mapping.AddMapperMethodsAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.JpaBaseGenerateAction
+76,com.intellij.jpb.action.creation.mapping.MapperCreationAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.projection.AddAttributesFromDtoAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.projection.AddAttributesToDtoAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.projection.CreateDtoAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.projection.CreateProjectionAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.projection.SyncDtoWithEntityAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbProjectAction
+76,com.intellij.jpb.action.creation.projection.SyncEntityWithDtosAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbProjectAction
+76,com.intellij.jpb.action.creation.projection.entityview.CreateEntityViewAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.creation.repository.CreateJpaRepositoryAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbElementCreationAction
+76,com.intellij.jpb.action.insight.SafeDeleteAttributeAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.InspectorAction
+76,com.intellij.jpb.action.insight.SafeDeleteClassAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.InspectorAction
+76,com.intellij.jpb.action.insight.SafeDeleteMethodAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.InspectorAction
+76,com.intellij.jpb.enp.ReferencesTreeNotificationAction,error,java.lang.ClassNotFoundException: com.intellij.ui.AnActionButtonRunnable
+76,com.intellij.jpb.flyway.action.CreateSqlChangeAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.generation.actions.BaseGenerateAction
+76,com.intellij.jpb.liquibase.action.CreateLiquibaseChangeLogItemAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+76,com.intellij.jpb.liquibase.action.DeleteTagAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.InspectorAction
+76,com.intellij.jpb.re.action.CreateReverseEngineeringItemAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.creation.entity.EntityGenerateAction
+76,com.intellij.jpb.re.action.EntityAttributeFromDbAction,error,java.lang.ClassNotFoundException: com.intellij.jpa.jpb.model.action.JpbProjectAction
+76,com.intellij.jpb.ui.toolwindow.structure.action.ShowJpaSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+78,org.jetbrains.plugins.terminal.action.MoveTerminalToolWindowTabLeftAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ToolWindowContextMenuActionBase
+78,org.jetbrains.plugins.terminal.action.MoveTerminalToolWindowTabRightAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ToolWindowContextMenuActionBase
+78,org.jetbrains.plugins.terminal.action.RevealFileInTerminalAction,error,java.lang.NoSuchMethodError: com/intellij/DynamicBundle.containsKey(Ljava/lang/String;)Z
+78,org.jetbrains.plugins.terminal.action.TerminalClearPrompt,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Disabled
+78,org.jetbrains.plugins.terminal.action.TerminalCloseSessionAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalCloseTabAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalCopyBlockAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Disabled
+78,org.jetbrains.plugins.terminal.action.TerminalCopyTextAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalDeletePreviousWordAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Disabled
+78,org.jetbrains.plugins.terminal.action.TerminalLineDownAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalLineUpAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalPageDownAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalPageUpAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalSelectAllAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.action.TerminalShowDocAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.hint.HintManagerImpl$ActionToIgnore
+78,org.jetbrains.plugins.terminal.block.completion.feedback.ShowTerminalCompletionFeedbackNotificationAction,error,java.lang.ClassNotFoundException: com.intellij.platform.feedback.FeedbackSurvey
+78,org.jetbrains.plugins.terminal.block.feedback.ShowReworkedTerminalFeedbackNotificationAction,error,java.lang.ClassNotFoundException: com.intellij.platform.feedback.FeedbackSurvey
+78,org.jetbrains.plugins.terminal.block.history.CommandSearchAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Disabled
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalExpandBlockSelectionAboveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalExpandBlockSelectionBelowAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalSelectBlockAboveAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalSelectBlockBelowAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalSelectLastBlockAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalSelectPromptAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.remoting.ActionRemoteBehaviorSpecification$Frontend
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalUseDoubleLinePromptAction,error,java.lang.ClassNotFoundException: com.intellij.util.EventDispatcher
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalUseShellPromptAction,error,java.lang.ClassNotFoundException: com.intellij.util.EventDispatcher
+78,org.jetbrains.plugins.terminal.block.prompt.TerminalUseSingleLinePromptAction,error,java.lang.ClassNotFoundException: com.intellij.util.EventDispatcher
+79,com.intellij.lang.jsgraphql.ide.actions.GraphQLCreateConfigFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.LangDataKeys
+79,com.intellij.lang.jsgraphql.ide.actions.GraphQLExecuteEditorAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManagerListener
+79,com.intellij.lang.jsgraphql.ide.actions.GraphQLNewFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+79,com.intellij.lang.jsgraphql.ide.actions.GraphQLRestartSchemaDiscoveryAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.ModificationTracker
+79,com.intellij.lang.jsgraphql.ide.config.env.GraphQLEditEnvironmentVariablesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.util.ModificationTracker
+79,com.intellij.lang.jsgraphql.ide.config.migration.GraphQLMigrateLegacyConfigAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+79,com.intellij.lang.jsgraphql.ide.introspection.GraphQLRerunLatestIntrospectionAction,error,java.lang.ClassNotFoundException: com.google.gson.JsonParseException
+81,krasa.mavenhelper.action.CreateCustomGoalAction,error,java.lang.ClassNotFoundException: org.jetbrains.idea.maven.utils.actions.MavenActionUtil
+81,krasa.mavenhelper.action.OpenTerminalAction,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManager
+81,krasa.mavenhelper.action.QuickRunMavenGoalAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.QuickSwitchSchemeAction
+81,krasa.mavenhelper.action.QuickRunRootMavenGoalAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.QuickSwitchSchemeAction
+84,com.intellij.tasks.actions.AnalyzeTaskStacktraceAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.Task
+84,com.intellij.tasks.actions.CloseTaskAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.Task
+84,com.intellij.tasks.actions.ConfigureServersAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.Configurable
+84,com.intellij.tasks.actions.CreateChangelistAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.Task
+84,com.intellij.tasks.actions.DeadlockWithCertificateDialogAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.TaskBundle
+84,com.intellij.tasks.actions.EditTaskAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.TaskManager
+84,com.intellij.tasks.actions.GotoTaskAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.GotoActionBase
+84,com.intellij.tasks.actions.OpenTaskInBrowserAction,error,java.lang.ClassNotFoundException: com.intellij.tasks.TaskManager
+84,com.intellij.tasks.actions.ShowCertificateInfoAction,error,java.lang.ClassNotFoundException: com.intellij.util.net.ssl.CertificateManager
+84,com.intellij.tasks.actions.ShowTaskDescription,error,java.lang.ClassNotFoundException: com.intellij.tasks.Task
+84,com.intellij.tasks.actions.SwitchTaskAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.impl.ExpandableComboAction
+84,com.intellij.tasks.actions.context.ClearContextAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.command.undo.UndoableAction
+84,com.intellij.tasks.actions.context.LoadContextAction,error,java.lang.ClassNotFoundException: com.intellij.util.Function
+84,com.intellij.tasks.actions.context.SaveContextAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManager
+86,com.jetbrains.plugins.webDeployment.actions.BrowseServersAction,error,java.lang.NoSuchFieldError: com/intellij/openapi/wm/ToolWindowManager.Companion
+86,com.jetbrains.plugins.webDeployment.actions.CompareLocalVsRemoteAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.CompareLocalVsRemoteWithAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.ConfigureDeploymentAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.SearchableConfigurable
+86,com.jetbrains.plugins.webDeployment.actions.ConfigureDeploymentOptionsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.Configurable
+86,com.jetbrains.plugins.webDeployment.actions.CopyServerPathsAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/AnActionEvent.isFromContextMenu()Z
+86,com.jetbrains.plugins.webDeployment.actions.CreateFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.ui.InputValidator
+86,com.jetbrains.plugins.webDeployment.actions.CreateSubfolderAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.ui.InputValidator
+86,com.jetbrains.plugins.webDeployment.actions.DownloadAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.DownloadFromAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.NewRemoteItemAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.NewElementAction
+86,com.jetbrains.plugins.webDeployment.actions.RemoteRenameAction,error,java.lang.ClassNotFoundException: com.intellij.ide.projectView.impl.ProjectViewTree
+86,com.jetbrains.plugins.webDeployment.actions.SelectInRemoteHostAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.PerformWithDocumentsCommitted
+86,com.jetbrains.plugins.webDeployment.actions.SetPermissionsAction,error,java.lang.ClassNotFoundException: com.intellij.ide.projectView.impl.ProjectViewTree
+86,com.jetbrains.plugins.webDeployment.actions.SyncLocalVsRemoteAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.SyncLocalVsRemoteWithAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.ToggleAutoUploadAction,error,java.lang.ClassNotFoundException: org.apache.oro.text.regex.MalformedPatternException
+86,com.jetbrains.plugins.webDeployment.actions.ToggleRemoteExclusionAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.UploadAllOpenFilesAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.UploadAllOpenFilesToAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.UploadFilesAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.actions.UploadFilesToAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.remoteEdit.EditRemoteFileAction,error,java.lang.ClassNotFoundException: com.intellij.ssh.common.ServerDescription
+86,com.jetbrains.plugins.webDeployment.remoteEdit.notification.RefreshCurrentRemoteFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManager
+86,com.jetbrains.plugins.webDeployment.remoteEdit.notification.UploadCurrentRemoteFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManager
+88,de.espend.idea.php.annotation.doctrine.action.DoctrineAddRepositoryGenerateAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+88,de.espend.idea.php.annotation.doctrine.action.DoctrineClassOrmAnnotationGenerateAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+88,de.espend.idea.php.annotation.doctrine.action.DoctrineEmbeddedClassAnnotationGenerateAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+88,de.espend.idea.php.annotation.doctrine.action.DoctrinePropertyOrmAnnotationGenerateAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+89,com.baomidou.plugin.idea.mybatisx.format.action.FormatSqlAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.ui.popup.ListPopupStep
+90,com.intellij.sh.backend.actions.ShGenerateForLoop,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+90,com.intellij.sh.backend.actions.ShGenerateUntilLoop,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+90,com.intellij.sh.backend.actions.ShGenerateWhileLoop,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.actions.CodeInsightAction
+90,com.intellij.sh.backend.run.ShRunFileAction,error,java.lang.ClassNotFoundException: com.intellij.execution.configurations.RunConfiguration
+94,com.anthropic.code.plugin.actions.OpenClaudeInTerminalAction,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManagerCore
+94,com.anthropic.code.plugin.actions.SendToClaudeAction,error,java.net.SocketException: Operation not permitted
+95,org.plantuml.idea.action.AboutAction,error,java.awt.HeadlessException
+95,org.plantuml.idea.action.AutoHideToolWindowToggleAction,no-effect,
+95,org.plantuml.idea.action.AutoPopupToggleAction,no-effect,
+95,org.plantuml.idea.action.AutoRenderToggleAction,no-effect,
+95,org.plantuml.idea.action.DisplayLinksBorderToggleAction,no-effect,
+95,org.plantuml.idea.action.DisplaySvgToggleAction,no-effect,
+95,org.plantuml.idea.action.DoNotDisplayErrorsToggleAction,no-effect,
+95,org.plantuml.idea.action.ImageHighlightToggleAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.fileEditor.FileEditorManager
+95,org.plantuml.idea.action.NextPageAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.PrevPageAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.ReloadNowAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.components.ApplicationComponent
+95,org.plantuml.idea.action.RemoteRenderingToggleAction,no-effect,
+95,org.plantuml.idea.action.ShowSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.Configurable
+95,org.plantuml.idea.action.ZoomActualAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.ZoomInAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.ZoomOutAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.save.CopyDiagramToClipboardAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+95,org.plantuml.idea.action.save.SaveAllDiagramToFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.LocalFileSystem
+95,org.plantuml.idea.action.save.SaveDiagramToFileAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.vfs.LocalFileSystem
+95,org.plantuml.idea.plantuml.CreatePlantUMLFileAction,error,java.lang.ClassNotFoundException: com.intellij.ide.actions.CreateFileFromTemplateAction
+95,org.plantuml.idea.preview.editor.editorLayout.EditorAndPreviewLayoutChangeAction,error,java.lang.ClassNotFoundException: com.intellij.ui.JBSplitter
+95,org.plantuml.idea.preview.editor.editorLayout.EditorOnlyLayoutChangeAction,error,java.lang.ClassNotFoundException: com.intellij.ui.JBSplitter
+95,org.plantuml.idea.preview.editor.editorLayout.HorizontalSplitLayoutChangeAction,error,java.lang.ClassNotFoundException: com.intellij.ui.JBSplitter
+95,org.plantuml.idea.preview.editor.editorLayout.PreviewOnlyLayoutChangeAction,error,java.lang.ClassNotFoundException: com.intellij.ui.JBSplitter
+97,osmedile.intellij.stringmanip.PopupChoiceAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.lookup.LookupManager
+97,osmedile.intellij.stringmanip.RepeatAction,error,java.lang.IllegalStateException: Action unavailable for the current editor selection
+97,osmedile.intellij.stringmanip.ShortcutsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.keymap.impl.ui.EditKeymapsDialog
+97,osmedile.intellij.stringmanip.SwitchCasePopupAction,error,java.lang.ClassNotFoundException: com.intellij.codeInsight.lookup.LookupManager
+97,osmedile.intellij.stringmanip.SwitchFilePathSeparators,no-effect,
+97,osmedile.intellij.stringmanip.actions.MySelectAllOccurrencesAction,no-effect,
+97,osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction,no-effect,
+97,osmedile.intellij.stringmanip.align.AlignCaretsAction,selection,
+97,osmedile.intellij.stringmanip.align.AlignCenterAction,no-effect,
+97,osmedile.intellij.stringmanip.align.AlignLeftAction,no-effect,
+97,osmedile.intellij.stringmanip.align.AlignRightAction,no-effect,
+97,osmedile.intellij.stringmanip.align.AlignSelectionsAction,edit,
+97,osmedile.intellij.stringmanip.align.AlignToColumnsAction,cancelled,
+97,osmedile.intellij.stringmanip.border.CreateBorderAction,cancelled,
+97,osmedile.intellij.stringmanip.config.OpenSettingsAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.options.ShowSettingsUtil
+97,osmedile.intellij.stringmanip.encoding.DecodeBase64Action,cancelled,
+97,osmedile.intellij.stringmanip.encoding.DecodeHexAction,cancelled,
+97,osmedile.intellij.stringmanip.encoding.EncodeBase64Action,cancelled,
+97,osmedile.intellij.stringmanip.encoding.EncodeHexAction,cancelled,
+97,osmedile.intellij.stringmanip.encoding.EncodeMd5HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.EncodeSha1HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.EncodeSha256HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.EncodeSha3_256HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.EncodeSha3_512HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.EncodeSha512HexAction,edit,
+97,osmedile.intellij.stringmanip.encoding.TimestampDecodeAction,no-effect,
+97,osmedile.intellij.stringmanip.encoding.TimestampEncodeAction,no-effect,
+97,osmedile.intellij.stringmanip.encoding.URLDecodeAction,no-effect,
+97,osmedile.intellij.stringmanip.encoding.URLDecodeRFC3986Action,no-effect,
+97,osmedile.intellij.stringmanip.encoding.URLEncodeAction,edit,
+97,osmedile.intellij.stringmanip.encoding.URLEncodeRFC3986Action,edit,
+97,osmedile.intellij.stringmanip.escaping.DiacriticsToAsciiAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeCSharpInterpolatedAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeCSharpInterpolatedVerbatimAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeCSharpRegularAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeCSharpVerbatimAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeHtmlAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeJavaAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeJavaScriptAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeJsonAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapePHPAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeSQLAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.EscapeXMLAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.NonAsciiToUnicodeEscapedAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeCSharpInterpolatedAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeCSharpInterpolatedVerbatimAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeCSharpRegularAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeCSharpVerbatimAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeHtmlAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeJavaAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeJavaScriptAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeJsonAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapePHPAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnescapeXMLAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.UnicodeEscapedToStringAction,no-effect,
+97,osmedile.intellij.stringmanip.escaping.normalize.NormalizeUnicodeAction,error,java.lang.ClassNotFoundException: com.intellij.diff.contents.DiffContent
+97,osmedile.intellij.stringmanip.filter.GrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @9e4a60"
+97,osmedile.intellij.stringmanip.filter.GroupAndCountAction,edit,
+97,osmedile.intellij.stringmanip.filter.KeepOnlyDuplicateLinesAction,edit,
+97,osmedile.intellij.stringmanip.filter.QuickGrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @a50ef2"
+97,osmedile.intellij.stringmanip.filter.QuickInvertedGrepAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @3d3d93"
+97,osmedile.intellij.stringmanip.filter.QuickPartitionAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @c9c8c3"
+97,osmedile.intellij.stringmanip.filter.RemoveAllSpacesAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.RemoveDuplicateLinesAction,edit,
+97,osmedile.intellij.stringmanip.filter.RemoveEmptyLinesAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.RemoveExtraEmptyLinesAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.RemoveNewLinesAction,edit,
+97,osmedile.intellij.stringmanip.filter.TrimAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.TrimAllSpacesAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.TrimLeadingAction,no-effect,
+97,osmedile.intellij.stringmanip.filter.TrimTrailingAction,no-effect,
+97,osmedile.intellij.stringmanip.increment.CreateSequenceAction,no-effect,
+97,osmedile.intellij.stringmanip.increment.DecrementAction,no-effect,
+97,osmedile.intellij.stringmanip.increment.DuplicateAndDecrementAction,edit,
+97,osmedile.intellij.stringmanip.increment.DuplicateAndIncrementAction,edit,
+97,osmedile.intellij.stringmanip.increment.IncrementAction,no-effect,
+97,osmedile.intellij.stringmanip.increment.IncrementDuplicateNumbersAction,no-effect,
+97,osmedile.intellij.stringmanip.paste.PasteAndKeepSelectionAction,no-effect,
+97,osmedile.intellij.stringmanip.paste.PasteAsPhpArrayAction,no-effect,
+97,osmedile.intellij.stringmanip.paste.PasteCamelCasedAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.ReplaceAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.HistoryAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.LoadIntelliJReplaceModelAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.ResetAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.SaveAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.item.MoveDownAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.item.MoveUpAction,no-effect,
+97,osmedile.intellij.stringmanip.replace.gui.actions.item.RemoveAction,no-effect,
+97,osmedile.intellij.stringmanip.sort.JsonSortAction,error,java.lang.ClassNotFoundException: com.intellij.json.JsonLanguage
+97,osmedile.intellij.stringmanip.sort.ReverseLinesAction,no-effect,
+97,osmedile.intellij.stringmanip.sort.ShuffleCharactersAction,edit,
+97,osmedile.intellij.stringmanip.sort.ShuffleLinesAction,no-effect,
+97,osmedile.intellij.stringmanip.sort.SortAction,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @3ba3ba"
+97,osmedile.intellij.stringmanip.sort.SortLinesBySubSelectionAction,panel,
+97,osmedile.intellij.stringmanip.sort.tokens.SortTokensAction,cancelled,
+97,osmedile.intellij.stringmanip.styles.InvertCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.ToCamelCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.ToCapitalizedSnakeCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.ToKebabCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.ToLowerCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.ToPascalCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.ToScreamingSnakeCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.ToSnakeCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.ToSpringBootEnvironmentVariableAction,edit,
+97,osmedile.intellij.stringmanip.styles.ToUpperCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.WordsCapitalizeAction,edit,
+97,osmedile.intellij.stringmanip.styles.switching.ToDotStyleOrCamelCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.switching.ToKebabOrCamelCaseCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.switching.ToKebabOrSnakeCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.switching.ToPascalCaseOrCamelCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.switching.ToScreamingSnakeCaseOrCamelCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.switching.ToSentenceCaseOrCamelCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.switching.ToSnakeCaseOrCamelCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.styles.switching.ToWordCapitalizedOrCamelCaseAction,edit,
+97,osmedile.intellij.stringmanip.styles.switching.ToWordLowercaseOrToCamelCaseAction,no-effect,
+97,osmedile.intellij.stringmanip.swap.EducateQuoteAction,no-effect,
+97,osmedile.intellij.stringmanip.swap.QuoteAction,edit,
+97,osmedile.intellij.stringmanip.swap.ReverseAction,edit,
+97,osmedile.intellij.stringmanip.swap.ShiftQuoteAction,edit,
+97,osmedile.intellij.stringmanip.swap.StraightenQuoteAction,no-effect,
+97,osmedile.intellij.stringmanip.swap.SwapAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/ui/Messages.showInputDialog(Ljava/lang/String;Ljava/lang/String;Ljavax/swing/Icon;Ljava/lang/String;Lcom/intellij/openapi/ui/InputValidator;)Ljava/lang/String;
+97,osmedile.intellij.stringmanip.swap.SwapCharacterToFromIntAction,no-effect,
+97,osmedile.intellij.stringmanip.swap.SwapQuoteAction,no-effect,
+97,osmedile.intellij.stringmanip.swap.SwapWordsAction,edit,
+97,osmedile.intellij.stringmanip.transform.ConvertJsonYamlAction,error,java.lang.ClassNotFoundException: org.yaml.snakeyaml.constructor.BaseConstructor
+97,osmedile.intellij.stringmanip.transform.MinifyJavaScriptAction,no-effect,
+97,osmedile.intellij.stringmanip.transform.MinifyJsonAction,error,org.json.JSONException: A JSONObject text must begin with '{' at 1 [character 2 line 1]
+99,com.tabnineCommon.actions.ManualLoginAction,error,java.lang.ClassNotFoundException: com.google.gson.JsonElement
+99,com.tabnineCommon.actions.RecentSuggestionsPayload,error,java.lang.ClassNotFoundException: com.google.gson.JsonElement

@@ -77,6 +77,77 @@ fn rejects_ambiguous_packages_and_missing_classes() -> Result<()> {
 }
 
 #[test]
+fn discovers_actions_only_from_declared_local_modules() -> Result<()> {
+    let main = zip(&[
+        (
+            "META-INF/plugin.xml",
+            br#"<idea-plugin>
+                <id>demo.plugin</id>
+                <depends optional="true" config-file="optional.xml">demo.absent</depends>
+                <content>
+                    <module name="local"><![CDATA[<idea-plugin><actions>
+                        <action class="demo.Unused"/>
+                    </actions></idea-plugin>]]></module>
+                    <module name="local"/>
+                    <module name="remote"/>
+                    <module name="missing"/>
+                    <module name="embedded"><![CDATA[<idea-plugin><actions>
+                        <action class="demo.Embedded" text="Embedded"/>
+                    </actions></idea-plugin>]]></module>
+                </content>
+                <actions><action id="Shared" class="demo.Main" text="Main"/></actions>
+            </idea-plugin>"#,
+        ),
+        ("demo/Main.class", b""),
+        (
+            "META-INF/optional.xml",
+            br#"<idea-plugin><actions><action class="demo.Unused"/></actions></idea-plugin>"#,
+        ),
+    ])?;
+    let modules = zip(&[
+        (
+            "local.xml",
+            br#"<idea-plugin>
+                <dependencies><module name="intellij.platform.frontend" optional="true"/></dependencies>
+                <actions><group>
+                    <action id="Shared" class="demo.Local" text="Duplicate"/>
+                    <action id="Local" class="demo.Local" text="Local"/>
+                    <action id="Local" class="demo.Local" text="Repeated"/>
+                    <action class="demo.MissingClass"/>
+                </group></actions>
+            </idea-plugin>"#,
+        ),
+        (
+            "remote.xml",
+            br#"<idea-plugin>
+                <dependencies><module name="intellij.platform.frontend"/></dependencies>
+                <actions><action class="demo.Unused"/></actions>
+            </idea-plugin>"#,
+        ),
+        (
+            "unlisted.xml",
+            br#"<idea-plugin><actions><action class="demo.Unused"/></actions></idea-plugin>"#,
+        ),
+        ("demo/Local.class", b""),
+        ("demo/Embedded.class", b""),
+        ("demo/Unused.class", b""),
+    ])?;
+    let plugin = load(&zip(&[
+        ("Demo/lib/main.jar", &main),
+        ("Demo/lib/modules/local.jar", &modules),
+    ])?)?;
+    assert_eq!(plugin.actions, ["demo.Embedded", "demo.Local", "demo.Main"]);
+    assert_eq!(plugin.labels, ["Embedded", "Local", "Main"]);
+    assert_eq!(
+        plugin.action_metadata(0),
+        Some(("demo.Embedded", "demo.plugin"))
+    );
+    assert_eq!(plugin.action_metadata(2), Some(("Shared", "demo.plugin")));
+    assert_eq!(plugin.action_metadata(3), None);
+    Ok(())
+}
+
+#[test]
 fn skips_dynamic_providers_without_losing_static_colors() -> Result<()> {
     let data=zip(&[("META-INF/plugin.xml",br#"<idea-plugin><name>Test</name><extensions><themeProvider path="empty.json"/><themeProvider path="dark.json"/></extensions></idea-plugin>"#),("empty.json",br#"{"name":"Custom"}"#),("dark.json",br##"{"name":"Dark","ui":{"Panel.background":"#112233"}}"##)])?;
     let mut file = tempfile::NamedTempFile::new()?;

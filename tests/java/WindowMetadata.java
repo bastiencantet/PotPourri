@@ -1,6 +1,7 @@
 package potpourri;
 
 import com.intellij.openapi.wm.ToolWindow;
+import com.intellij.openapi.wm.ToolWindowAnchor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class WindowMetadata {
@@ -8,6 +9,14 @@ public class WindowMetadata {
         ToolWindow first = new WindowHost("First", () -> "Example", null);
         ToolWindow second = new WindowHost("Second", () -> "Example", null);
         assert first.getStripeTitle().equals("First");
+        var changes = new AtomicInteger();
+        first.setAnchor(ToolWindowAnchor.fromText("bottom"), () -> {
+            assert first.getAnchor() == ToolWindowAnchor.get(javax.swing.SwingConstants.BOTTOM);
+            changes.incrementAndGet();
+        });
+        assert changes.get() == 1;
+        assert first.getAnchor().isHorizontal();
+        assert second.getAnchor() == ToolWindowAnchor.LEFT;
         first.setTitle("Details");
         assert first.getTitle().equals("Details");
         var root = first.getComponent();
