@@ -28,9 +28,9 @@ Jzedi `e07fc47` compile avec le pont `145f4a6`. Le binaire contient le JAR produ
 
 La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet et la sélection de services dans le bon projet. Le pont autorise un dialogue bloquant à la fois par EDT. La saisie simple est intégrée à Jzedi. La fixture confirme un champ Unicode et le test Kubernetes vérifie le filtrage par nom. L’essai visuel du formulaire dans Jzedi reste ouvert.
 
-Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test confirme l’ajout et le plugin annonce un modèle `NotConnected` pour ce contexte. Le scénario échoue encore car le nœud d’attente reste affiché dans Services. La prochaine vérification doit suivre le modèle d’API jusqu’au collecteur puis à l’événement de Services.
+Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test filtre par nom, confirme l’ajout et observe le nœud `test-only` dans Services sans cliquer sur Refresh. Le même scénario passe avec Ktor CIO 3.2.3 et ses dépendances épinglées depuis Maven Central, sur OpenJ9 et sans réseau. Il reste à connecter le contexte à une ressource jetable et à vérifier namespaces, charges de travail et journaux.
 
-Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Les scénarios `details` et `logs-only` observent les appels d’inspection et de journaux à la socket de test. Chaque scénario expire en attendant le marqueur correspondant dans l’interface. Le test `console_streams_output_without_leaking_to_another_window` confirme la restitution et l’effacement d’une sortie asynchrone dans la bonne fenêtre. Il utilise un plugin de test et laisse ouverte la restitution du journal du plugin Docker.
+Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Le scénario `logs-only` affiche le marqueur de la réponse du journal du plugin, puis vérifie la déconnexion et la réouverture. Le scénario `details` reçoit la requête d’inspection et expire en attendant sa valeur à l’écran. Le test `console_streams_output_without_leaking_to_another_window` confirme aussi la restitution et l’effacement d’une sortie asynchrone dans la bonne fenêtre avec un plugin témoin.
 
 La suite Java accepte en troisième argument le JAR Jackson Core 2.16.0 d’IDEA 252.28539.166. Deux chargeurs lisent un document dans une même JVM avec Jackson Core 2.16.0 et 2.23.0. Le second reste utilisable après la fermeture du premier. Ce test couvre le chargement de la bibliothèque. L’installation, la désactivation et la mise à jour des archives Marketplace dans Jzedi demandent encore un parcours dédié.
 
@@ -50,7 +50,7 @@ script/test-service-scopes "$runtime" "$host"
 
 Le scénario par défaut exige la donnée de l’inspection dans le tableau de bord, le contenu du journal dans l’onglet Log et les deux requêtes correspondantes dans le simulateur. Les scénarios `details` et `logs-only` vérifient chacun leur donnée puis la déconnexion.
 
-Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le scénario `config` valide la commande, la réponse et la mise à jour de la branche Services. Le profil de la JVM interdit le réseau et autorise uniquement le binaire `kubectl` qui lit la configuration de la fixture.
+Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le répertoire de runtime du banc doit contenir le groupe Ktor optionnel épinglé par `script/install-kotlin-mac --ktor-only`. Le scénario `config` valide la commande, la réponse et la mise à jour de la branche Services. Le profil de la JVM interdit le réseau et autorise uniquement le binaire `kubectl` qui lit la configuration de la fixture.
 
 ## Non-régression et mesures
 

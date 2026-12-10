@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the pinned Marketplace plugin with a fake kubectl and no network."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import signal
@@ -8,8 +9,9 @@ import struct
 import subprocess
 import tempfile
 import time
+import zipfile
 
-from plugin_window_fixture import command, stage
+from plugin_window_fixture import ROOT, command, stage, text
 
 ARCHIVE = "bc5083e2a1f33a7483a074b281aba59cd9d6de68ca1d61944976a1584bd605b5"
 YAML = "ab2ed8195f85fedf2b12ff5edfe25b17b05e24b2ac84b286fd50af9e87fdc4f2"
@@ -121,9 +123,19 @@ def exercise(worker, initial, scratch, require_context):
             if add_context is None:
                 raise RuntimeError(f"Missing enabled From Default Directory action: {controls}")
             controls = rows(send(worker, add_context))
+            search = next((index for kind, index, _, label in controls
+                           if kind == 18 and label.split("\0", 2)[:2] == ["1", "Search"]), None)
+            if search is None:
+                raise RuntimeError(f"The context search field is unavailable: {controls}")
+            edit = struct.pack(">qi", 1, 1536 + search)
+            controls = rows(send(worker, edit + text("no-such-fixture")))
+            if any(kind in (5, 6) and CONTEXT in label for kind, _, _, label in controls):
+                raise RuntimeError(f"Search did not hide the nonmatching context: {controls}")
+            controls = rows(send(worker, edit + text(CONTEXT)))
             if not any(kind in (5, 6) and CONTEXT in label and label.strip().startswith("☑ ")
                        for kind, _, _, label in controls):
                 raise RuntimeError(f"The context is absent or not selected in the form: {controls}")
+            print("The context search filters the fixture by name", flush=True)
             confirm = next((index for kind, index, _, label in controls
                             if kind == 5 and label == "Add Clusters"), None)
             if confirm is None:
@@ -135,8 +147,41 @@ def exercise(worker, initial, scratch, require_context):
         raise RuntimeError("Session did not close cleanly")
 
 
+def local_ktor(idea_app, directory):
+    manifest = ROOT / "docs/compatibility/2026-12-10/lot-6/idea-ce-252-manifest.json"
+    hashes = {entry["path"]: entry["sha256"] for entry in json.loads(manifest.read_text())["jars"]}
+
+    def digest(path):
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    libraries = []
+    for name, prefix in (
+        ("lib/modules/intellij.libraries.ktor.client.cio.jar", "io/ktor/"),
+        ("lib/modules/intellij.libraries.ktor.client.jar", "io/ktor/"),
+        ("lib/lib-client.jar", "io/ktor/"),
+        ("lib/util-8.jar", "kotlinx/io/"),
+    ):
+        source = idea_app / "Contents" / name
+        if digest(source) != hashes[name]:
+            raise RuntimeError(f"IDEA library does not match the pinned build: {name}")
+        destination = directory / f"local-ktor-{len(libraries)}.jar"
+        services = "META-INF/services/" + prefix.replace("/", ".").rstrip(".")
+        with zipfile.ZipFile(source) as jar, zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as out:
+            for entry in jar.infolist():
+                if entry.filename.startswith((prefix, services)):
+                    if entry.file_size > 2 * 1024**2:
+                        raise RuntimeError(f"Unexpected IDEA library entry: {entry.filename}")
+                    out.writestr(entry.filename, jar.read(entry))
+        libraries.append((destination, digest(destination)))
+    return libraries
+
+
 def run(args, directory):
-    scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=[(args.yaml, YAML)])
+    dependencies = [(args.yaml, YAML)]
+    if args.idea_app is not None:
+        dependencies.extend(local_ktor(args.idea_app, directory))
+    scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=dependencies)
     bin_dir = scratch / "bin"
     bin_dir.mkdir()
     kubectl = bin_dir / "kubectl"
@@ -168,6 +213,8 @@ if __name__ == "__main__":
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--scenario", choices=("config", "context"), default="context")
+    parser.add_argument("--idea-app", type=Path,
+                        help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
     def timeout(*_):
         raise TimeoutError("Window worker timed out")

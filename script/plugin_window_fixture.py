@@ -36,7 +36,8 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
     scratch = d / "scratch"
     scratch.mkdir(mode=0o700)
     j = d / "jdk"
-    shutil.copytree(args.java_home, j, symlinks=True)
+    # On APFS the disposable JDK uses private copy-on-write blocks.
+    subprocess.run(["/bin/cp", "-cR", args.java_home, j], check=True)
     package = d / "plugin.zip"
     shutil.copyfile(args.archive, package)
     verify(package, archive_digest)
@@ -56,9 +57,13 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
         jars.append(target)
     base = [d / "host.jar"]
     shutil.copyfile(args.host, base[0])
-    for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines():
-        _, name, version, digest, family = line.split("\t")
+    catalog = [line.split("\t") for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines()]
+    installed_families = {family for _, name, version, _, family in catalog
+                          if (args.runtime / f"{name}-{version}.jar").is_file()}
+    for _, name, version, digest, family in catalog:
         if family == "jna" and not jna:
+            continue
+        if family not in ("base", "plugin", "jna") and family not in installed_families:
             continue
         target = d / f"{name}-{version}.jar"
         shutil.copyfile(args.runtime / target.name, target)

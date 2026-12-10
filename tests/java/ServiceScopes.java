@@ -39,6 +39,20 @@ public class ServiceScopes {
     }
     public static void main(String[] args) {
         var loader = ServiceScopes.class.getClassLoader();
+        var one = new com.intellij.openapi.util.Version(1, 2);
+        var later = com.intellij.openapi.util.Version.parseVersion("1.2.3-beta");
+        assert later.compareTo(one) > 0;
+        assert com.intellij.openapi.util.Version.parseVersion("unversioned") == null;
+        var empty = com.intellij.util.containers.FList.<String>emptyList();
+        var tail = empty.prepend("second");
+        var list = tail.prepend("first");
+        assert list.getTail() == tail && empty.isEmpty();
+        assert list.equals(java.util.List.of("first", "second"));
+        assert com.intellij.openapi.application.ActionsKt.runReadActionBlocking(
+            () -> ApplicationManager.getApplication().isReadAccessAllowed());
+        assert com.intellij.openapi.application.ActionsKt.invokeAndWaitIfNeeded$default(
+            null, javax.swing.SwingUtilities::isEventDispatchThread, 1, null);
+
         ApplicationManager.bindService(loader, "@applicationService:" + Contract.class.getName(), Global.class.getName());
         ApplicationManager.bindService(loader, "@projectService:" + Contract.class.getName(), Local.class.getName());
         Project project = () -> "Example";
@@ -102,7 +116,11 @@ public class ServiceScopes {
         subscription.subscribe(topic, () -> calls[0]++);
         bus.syncPublisher(topic).hit();
         assert calls[0] == 1;
+        var ownedBus = project.getMessageBus();
         ApplicationManager.release(loader);
+        assert ownedBus.isDisposed();
+        projectPublisher.hit();
+        assert ProjectListener.invoked == 3;
         System.out.println("Service lifecycle checks passed");
     }
 }
