@@ -295,6 +295,20 @@ fn service_events_preserve_selection_and_stay_in_their_window() -> Result<()> {
             .contains(&Control::Label("Selections: 1".into()))
     );
     assert!(visible(&other, "First"));
+    let second_index = first
+        .controls
+        .iter()
+        .find_map(|control| match control {
+            Control::Service(row) if row.label == "Second" => row.index,
+            _ => None,
+        })
+        .ok_or_else(|| anyhow::anyhow!("Missing second service row"))?;
+    first.service_action(second_index, false)?;
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("Selected service: Second".into()))
+    );
     Ok(())
 }
 

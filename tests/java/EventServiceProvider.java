@@ -9,6 +9,7 @@ import javax.swing.*;
 public final class EventServiceProvider implements ServiceViewContributor<String> {
     private volatile List<String> services = List.of("First");
     private int selections;
+    private String selectedValue;
 
     public ServiceViewDescriptor getViewDescriptor(Project project) {
         return () -> () -> "Events";
@@ -17,6 +18,16 @@ public final class EventServiceProvider implements ServiceViewContributor<String
     public List<String> getServices(Project project) { return services; }
 
     public ServiceViewDescriptor getServiceDescriptor(Project project, String service) {
+        if (service.equals("Second")) {
+            return new ServiceViewDescriptor() {
+                @Override public ItemPresentation getPresentation() { return () -> service; }
+                @Override public void onNodeSelected(List<?> selection) {
+                    if (!selection.equals(List.of(service))) throw new IllegalStateException("Incorrect service selection");
+                    selectedValue = service;
+                }
+                @Override public JComponent getContentComponent() { return new JLabel("Selected service: " + selectedValue); }
+            };
+        }
         return new ServiceViewDescriptor() {
             @Override
             public ItemPresentation getPresentation() { return () -> service; }

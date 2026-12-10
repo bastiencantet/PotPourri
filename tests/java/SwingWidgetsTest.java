@@ -31,6 +31,8 @@ public class SwingWidgetsTest {
             checkTree();
             checkTreeSearch();
             checkRemoteTable();
+            checkDoubleClick();
+            checkCopyableLabel();
             checkSplitter();
             checkLoadingDecorator();
             checkToolbarComponents();
@@ -302,11 +304,49 @@ public class SwingWidgetsTest {
         @SuppressWarnings("unchecked")
         var columns = (com.intellij.remoteServer.util.Column<String>[]) new com.intellij.remoteServer.util.Column<?>[]{name};
         var wrapper = new com.intellij.remoteServer.util.JTableWrapper<>(table, columns);
+        var metadata = ((com.intellij.util.ui.SortableColumnModel) table.getModel()).getColumnInfos();
+        check(metadata[0] == name, "The sortable model exposes its column metadata");
+        metadata[0] = null;
         wrapper.setInputRows(List.of("original", "selected"));
         check(table.getRowCount() == 2 && table.getValueAt(1, 0).equals("selected"), "The table uses its input objects");
         check(!table.isCellEditable(1, 0), "The row is edited outside the table");
         wrapper.setInputRows(List.of("replacement"));
         check(table.getRowCount() == 1 && table.getValueAt(0, 0).equals("replacement"), "Replacing rows invalidates the model");
+    }
+
+    private static void checkDoubleClick() {
+        var widget = new javax.swing.JPanel();
+        var clicks = new AtomicInteger();
+        var listener = new com.intellij.ui.DoubleClickListener() {
+            @Override protected boolean onDoubleClick(java.awt.event.MouseEvent event) {
+                clicks.incrementAndGet();
+                return true;
+            }
+        };
+        listener.installOn(widget);
+        var click = new java.awt.event.MouseEvent(widget, java.awt.event.MouseEvent.MOUSE_CLICKED, 1, 0,
+                2, 2, 1, false, java.awt.event.MouseEvent.BUTTON1);
+        var doubleClick = new java.awt.event.MouseEvent(widget, java.awt.event.MouseEvent.MOUSE_CLICKED, 2, 0,
+                2, 2, 2, false, java.awt.event.MouseEvent.BUTTON1);
+        widget.dispatchEvent(click);
+        widget.dispatchEvent(doubleClick);
+        check(!click.isConsumed() && doubleClick.isConsumed() && clicks.get() == 1, "Only a double click calls the handler");
+        listener.uninstall(widget);
+        var afterRemoval = new java.awt.event.MouseEvent(widget, java.awt.event.MouseEvent.MOUSE_CLICKED, 3, 0,
+                2, 2, 2, false, java.awt.event.MouseEvent.BUTTON1);
+        widget.dispatchEvent(afterRemoval);
+        check(!afterRemoval.isConsumed() && clicks.get() == 1, "Uninstall detaches the listener");
+    }
+
+    private static void checkCopyableLabel() {
+        var font = com.intellij.util.ui.StartupUiUtil.getLabelFont().deriveFont(java.awt.Font.BOLD, 13f);
+        var css = com.intellij.util.ui.UIUtil.getCssFontDeclaration(font, java.awt.Color.BLUE, null, null);
+        check(css.startsWith("<style>body {") && css.contains("13pt") && css.contains("font-weight: bold;")
+                && css.contains("color: #0000ff;"), "The label style includes the actual font and color");
+        var escaped = com.intellij.openapi.util.text.StringUtil.escapeXmlEntities("<test&value>\r\n\nnext");
+        check(escaped.startsWith("&lt;test&amp;value&gt;"), "Markup in label content is escaped");
+        check(Arrays.equals(com.intellij.openapi.util.text.StringUtil.splitByLines(escaped, false),
+                new String[]{"&lt;test&amp;value&gt;", "", "next"}), "A blank line survives label formatting");
     }
 
     private static final class Leaf extends DefaultMutableTreeNode {

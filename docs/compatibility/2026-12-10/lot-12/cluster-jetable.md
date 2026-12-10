@@ -38,3 +38,16 @@ Le premier essai observe le premier événement dans le journal ouvert. Le deuxi
 script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
   --scenario events-reopen --disposable-guest-port "$PORT"
 ```
+
+
+## Événements en direct dans la table Services
+
+Le scénario `events-live-table` choisit **In services** dans les réglages, vérifie le premier événement dans la table du plugin et attend le second par le mécanisme de notification du pont. Le test ne clique ni sur **Refresh** ni sur une commande de réouverture. Sur l’API simulée, la deuxième ligne est émise uniquement sur la réponse `watch=true`, après que le banc a observé la première. Le banc a aussi rejoué le scénario sur une VM K3s jetable. Le compte du plugin est en lecture seule. La VM publie le second événement, supprime le pod puis le namespace de test et s’arrête.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario events-live-table
+# For the read-only API of a prepared disposable K3s guest, append --disposable-guest-port "$PORT".
+```
+
+La progression en direct est vérifiée dans la table. Le journal de l’éditeur ouvert automatiquement est vide dans le banc simulé. Après fermeture de cet onglet et clic sur **Open Logs Tab**, le journal affiche de nouveau l’événement témoin. La mise à jour continue de ce journal reste ouverte.
