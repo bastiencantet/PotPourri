@@ -59,7 +59,7 @@ Pour comparer les fenêtres dédiées et partagées sur macOS, exécuter `cargo 
 
 Les déclarations IntelliJ `serviceViewContributor` et `remoteServer.type` alimentent une fenêtre Services par archive. Les fournisseurs sont chargés à l’ouverture après consentement. Les groupes se déplient à la demande. Les détails de sélection, les boutons et le rafraîchissement passent par la même session Java. Les enregistrements de serveurs restent en mémoire pendant la session. La passerelle ne récupère aucune connexion depuis un autre IDE.
 
-Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec, Bouncy Castle, Guava, failureaccess, Kotlin Serialization, SnakeYAML et Gson dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
+Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec, Bouncy Castle, Guava, failureaccess, Kotlin Serialization, SnakeYAML, Gson, Commons Lang et Jackson dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
 
 ### Résolution RPC locale
 
@@ -73,7 +73,7 @@ Jzedi recherche les dépendances obligatoires des fenêtres dans les archives in
 
 L’option **Open with Commands** autorise les commandes de `GeneralCommandLine` dans une JVM dédiée. Elle permet au plugin et aux dépendances approuvées d’utiliser les outils et l’environnement du compte. Les autres modes désactivent cette API. Une JVM ordinaire permet toujours à du code Java de lancer directement des processus. Les tests isolés utilisent un bac à sable macOS externe. La passerelle gère les flux de texte UTF-8 et le code de sortie. Les pseudo-terminaux restent indisponibles.
 
-Les fenêtres locales ignorent les modules qui exigent `intellij.platform.frontend`. Les valeurs par défaut de `registryKey` et `advancedSetting` viennent des descripteurs du plugin. Les propriétés, les associations de types de fichiers et les identifiants de projet restent propres à la session. SnakeYAML et Gson sont placés après les bibliothèques de la fenêtre pour privilégier les versions du plugin.
+Les fenêtres locales ignorent les modules qui exigent `intellij.platform.frontend`. Les valeurs par défaut de `registryKey` et `advancedSetting` viennent des descripteurs du plugin. Les propriétés, les associations de types de fichiers et les identifiants de projet restent propres à la session. SnakeYAML, Gson, Commons Lang et Jackson sont placés après les bibliothèques de la fenêtre pour privilégier les versions du plugin.
 
 Pour vérifier les fenêtres avec les bibliothèques Kotlin installées, exécuter `script/test-service-scopes "$HOME/Library/Application Support/Jzedi/runtimes/kotlin" "$HOST_JAR"`, où `HOST_JAR` désigne le fichier `java.jar` produit par Cargo. Les tests utilisent un fichier temporaire, vérifient le cycle de vie des extensions et lancent un programme Java de test pour contrôler les flux, le code de sortie et la fermeture du processus.
 

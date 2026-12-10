@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Hash the JARs of an installed JetBrains product without running its code."""
+import argparse
+from collections import defaultdict
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def locate(installation):
+    """Report paths relative to Contents for macOS and the install root elsewhere."""
+    for name in ("product-info.json", "Resources/product-info.json",
+                 "Contents/Resources/product-info.json"):
+        info = installation / name
+        if info.is_file():
+            if info.resolve() != info:
+                raise ValueError(f"Refusing linked product metadata: {info}")
+            return (installation / "Contents" if name.startswith("Contents/") else installation), info
+    raise ValueError(f"No product-info.json found in {installation}")
+
+
+def records(metadata, field):
+    values = metadata.get(field, [])
+    if not isinstance(values, list) or not all(isinstance(item, dict) for item in values):
+        raise ValueError(f"Invalid product metadata: {field}")
+    return values
+
+
+def product_and_providers(info):
+    metadata = json.loads(info.read_text(encoding="utf-8"))
+    fields = ("name", "version", "buildNumber", "productCode")
+    if not isinstance(metadata, dict) or not all(
+        isinstance(metadata.get(key), str) and metadata[key].strip() for key in fields
+    ):
+        raise ValueError("Expected name, version, buildNumber and productCode in product-info.json")
+    product = {key: metadata[key] for key in fields}
+    product["launch"] = [
+        {key: launch.get(key) for key in ("os", "arch", "javaExecutablePath")}
+        for launch in records(metadata, "launch")
+    ]
+    providers = defaultdict(set)
+    for entry in records(metadata, "layout"):
+        paths = entry.get("classPath", [])
+        if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+            raise ValueError("Invalid layout classPath in product-info.json")
+        if paths and not all(isinstance(entry.get(k), str) for k in ("kind", "name")):
+            raise ValueError("Missing layout kind or name in product-info.json")
+        for path in paths:
+            providers[path.replace("\\", "/")].add((entry["kind"], entry["name"]))
+    return product, providers
+
+
+def fingerprint(path):
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as stream:
+        before = os.fstat(stream.fileno())
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+        after = os.fstat(stream.fileno())
+    if size != before.st_size or before.st_mtime_ns != after.st_mtime_ns:
+        raise ValueError(f"JAR changed during inventory: {path}")
+    return size, digest.hexdigest()
+
+
+def fail(error):
+    raise error
+
+
+def inventory(installation):
+    root, info = locate(installation.resolve(strict=True))
+    product, providers = product_and_providers(info)
+    jars = []
+    skipped = []
+    for directory, folders, files in os.walk(root, onerror=fail, followlinks=False):
+        for folder in folders:
+            path = Path(directory) / folder
+            if path.is_symlink():
+                skipped.append(path.relative_to(root).as_posix())
+        for filename in files:
+            if not filename.lower().endswith(".jar"):
+                continue
+            path = Path(directory) / filename
+            relative = path.relative_to(root)
+            key = relative.as_posix()
+            if path.is_symlink() or not path.is_file():
+                skipped.append(key)
+                continue
+            plugin = relative.parts[0] == "plugins"
+            size, digest = fingerprint(path)
+            jars.append({
+                "path": key,
+                "scope": "plugin" if plugin else "platform",
+                "plugin": relative.parts[1] if plugin and len(relative.parts) > 2 else None,
+                "providers": [{"kind": kind, "name": name} for kind, name in sorted(providers[key])],
+                "size": size,
+                "sha256": digest,
+            })
+    return {"schema_version": 1, "product": product,
+            "jars": sorted(jars, key=lambda row: row["path"]), "skipped": sorted(skipped)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("installation", type=Path, help="Installation directory or macOS .app bundle")
+    parser.add_argument("--output", type=Path, help="Write JSON outside the installation (default: stdout)")
+    args = parser.parse_args()
+    try:
+        installation = args.installation.resolve(strict=True)
+        if args.output and args.output.resolve().is_relative_to(installation):
+            raise ValueError("The output must be outside the installation")
+        manifest = json.dumps(inventory(installation), ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            args.output.write_text(manifest, encoding="utf-8")
+        else:
+            sys.stdout.write(manifest)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

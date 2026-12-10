@@ -219,3 +219,28 @@ Les erreurs techniques passent de 23 à 20. Les actions de création Dockerfile,
 ### Clics du plugin Docker en environnement isolé
 
 Sur une configuration éphémère, Connect renvoie immédiatement un arbre puis échoue en arrière-plan sur Jackson ObjectMapper. Edit Configuration attend ShowSettingsUtil. Les essais bloquent les accès au moteur du Mac et au cluster. Le prochain essai devra vérifier les erreurs asynchrones après chaque clic, charger les dépendances Jackson compatibles et tester une ressource YAML isolée avant toute opération réelle.
+
+## Premier bilan des lots 6 et 7 · 10 décembre 2026
+
+### Inventaire et correspondances
+
+Deux lectures locales de WebStorm 2025.3.1.1 pour macOS ARM64 (WS-253.29346.242) donnent le même manifeste, empreinte SHA-256 `225e77f7158f8ceb8b1db3b42ab466a338f859a92dcef519e33b81b98e076060`. Sur 743 JAR, 458 se trouvent sous plugins et 285 ailleurs. On compte 740 empreintes distinctes. Les branches 252 et 262 et les distributions IDEA restent à inventorier.
+
+Dans le [relevé initial](compatibility/2026-12-10/actions.csv), 299 actions ont signalé 102 classes distinctes introuvables. La [matrice WebStorm](compatibility/2026-12-10/lot-6/webstorm-253.csv) retrouve 98 classes dans les archives, associées à 269 de ces actions. Trois classes ont plusieurs fournisseurs possibles. L’outil vérifie les empreintes et cherche les entrées de classes ordinaires à la racine des JAR. Il ne résout pas les variantes multi-release, la visibilité entre modules, les signatures ni la redistribution.
+
+Pour reproduire la mesure depuis la racine du dépôt, définir WEBSTORM_APP sur le paquet macOS installé.
+
+```sh
+script/inventory-intellij "$WEBSTORM_APP" --output manifest.json
+script/map-intellij-classes "$WEBSTORM_APP/Contents" manifest.json docs/compatibility/2026-12-10/actions.csv > providers.csv
+python3 tests/test_inventory_intellij.py
+python3 tests/test_map_intellij_classes.py
+```
+
+### Dépendances et événements asynchrones
+
+Le [catalogue](../src/bridge/runtime.tsv) alimente désormais l’installateur macOS, les actions et les fenêtres. Il contient huit bibliothèques de base, trois bibliothèques indépendantes et la famille Jackson. Les bibliothèques de repli suivent celles du plugin. Jackson est facultatif et ses trois fichiers doivent être présents ensemble. Deux chargeurs séparés ont chacun lu et réécrit du JSON avec la même version. Le cas de deux versions incompatibles et celui d’une famille partiellement embarquée dans un plugin restent à valider.
+
+Sur le vrai plugin Docker en environnement isolé, Connect dépasse ObjectMapper, puis BooleanUtils après ajout de Commons Lang. Le premier échec asynchrone associé au chargeur apparaît au rafraîchissement suivant dans la fenêtre concernée. Le blocage observé est désormais `com.sun.jna.LastErrorException`. Avant de proposer JNA, valider son composant natif, son architecture et ses conditions d’exécution dans un banc dédié. Edit Configuration attend toujours ShowSettingsUtil. Aucune connexion au moteur du Mac ni au cluster.
+
+Les [123 actions](compatibility/2026-12-10/lot-6/actions.csv) conservent leurs diagnostics du lot 5, dont 20 erreurs techniques. Les deux [fenêtres](compatibility/2026-12-10/lot-6/windows.csv) produisent leurs arbres en JVM partagée et isolée. Le clic Connect constitue un essai séparé. Le chargement à la demande par analyse des besoins et la validation graphique restent à faire.

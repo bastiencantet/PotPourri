@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Locate missing classes in a verified distribution without loading plugin code."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+from collections import defaultdict
+
+
+def missing(rows):
+    requests = defaultdict(set)
+    for row in rows:
+        match = re.fullmatch(r"(?:java.lang.ClassNotFoundException|java.lang.NoClassDefFoundError): ([\w.$/]+)",
+                             row["diagnostic"])
+        if match:
+            name = match[1].replace("/", ".")
+            requests[name].add((row["rank"], row["class"]))
+    return requests
+
+
+def providers(root, manifest, requests):
+    if manifest["schema_version"] != 1:
+        raise ValueError("Unsupported inventory version")
+    root = root.resolve(strict=True)
+    found = defaultdict(set)
+    entries = {name.replace(".", "/") + ".class": name for name in requests}
+    for jar in manifest["jars"]:
+        path = (root / jar["path"]).resolve(strict=True)
+        if not path.is_relative_to(root) or path.suffix != ".jar":
+            raise ValueError("Unexpected archive path")
+        with path.open("rb") as stream:
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+            if digest.hexdigest() != jar["sha256"]:
+                raise ValueError(f"Inventory mismatch for {jar['path']}")
+            with zipfile.ZipFile(stream) as archive:
+                for key in entries.keys() & archive.NameToInfo.keys():
+                    found[entries[key]].add(jar["path"])
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, help="Inventory root (Contents on macOS)")
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("actions", type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text())
+    with args.actions.open(newline="") as stream:
+        requests = missing(csv.DictReader(stream))
+    found = providers(args.root, manifest, requests)
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(["build", "class", "plugin_count", "action_count", "jar_count", "jar_paths"])
+    for name in sorted(requests, key=lambda n: (-len({p for p, _ in requests[n]}), -len(requests[n]), n)):
+        writer.writerow([manifest["product"]["buildNumber"], name, len({p for p, _ in requests[name]}),
+                         len(requests[name]), len(found[name]), "|".join(sorted(found[name]))])
+
+
+if __name__ == "__main__":
+    main()
