@@ -54,5 +54,28 @@ public class WindowMetadata {
         assert second.getStripeTitle().equals("Second");
         assert second.getStripeShortTitleProvider() == null;
         assert second.getHelpId() == null;
+        var shown = new AtomicInteger();
+        var bus = first.getProject().getMessageBus().connect();
+        bus.subscribe(com.intellij.openapi.wm.ex.ToolWindowManagerListener.TOPIC,
+                new com.intellij.openapi.wm.ex.ToolWindowManagerListener() {
+                    @Override public void toolWindowShown(ToolWindow window) {
+                        assert window == first;
+                        shown.incrementAndGet();
+                    }
+                });
+        second.hide();
+        second.show();
+        assert shown.get() == 0;
+        first.hide();
+        first.show();
+        first.show();
+        assert shown.get() == 1;
+        assert !manager.isDisposed();
+        manager.removeAllContents(true);
+        assert manager.getContentCount() == 0 && manager.getSelectedContent() == null;
+        assert first.getDisposable() == manager;
+        manager.dispose();
+        assert manager.isDisposed();
+        bus.disconnect();
     }
 }

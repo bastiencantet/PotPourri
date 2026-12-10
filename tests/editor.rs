@@ -81,6 +81,24 @@ fn editor_context_round_trip() -> Result<()> {
     Ok(())
 }
 
+#[test]
+#[ignore = "Checks deferred Swing content in the window worker"]
+fn window_first_reply_contains_content_queued_by_the_factory() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    let plugin = fixture_with_descriptor(
+        "DeferredWindow",
+        r#"<idea-plugin><id>test.deferred</id><extensions defaultExtensionNs="com.intellij"><toolWindow id="Deferred" factoryClass="DeferredWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let manifest = potpourri::contributions::inspect(plugin.path())?;
+    let window = Session::open(plugin.path(), &manifest.windows[0], "Test project")?;
+    assert!(
+        window
+            .controls
+            .contains(&Control::Label("Deferred fixture".into()))
+    );
+    Ok(())
+}
+
 fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
     fixture_with_descriptor(
         class,
