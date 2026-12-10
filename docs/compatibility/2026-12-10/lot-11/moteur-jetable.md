@@ -19,4 +19,18 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
   --scenario logs --disposable-guest-port "$PORT"
 ```
 
-Le [scénario avec réponses simulées](../lot-8/services.md) couvre aussi les ports et les montages affichés dans les détails. Les filtres et les opérations déclenchées depuis l’interface du plugin restent à tester.
+Le [scénario avec réponses simulées](../lot-8/services.md) couvre aussi les ports et les montages affichés dans les détails. Le [filtre des conteneurs arrêtés](filtres.md) passe dans un scénario dédié.
+
+
+## Arrêt du conteneur depuis Services
+
+Une autre VM jetable utilise `verify-docker-plugin.sh --allow-fixture-stop`. Le serveur refuse les autres mutations et ne transmet un arrêt que pour l’identifiant complet du conteneur créé dans cet invité. Le test vérifie l’identité du relais et utilise sa socket Unix privée. Le relais garde les connexions HTTP/1.1 qui sont réutilisées par le client Docker.
+
+Le bouton **Stop Container** du plugin épinglé a déclenché une réponse HTTP réussie. Le client interne de la VM a confirmé le passage de `State.Running` à `false`, a supprimé `fixture-app` et a vérifié son absence. Le journal série a confirmé l’arrêt de la VM. L’essai passe avec le pont Java extrait du build 29.
+
+```sh
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario stop --disposable-guest-port "$PORT"
+```
+
+Le démarrage, la suppression et l’annulation depuis le plugin restent ouverts.

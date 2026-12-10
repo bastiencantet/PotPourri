@@ -2,6 +2,13 @@
 set -euo pipefail
 
 exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
+fixture_stop=false
+if [[ "${1:-}" == "--allow-fixture-stop" ]]; then
+    fixture_stop=true
+elif [[ $# != 0 ]]; then
+    echo "Expected --allow-fixture-stop or no arguments" >&2
+    exit 2
+fi
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
 mkdir -p "$runtime" /var/lib/jzedi-docker /usr/local/lib/jzedi-docker "$runtime/client"
@@ -33,7 +40,13 @@ docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETA
     rancher/mirrored-library-busybox:1.37.0 /bin/sh -c 'printf "%s\n" fixture-log-line; sleep 180'
 [[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
 docker logs "$container" | grep -qx fixture-log-line
-python3 "$seed/dockerapi.py" "$runtime/docker.sock" &
+proxy_args=("$runtime/docker.sock")
+if $fixture_stop; then
+    identity=$(docker inspect --format '{{.Id}}' "$container")
+    [[ "$identity" =~ ^[0-9a-f]{64}$ ]]
+    proxy_args+=("$identity")
+fi
+python3 "$seed/dockerapi.py" "${proxy_args[@]}" &
 proxy=$!
 trap 'kill "$proxy" 2>/dev/null || true; kill "$server" 2>/dev/null || true' EXIT
 for attempt in $(seq 1 15); do
@@ -42,9 +55,23 @@ for attempt in $(seq 1 15); do
     sleep 1
 done
 [[ $(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18081/containers/fixture-app/stop) == 403 ]]
-echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
-sleep 100
-docker stop --time 2 "$container"
+if $fixture_stop; then
+    echo 'JZEDI DOCKER STOP_LOOPBACK_READY'
+    for attempt in $(seq 1 80); do
+        if [[ $(docker inspect --format '{{.State.Running}}' "$container") == false ]]; then break; fi
+        if [[ "$attempt" == 80 ]]; then
+            echo 'JZEDI DOCKER STOP_NOT_OBSERVED'
+            exit 1
+        fi
+        sleep 1
+    done
+    echo 'JZEDI DOCKER PLUGIN_STOP_OBSERVED'
+    sleep 12
+else
+    echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
+    sleep 100
+    docker stop --time 2 "$container"
+fi
 docker rm "$container"
 [[ -z $(docker ps --all --filter "name=^/${container}$" --format '{{.Names}}') ]]
 echo 'JZEDI DOCKER LIVE_REPLAY_CONTAINER_REMOVED'
