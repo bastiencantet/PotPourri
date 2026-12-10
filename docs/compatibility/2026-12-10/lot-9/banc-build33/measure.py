@@ -11,7 +11,10 @@ import time
 
 jzedi, potpourri, worker, lab, inventory, java_home, yaml, host, key_promoter, plantuml, checkstyle = map(Path, sys.argv[1:])
 build = os.environ.get('POTPOURRI_PERF_BUILD', '33')
-dart_archive = os.environ.get('POTPOURRI_PERF_DART_ARCHIVE')
+extra_archives = {
+    'dart': os.environ.get('POTPOURRI_PERF_DART_ARCHIVE'),
+    'flutter-inspector': os.environ.get('POTPOURRI_PERF_FLUTTER_ARCHIVE'),
+}
 if not re.fullmatch(r'[0-9]+', build):
     raise ValueError('POTPOURRI_PERF_BUILD must be a build number')
 
@@ -133,15 +136,17 @@ for run in range(1, 4):
                 pids['checkstyle'] = wait_for_pid(scratch, 'checkstyle', check)
                 measure(f'{run}/5', pids)
                 measured = [docker, kube, key, plant, check]
-                if dart_archive:
-                    with (scratch / 'dart.log').open('wb') as dart_log:
-                        dart = subprocess.Popen([sys.executable, '-B', worker, 'dart', potpourri, scratch,
-                            dart_archive, inventory, host, lab / 'lab/runtime', java_home],
-                            stdout=dart_log, stderr=dart_log, start_new_session=True)
-                    tasks.append(dart)
-                    measured.append(dart)
-                    pids['dart'] = wait_for_pid(scratch, 'dart', dart)
-                    measure(f'{run}/6', pids)
+                for kind, archive in extra_archives.items():
+                    if not archive:
+                        continue
+                    with (scratch / f'{kind}.log').open('wb') as log:
+                        process = subprocess.Popen([sys.executable, '-B', worker, kind, potpourri, scratch,
+                            archive, inventory, host, lab / 'lab/runtime', java_home],
+                            stdout=log, stderr=log, start_new_session=True)
+                    tasks.append(process)
+                    measured.append(process)
+                    pids[kind] = wait_for_pid(scratch, kind, process)
+                    measure(f'{run}/{len(measured)}', pids)
                 measure_heap(run, scratch, pids)
                 (scratch / 'release').touch()
                 for process in measured:

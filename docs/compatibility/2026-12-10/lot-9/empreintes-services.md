@@ -117,3 +117,22 @@ Le banc ajoute Dart Analysis après l’ouverture des cinq autres fenêtres, pui
 Les [empreintes par processus](empreintes-services-build37.csv) conservent 21 points de mesure. Le [tas OpenJ9](heap-build37.csv) et les [compteurs du runtime](native-build37.csv) conservent 18 échantillons chacun. Les workers sont pilotés par le banc. La mesure de dix plugins hétérogènes et des JVM gérées par l’interface de Jzedi reste ouverte.
 
 Pour activer Dart Analysis, préfixer la commande de mesure par `POTPOURRI_PERF_BUILD=37 POTPOURRI_PERF_DART_ARCHIVE="$DART_ZIP"` et fournir l’exécutable correspondant ainsi que le JAR extrait du build 37.
+
+## Sept plugins actifs avec le build 39
+
+Le banc ajoute Flutter Inspector après les six autres extensions. Le septième relevé exige l’écran **No running applications**. Les trois profils vierges lancent l’exécutable de développement Jzedi `7417e1c62d`. Les sept JVM confinées chargent le JAR extrait du ZIP build 39, issu de PotPourri `2623a1e`. Les sept scénarios terminent leurs vérifications après le relevé.
+
+| Plugins actifs | RSS médian cumulé | Somme médiane des empreintes physiques | Valeurs extrêmes de la somme physique |
+|---|---:|---:|---:|
+| 0 | 276,03 Mio | 172,5 Mio | 41,3–172,6 Mio |
+| 1 | 450,92 Mio | 273,3 Mio | 272,9–275,3 Mio |
+| 2 | 524,91 Mio | 362,5 Mio | 361,7–364,3 Mio |
+| 3 | 603,41 Mio | 404,5 Mio | 404,4–405,8 Mio |
+| 4 | 670,80 Mio | 454,5 Mio | 454,4–455,7 Mio |
+| 5 | 707,28 Mio | 510,2 Mio | 509,2–510,6 Mio |
+| 6 | 683,02 Mio | 546,6 Mio | 546,4–547,7 Mio |
+| 7 | 662,81 Mio | 582,8 Mio | 582,2–584,3 Mio |
+
+Les [empreintes par processus](empreintes-services-build39.csv) conservent 24 points, le [tas OpenJ9](heap-build39.csv) et les [compteurs du runtime](native-build39.csv) en conservent 21 chacun. Le banc pilote encore les sept JVM. La mesure de dix plugins et des JVM gérées par l’interface de Jzedi reste ouverte.
+
+Pour reproduire le relevé, préfixer la commande de mesure par `POTPOURRI_PERF_BUILD=39 POTPOURRI_PERF_DART_ARCHIVE="$DART_ZIP" POTPOURRI_PERF_FLUTTER_ARCHIVE="$FLUTTER_ZIP"` et fournir l’exécutable correspondant ainsi que le JAR du build 39.

@@ -19,8 +19,16 @@ marker = {'docker': b'fixture-log-line', 'kubernetes': b'fixture-worker',
           'key-promoter': '☑ Snooze Notifications'.encode(),
           'plantuml': b'Show Border Around Links',
           'checkstyle': '☐ Display Warnings'.encode(),
-          'dart': '☐ Group by Severity'.encode()}[kind]
+          'dart': '☐ Group by Severity'.encode(),
+          'flutter-inspector': b'No running applications'}[kind]
 scenario = 'logs' if kind == 'docker' else 'workloads'
+window_names = {
+    'key-promoter': 'Key Promoter X',
+    'plantuml': 'PlantUML',
+    'checkstyle': 'CheckStyle',
+    'dart': 'Dart Analysis',
+    'flutter-inspector': 'Flutter Inspector',
+}
 
 
 def instrument_command(directory, scratch, java, base, **kwargs):
@@ -65,10 +73,9 @@ args = SimpleNamespace(archive=archive, inventory=inventory, host=host, runtime=
                        yaml=extra[0] if extra else None, disposable_guest_port=None)
 with tempfile.TemporaryDirectory(prefix=f'pp-measure-{kind}-', dir='/private/tmp') as directory:
     directory = Path(directory)
-    if kind in ("key-promoter", "plantuml", "checkstyle", "dart"):
+    if kind in window_names:
         from plugin_window_fixture import stage
-        window_name = {"key-promoter": "Key Promoter X", "plantuml": "PlantUML", "checkstyle": "CheckStyle", "dart": "Dart Analysis"}[kind]
-        scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_name)
+        scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_names[kind])
         env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
         with subprocess.Popen(instrument_command(directory, scratch, java, base), cwd=scratch, env=env,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
