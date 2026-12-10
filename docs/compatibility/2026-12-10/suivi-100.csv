@@ -7,7 +7,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 6,13710,Chinese (Simplified) Language Pack / 中文语言包,232.322,575323,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 7,26104,"Junie, the AI coding agent by JetBrains",263.2144.30,1223531,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 8,6954,Kotlin,263.8311.190-IJ,1231879,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
-9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les ports et les volumes puis les actions sur une ressource jetable,partiel,macOS ARM64 OpenJ9 25 socket Docker simulée,lot-8/services.md
+9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les erreurs et les actions sur une ressource jetable,partiel,macOS ARM64 OpenJ9 25 socket Docker simulée,lot-8/services.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 11,6351,Dart,512.0.0,1234456,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 12,13115,GitHub,263.8311.30,1224622,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
@@ -23,7 +23,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 22,164,IdeaVim,2.49.1,1225302,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 23,26071,MCP Server,263.8311.121,1230369,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 24,8195,Toml,263.7307.112,1207391,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier les charges de travail et les journaux après sélection du namespace,partiel,macOS ARM64 OpenJ9 25 API loopback et kubectl simulé,lot-8/services.md
+25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier les journaux du pod et les événements du namespace,partiel,macOS ARM64 OpenJ9 25 API loopback et kubectl simulé,lot-8/services.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,

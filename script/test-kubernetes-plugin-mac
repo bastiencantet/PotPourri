@@ -25,6 +25,13 @@ NAMESPACE_RESOURCE = {"apiVersion": "v1", "kind": "Namespace",
                       "status": {"phase": "Active"}}
 NAMESPACE_LIST = {"apiVersion": "v1", "kind": "NamespaceList", "items": [NAMESPACE_RESOURCE],
                   "metadata": {"resourceVersion": "1"}}
+POD = "fixture-worker"
+POD_RESOURCE = {"apiVersion": "v1", "kind": "Pod",
+                "metadata": {"name": POD, "namespace": NAMESPACE, "uid": "fixture-pod", "resourceVersion": "1"},
+                "spec": {"containers": [{"name": "fixture-container", "image": "fixture-image"}]},
+                "status": {"phase": "Running"}}
+POD_LIST = {"apiVersion": "v1", "kind": "PodList", "items": [POD_RESOURCE],
+            "metadata": {"resourceVersion": "1"}}
 CONFIG = {
     "apiVersion": "v1",
     "kind": "Config",
@@ -88,6 +95,11 @@ int main(int argc, char **argv) {
             if (record("get namespace --output=json\n")) return 3;
             return copy_response("namespaces.json");
         }
+        if (argc == 9 && !strcmp(argv[5], "get") && !strcmp(argv[6], "pod") &&
+            !strcmp(argv[7], "--output=json") && !strcmp(argv[8], "--namespace=fixture-space")) {
+            if (record("get pod --output=json\n")) return 3;
+            return copy_response("pods.json");
+        }
     }
     FILE *unexpected = fopen("unexpected-calls", "a");
     if (unexpected) {
@@ -140,7 +152,9 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
         elif path == "/api/v1":
             result = {"kind": "APIResourceList", "groupVersion": "v1", "resources": [
                 {"name": "namespaces", "kind": "Namespace", "namespaced": False,
-                 "verbs": ["get", "list"]},
+                 "verbs": ["get", "list", "watch"]},
+                {"name": "pods", "kind": "Pod", "namespaced": True,
+                 "verbs": ["get", "list", "watch"]},
             ]}
         elif path == "/apis/apps/v1":
             result = {"kind": "APIResourceList", "groupVersion": "apps/v1", "resources": []}
@@ -152,6 +166,12 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = NAMESPACE_LIST
         elif path == f"/api/v1/namespaces/{NAMESPACE}":
             result = NAMESPACE_RESOURCE
+        elif path == f"/api/v1/namespaces/{NAMESPACE}/pods":
+            if parse_qs(request.query).get("watch") == ["true"]:
+                self.server.requests.add(path + "?watch=true")
+                self.reply({"type": "ADDED", "object": POD_RESOURCE}, newline=True)
+                return
+            result = POD_LIST
         elif path in ("/healthz", "/livez", "/readyz"):
             result = {"status": "ok"}
         else:
@@ -260,7 +280,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario == "namespace":
+    if scenario in ("namespace", "workloads"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -285,10 +305,28 @@ def exercise(worker, initial, scratch, scenario):
         apply = next((index for kind, index, _, label in controls if kind == 5 and label == "Select"), None)
         if apply is not None:
             controls = rows(send(worker, apply))
-        await_rows(worker, controls, "the selected namespace in Services",
-                   lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
-                                       for kind, _, depth, label in current))
+        controls = await_rows(worker, controls, "the selected namespace in Services",
+                              lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
+                                                  for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
+    if scenario == "workloads":
+        def branch(current, name):
+            return next((index for kind, index, _, label in current
+                         if kind == 13 and label == name), None)
+
+        if branch(controls, "Workloads") is None:
+            context = next(index for kind, index, depth, label in controls
+                           if kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label)
+            controls = rows(send(worker, context))
+        controls = await_rows(worker, controls, "the Workloads branch",
+                              lambda current: branch(current, "Workloads") is not None)
+        controls = rows(send(worker, branch(controls, "Workloads")))
+        controls = await_rows(worker, controls, "the Pod branch",
+                              lambda current: branch(current, "Pod") is not None)
+        controls = rows(send(worker, branch(controls, "Pod")))
+        await_rows(worker, controls, "the fixture pod in Services",
+                   lambda current: any(kind in (13, 14) and POD in label for kind, _, _, label in current))
+        print("The fixture pod is visible under Workloads", flush=True)
     if send(worker, -2) != b"":
         raise RuntimeError("Session did not close cleanly")
 
@@ -338,11 +376,13 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario == "namespace":
+    if args.scenario in ("namespace", "workloads"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             (scratch / "proxy-port").write_text(str(server.server_port))
             (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
+            if args.scenario == "workloads":
+                (scratch / "pods.json").write_text(json.dumps(POD_LIST))
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 replay(args, directory, scratch, java, base, initial, kubectl, config, server.server_port)
@@ -352,6 +392,8 @@ def run(args, directory):
             finally:
                 server.shutdown()
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
+            if args.scenario == "workloads":
+                expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
             if not expected <= server.requests:
                 raise RuntimeError(f"Missing requests to the fixture: {sorted(expected - server.requests)}")
     else:
@@ -380,6 +422,8 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     expected_calls = {"config view --raw"}
     if api_port is not None:
         expected_calls.update(("proxy --port=0", "get namespace --output=json"))
+    if args.scenario == "workloads":
+        expected_calls.add("get pod --output=json")
     if set(calls) != expected_calls:
         raise RuntimeError(f"Unexpected kubectl calls: {calls}")
 
@@ -388,7 +432,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 

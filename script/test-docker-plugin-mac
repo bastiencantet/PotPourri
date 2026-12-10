@@ -42,8 +42,11 @@ class Engine(http.server.BaseHTTPRequestHandler):
         elif path == f"containers/{CONTAINER_ID}/json":
             result = {"Id": CONTAINER_ID, "Name": "/fixture-app", "Config": {"Image": "fixture-image",
                       "Labels": {}, "Env": [f"FIXTURE_DETAIL={DETAIL_MARKER}"], "Tty": False}, "Image": "sha256:" + "b" * 64,
-                      "State": {"Status": "running", "Running": True}, "HostConfig": {},
-                      "NetworkSettings": {"Networks": {}, "Ports": {}}, "Mounts": []}
+                      "State": {"Status": "running", "Running": True},
+                      "HostConfig": {"Binds": ["/fixture/source:/fixture/target:ro"]},
+                      "NetworkSettings": {"Networks": {}, "Ports": {
+                          "8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]}},
+                      "Mounts": []}
         elif path == f"containers/{CONTAINER_ID}/logs":
             line = (LOG_MARKER + "\n").encode()
             result = struct.pack(">B3xI", 1, len(line)) + line
@@ -119,8 +122,13 @@ def exercise(worker, initial, scenario):
         return any(kind in (1, 2, 5, 6) and text in label for kind, _, label in rows)
 
     def inspected_environment_visible(rows):
-        return any(kind in (1, 2, 5, 6) and label.replace(" ", "") == f"FIXTURE_DETAIL={DETAIL_MARKER}"
-                   for kind, _, label in rows)
+        rendered_environment = any(kind in (1, 2, 5, 6) and label.replace(" ", "") == f"FIXTURE_DETAIL={DETAIL_MARKER}"
+                                   for kind, _, label in rows)
+        rendered_ports = any(kind in (1, 2, 5, 6) and "18080" in label and "8080" in label
+                             for kind, _, label in rows)
+        rendered_volume = any(kind in (1, 2, 5, 6) and "/fixture/source" in label and "/fixture/target" in label
+                              for kind, _, label in rows)
+        return rendered_environment and rendered_ports and rendered_volume
 
     def poll(_):
         return send(-3)
