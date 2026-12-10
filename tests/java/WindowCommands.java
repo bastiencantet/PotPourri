@@ -21,8 +21,16 @@ public class WindowCommands {
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
             if (args[0].equals("wait")) Thread.sleep(30000);
-            System.out.print("one 😀");
-            System.err.print("two");
+            if (args[0].equals("ansi")) {
+                System.out.print("one \u001b[");
+                System.out.flush();
+                Thread.sleep(100);
+                System.err.print("two");
+                System.out.print("32m😀\u001b[0m");
+            } else {
+                System.out.print("one 😀");
+                System.err.print("two");
+            }
             System.exit(7);
         }
         var result = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, continuation) -> {
@@ -63,11 +71,42 @@ public class WindowCommands {
             return StepsKt.forEachWithProgress(List.of(1, 2, 3), collect, continuation);
         });
         assert visited.equals(List.of(1, 2, 3));
+        checkProcessOutput(new OSProcessHandler(fixture("output")));
+        checkProcessOutput(new ColoredProcessHandler(fixture("ansi")));
+        var application = ApplicationManager.getApplication();
+        var caller = Thread.currentThread().getContextClassLoader();
+        var marker = new AtomicInteger();
+        application.executeOnPooledThread(() -> {
+            assert Thread.currentThread().getContextClassLoader() == caller;
+            assert !javax.swing.SwingUtilities.isEventDispatchThread();
+            marker.incrementAndGet();
+        }).get(5, TimeUnit.SECONDS);
+        assert marker.get() == 1;
+        var started = new CountDownLatch(2);
+        var stop = new CountDownLatch(1);
+        Callable<Void> hold = () -> {
+            started.countDown();
+            stop.await();
+            return null;
+        };
+        application.executeOnPooledThread(hold);
+        application.executeOnPooledThread(hold);
+        assert started.await(5, TimeUnit.SECONDS);
+        var queued = application.executeOnPooledThread(() -> { throw new AssertionError("Closed pool ran queued task"); });
+        var waiting = fixture("wait").createProcess();
+        try {
+            ApplicationManager.release(WindowCommands.class.getClassLoader());
+            assert queued.isCancelled();
+            assert waiting.waitFor(4, TimeUnit.SECONDS);
+        } finally { waiting.destroyForcibly(); }
+        System.out.println("Progress and process checks passed");
+    }
+
+    private static void checkProcessOutput(ProcessHandler handler) throws Exception {
         var done = new CountDownLatch(1);
         var starts = new AtomicInteger();
         var out = new StringBuilder();
         var err = new StringBuilder();
-        var handler = new OSProcessHandler(fixture("output"));
         handler.addProcessListener(new ProcessListener() {
             public void startNotified(ProcessEvent event) { starts.incrementAndGet(); }
             public void onTextAvailable(ProcessEvent event, Key<?> key) {
@@ -83,11 +122,5 @@ public class WindowCommands {
         assert done.await(8, TimeUnit.SECONDS);
         assert starts.get() == 1 && handler.isProcessTerminated();
         assert out.toString().equals("one 😀") && err.toString().equals("two");
-        var waiting = fixture("wait").createProcess();
-        try {
-            ApplicationManager.release(WindowCommands.class.getClassLoader());
-            assert waiting.waitFor(4, TimeUnit.SECONDS);
-        } finally { waiting.destroyForcibly(); }
-        System.out.println("Progress and process checks passed");
     }
 }
