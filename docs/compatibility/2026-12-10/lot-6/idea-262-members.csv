@@ -1,0 +1,9 @@
+build,class,kind,name,descriptor,status,class_jars,member_jars_and_flags
+262.12573.28,com.intellij.openapi.actionSystem.ActionToolbar,field,DEFAULT_MINIMUM_BUTTON_SIZE,Ljava/awt/Dimension;,declared,lib/intellij.platform.editor.ui.jar,lib/intellij.platform.editor.ui.jar:0x0019
+262.12573.28,com.intellij.openapi.actionSystem.Presentation,method,clone,()Lcom/intellij/openapi/actionSystem/Presentation;,declared,lib/intellij.platform.editor.ui.jar,lib/intellij.platform.editor.ui.jar:0x0001
+262.12573.28,com.intellij.openapi.actionSystem.impl.ActionButton,method,<init>,(Lcom/intellij/openapi/actionSystem/AnAction;Lcom/intellij/openapi/actionSystem/Presentation;Ljava/lang/String;Ljava/awt/Dimension;)V,declared,lib/intellij.platform.ide.impl.jar,lib/intellij.platform.ide.impl.jar:0x0001
+262.12573.28,com.intellij.openapi.ui.DialogWrapper,method,setOKButtonText,(Ljava/lang/String;)V,declared,lib/intellij.platform.ide.jar,lib/intellij.platform.ide.jar:0x0014
+262.12573.28,com.intellij.ui.FilteringTree,method,getRoot,()Ljavax/swing/tree/DefaultMutableTreeNode;,declared,lib/intellij.platform.ide.impl.jar,lib/intellij.platform.ide.impl.jar:0x0001
+262.12573.28,com.intellij.ui.scale.JBUIScale,method,scale,(I)I,declared,lib/intellij.platform.util.ui.jar,lib/intellij.platform.util.ui.jar:0x0019
+262.12573.28,com.intellij.ui.util.UiSizeUtilKt,method,getMinimumWidth,(Ljavax/swing/JComponent;)I,declared,lib/intellij.platform.ide.impl.jar,lib/intellij.platform.ide.impl.jar:0x0019
+262.12573.28,com.intellij.util.ui.tree.TreeModelAdapter,method,<init>,()V,declared,lib/intellij.platform.util.ui.jar,lib/intellij.platform.util.ui.jar:0x0001

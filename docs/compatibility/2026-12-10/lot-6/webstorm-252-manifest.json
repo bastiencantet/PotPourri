@@ -1,0 +1,6337 @@
+{
+  "schema_version": 1,
+  "product": {
+    "name": "WebStorm",
+    "version": "2025.2.5",
+    "buildNumber": "252.28238.10",
+    "productCode": "WS",
+    "launch": [
+      {
+        "os": "macOS",
+        "arch": "aarch64",
+        "javaExecutablePath": "../jbr/Contents/Home/bin/java"
+      }
+    ]
+  },
+  "jars": [
+    {
+      "path": "jbr/Contents/Home/lib/jrt-fs.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [],
+      "size": 110119,
+      "sha256": "32fbe6e088517369761863e48d7e1bc2437324d33c7051bf947ca6e2c32bd9a6"
+    },
+    {
+      "path": "lib/annotations.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 49376,
+      "sha256": "5562f3a195200e6c60f0715ff1b578a5aa7f061071cd7955c7c0a9ccf1a9fb69"
+    },
+    {
+      "path": "lib/app-client.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 243425152,
+      "sha256": "0c84ce46f53f7a74434a5d49be57ccaba2926a14b629243b7d08fb30b9c6dd38"
+    },
+    {
+      "path": "lib/app.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 49351908,
+      "sha256": "fce99fa7dc2e014f1b9260b1eae1308a025d1ad37a31cc1acbfe31304af7ffdd"
+    },
+    {
+      "path": "lib/bouncy-castle.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 17193636,
+      "sha256": "cefef94b35315f4b94c2653a99e38c94ca8b312a59dd61b0d5e956839fa858b9"
+    },
+    {
+      "path": "lib/eclipse.lsp4j.debug.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 1163519,
+      "sha256": "ba03f91f11823e337d5d62d63f744c7414df10410f07f26e7c9b059eff33c37f"
+    },
+    {
+      "path": "lib/eclipse.lsp4j.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 2891035,
+      "sha256": "cf37e0559f7ec79d1021fbab01d4320acba002fd13212ae3509bbd5f0511d590"
+    },
+    {
+      "path": "lib/eclipse.lsp4j.jsonrpc.debug.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 46105,
+      "sha256": "81b435d88db5c91d7f99890b0ab1b74feeb2b60d4979d5407db1193c98418651"
+    },
+    {
+      "path": "lib/eclipse.lsp4j.jsonrpc.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 290900,
+      "sha256": "4cdaea302455657088a09d13ee3288da52d60c1c4fe59cdd3aa73fa082afabdf"
+    },
+    {
+      "path": "lib/ext/platform-main.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [],
+      "size": 2201,
+      "sha256": "9611504691174658f8b22e7b869bc27167eac370f0a9f096f9cb15154e05895f"
+    },
+    {
+      "path": "lib/external-system-rt.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 54213,
+      "sha256": "ad7cb258b57a95352df9c72a619d5f1d04f59af79d4ffbd340331062b47c7d8f"
+    },
+    {
+      "path": "lib/externalProcess-rt.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 22292,
+      "sha256": "e23cff3e406f21ed1204c5b494bf6525ce8208f86f9bf42f974dad5a8150175b"
+    },
+    {
+      "path": "lib/forms_rt.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 62433,
+      "sha256": "684b0739a8804e63cb20b10bcbdae0fdbdd33f5e27f912968bb7fc2ed1f5ac41"
+    },
+    {
+      "path": "lib/frontend-split/frontend-split-customization.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [],
+      "size": 972,
+      "sha256": "b52ea36cbe580e5aa3fe77e0eaa41cfe304c57c08b6e8daa240160dd303c7279"
+    },
+    {
+      "path": "lib/frontend-split/frontend-split.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [],
+      "size": 989,
+      "sha256": "d72b7922a3c9a3123cd32cb7456a5fea3d82d153513423e05df2e4feb6fcca5c"
+    },
+    {
+      "path": "lib/groovy.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 24215182,
+      "sha256": "1852ef41246d956e86ae31d3bb86c23b6ffb1f3a2cd087648d660613e036a241"
+    },
+    {
+      "path": "lib/javax.activation.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 126423,
+      "sha256": "7b5a31f314d36c1947a3e5ec4920b1089f1379be233328ad370417d9bc0a5a91"
+    },
+    {
+      "path": "lib/javax.annotation-api.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 33507,
+      "sha256": "bb0649cbba933bb8d17b89959a0f31e56f517dceb5692e874bd8799f47f47c87"
+    },
+    {
+      "path": "lib/jaxb-api.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 245185,
+      "sha256": "431234cd576b8fcc786abb5c8c353323acd89d49794e765cd3cec56ba5470746"
+    },
+    {
+      "path": "lib/jaxb-runtime.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 2653828,
+      "sha256": "0753000a70980825e0d64d6bba10305de282f134a3bf0a549d28f39741816e15"
+    },
+    {
+      "path": "lib/jps-model.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 1339023,
+      "sha256": "576854169900e698952d6e5e74a384b1ca6ccf213856324ab546275f7103ad95"
+    },
+    {
+      "path": "lib/jsch-agent.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 60419,
+      "sha256": "48fa4bf3f98a6804ddfb1d34854a56931452b3aeb37cd7729fef47c1df49346f"
+    },
+    {
+      "path": "lib/kotlinx-coroutines-slf4j-1.10.1-intellij.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 6733,
+      "sha256": "c9235db6d7dd4fe71b27fdc9d7d82ef8eb9168b1105e817edce569922fe6e7c9"
+    },
+    {
+      "path": "lib/lib-client.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 112478346,
+      "sha256": "f7d9fcb8deb0771a6fe20a3784304e14e8603e5eb166f404ba303286057512a1"
+    },
+    {
+      "path": "lib/lib.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 12378003,
+      "sha256": "3f6f74464071ef737adcc8812fcf2d09aded8f43b81f183b0c7f51aff93d6ec0"
+    },
+    {
+      "path": "lib/modules/intellij.charts.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.charts"
+        }
+      ],
+      "size": 29519020,
+      "sha256": "ec6a5d6727dbd035bab3b9e41ca6dedc0066719aaabf0f7434b922f83324947a"
+    },
+    {
+      "path": "lib/modules/intellij.emojipicker.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.emojipicker"
+        }
+      ],
+      "size": 10533594,
+      "sha256": "a5b975efd8cc48f8c43798bf12311faeca3dc2e154d7929acabfe84dcb6c0eb1"
+    },
+    {
+      "path": "lib/modules/intellij.grid.core.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.grid.core.impl"
+        }
+      ],
+      "size": 1797927,
+      "sha256": "26be3d234190c3186bb2570188059e3ff6568a0d78a06cededab4b328bdbae16"
+    },
+    {
+      "path": "lib/modules/intellij.grid.csv.core.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.grid.csv.core.impl"
+        }
+      ],
+      "size": 228257,
+      "sha256": "0c81b2afea7abca210a61673f9c2acfb913d9dd4b5198766a60c97e1fe70f090"
+    },
+    {
+      "path": "lib/modules/intellij.grid.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.grid.impl"
+        }
+      ],
+      "size": 4459753,
+      "sha256": "e401a9f25266e7e2a00316bdfcadc627b8694dff866d28d53b8649d9156a25d7"
+    },
+    {
+      "path": "lib/modules/intellij.grid.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.grid"
+        }
+      ],
+      "size": 7007,
+      "sha256": "d246f6a204c51e18360e1a6bf67e816aac3599ff896b20c6afe08f6161ab63f8"
+    },
+    {
+      "path": "lib/modules/intellij.grid.types.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.grid.types"
+        }
+      ],
+      "size": 27422,
+      "sha256": "7507001209c36a9b6932488793896c88cf72a8c4b2e91f7c1023913ea594324e"
+    },
+    {
+      "path": "lib/modules/intellij.ide.startup.importSettings.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.ide.startup.importSettings"
+        }
+      ],
+      "size": 30166555,
+      "sha256": "745800d88ffa824a7ac65db3f6eeade1a2831fc3cf17aba93a6c092c5308fddc"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.ai.grazie.spell.gec.engine.local.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.ai.grazie.spell.gec.engine.local"
+        }
+      ],
+      "size": 12727397,
+      "sha256": "8072f8fb5d7b7434c5921712e414dda7d0518b815e186a486618e4ecc6452c8a"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.coil.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.coil"
+        }
+      ],
+      "size": 2159303,
+      "sha256": "c162394d0d4a2f518b98fe1b7f5e4239c7a14ec77de14a8b3d8af1785e2cd107"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.compose.foundation.desktop.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.compose.foundation.desktop"
+        }
+      ],
+      "size": 32860068,
+      "sha256": "7b0e5cdb8d09d2b380cf7a2a03173f925fcc0ce99ac9d5d7fd3a26487b0c3b34"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.kotlinx.io.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.kotlinx.io"
+        }
+      ],
+      "size": 363,
+      "sha256": "52c965fc92c295abe4a2c113a5d2b26d1d0e649e4abc233dbe748f0ab749b76c"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.ktor.client.cio.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.ktor.client.cio"
+        }
+      ],
+      "size": 958788,
+      "sha256": "3c6f332b6bae2ca1cabe12e91ebf6919436e618a326d3cf6af2668e62af51c39"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.ktor.client.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.ktor.client"
+        }
+      ],
+      "size": 493328,
+      "sha256": "fc19b396b13f3be0a89412ece0c2bbd160ca54661daedcb0d144d1ce5a22ec81"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.lucene.common.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.lucene.common"
+        }
+      ],
+      "size": 13199271,
+      "sha256": "978c8b801f5103fca36519bff96856a542a8fec6dfe8be0b2d8761d89a0edfc4"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.microba.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.microba"
+        }
+      ],
+      "size": 160703,
+      "sha256": "91f328a6bed6de6601fe1d712805d1ddddfa516737bb36f9a322a1be27046a19"
+    },
+    {
+      "path": "lib/modules/intellij.libraries.skiko.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.libraries.skiko"
+        }
+      ],
+      "size": 2744522,
+      "sha256": "bc41ac3bae8abe52b10cbac418b257a0224a173ad41bec3afefe7326eb4bb482"
+    },
+    {
+      "path": "lib/modules/intellij.platform.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.backend"
+        }
+      ],
+      "size": 351,
+      "sha256": "9b7c2f0d134a9c80cb3692f3c8c57c2db78c2e626c395896690d7e2ad0a8a577"
+    },
+    {
+      "path": "lib/modules/intellij.platform.bookmarks.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.bookmarks.backend"
+        }
+      ],
+      "size": 9890,
+      "sha256": "a2182be37e18c50a0e09ebecdacdec1784292855d475b7d2e99a19e92e8b1117"
+    },
+    {
+      "path": "lib/modules/intellij.platform.bookmarks.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.bookmarks.frontend"
+        }
+      ],
+      "size": 15607,
+      "sha256": "e3be1ec0e0bff7c3443c1ae01621a3bc268973c2949d7982e8a04abb3f88e6e2"
+    },
+    {
+      "path": "lib/modules/intellij.platform.clouds.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.clouds"
+        }
+      ],
+      "size": 66546,
+      "sha256": "86616743175f9c4c8857d3cbf7b114cae37aaa48f8fe8ac3d36e5272a94c65fd"
+    },
+    {
+      "path": "lib/modules/intellij.platform.collaborationTools.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.collaborationTools"
+        }
+      ],
+      "size": 5996512,
+      "sha256": "2500a54673b343415ef030e7f569dcfab267d83a7460d1f0be789f2c770ae4fc"
+    },
+    {
+      "path": "lib/modules/intellij.platform.compose.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.compose"
+        }
+      ],
+      "size": 188049,
+      "sha256": "b9c6268b83be83e3dcfd8d17c780415133e2c030996267497ac7acdb1c101f7b"
+    },
+    {
+      "path": "lib/modules/intellij.platform.compose.markdown.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.compose.markdown"
+        }
+      ],
+      "size": 979,
+      "sha256": "bec2746550fba4e337ca57c6dce29677324a34d8173db82c475266a816f3e137"
+    },
+    {
+      "path": "lib/modules/intellij.platform.coverage.agent.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.coverage.agent"
+        }
+      ],
+      "size": 1095437,
+      "sha256": "48f2438fb13880946525705c27d88906b0b49e6ab3cd42b47a79e438f6e99fb4"
+    },
+    {
+      "path": "lib/modules/intellij.platform.coverage.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.coverage"
+        }
+      ],
+      "size": 771118,
+      "sha256": "e046123fc4f778f64351bd7e52d1dc0967c54e731a0449136ab5a37c0a05d943"
+    },
+    {
+      "path": "lib/modules/intellij.platform.dap.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.dap"
+        }
+      ],
+      "size": 1217751,
+      "sha256": "b49d4da95e3b8dee7e54e319987db8d8dabab9b179cebaf03f8f65a1d8b7766b"
+    },
+    {
+      "path": "lib/modules/intellij.platform.debugger.impl.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.debugger.impl.backend"
+        }
+      ],
+      "size": 942074,
+      "sha256": "8e2baafbd2119f2ef1abb2d04be93c56454e712edf00e769c7ba1b7a29d885c7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.debugger.impl.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.debugger.impl.frontend"
+        }
+      ],
+      "size": 1633657,
+      "sha256": "11eb65bd55bbe172a9f8c522f56a5bd3b14b44e093c1c4dc147c535b848a26f7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.diagnostic.freezeAnalyzer.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.diagnostic.freezeAnalyzer"
+        }
+      ],
+      "size": 27430,
+      "sha256": "540a8d070d4a045363c6036e255800c592eae500a25829fc11312ea63faa1ed6"
+    },
+    {
+      "path": "lib/modules/intellij.platform.diagnostic.freezes.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.diagnostic.freezes"
+        }
+      ],
+      "size": 113199,
+      "sha256": "567771f4e08ac1dd93fd0cae2718e58fc88ff873a9cd80e9276527fe7abcee2d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.diagnostic.telemetry.agent.extension.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.diagnostic.telemetry.agent.extension"
+        }
+      ],
+      "size": 26161,
+      "sha256": "6f61496da71af9802514a52bef55d04f7c36cdd457d3368000495ceffae0120f"
+    },
+    {
+      "path": "lib/modules/intellij.platform.editor.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.editor.backend"
+        }
+      ],
+      "size": 31309,
+      "sha256": "ea146e84a71275e86048b91e528eb9574e0e2555613f4c5ef95003af58f99bf7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.editor.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.editor.frontend"
+        }
+      ],
+      "size": 9764,
+      "sha256": "d2141e5bec283e238b2f10025c022ef0cd66694aa71a8c59c87ab43da4c9700c"
+    },
+    {
+      "path": "lib/modules/intellij.platform.editor.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.editor"
+        }
+      ],
+      "size": 18795,
+      "sha256": "7e7f87c4f21d62b0ee0618efe10d999eaf5372130d88aa8197ed0a4ecd4be7c6"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.dashboard.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.dashboard.backend"
+        }
+      ],
+      "size": 554,
+      "sha256": "501da2984eb605c12f265c3b4468df17913a632bd3fa7951c1ae64ef49232141"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.dashboard.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.dashboard.frontend"
+        }
+      ],
+      "size": 753,
+      "sha256": "640257a8b96c2940aa195dcfcb550d599a42e757680cd3ef685a349feb5f7e14"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.dashboard.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.dashboard"
+        }
+      ],
+      "size": 440177,
+      "sha256": "d63d293295743370fb278c2c9161ebfb23581037e62c8dfd8179dff5f318ac1e"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.impl.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.impl.backend"
+        }
+      ],
+      "size": 89090,
+      "sha256": "45d047d6ed241da5950d113b4d92411d5f3f1087bd8eca288f871d81f5349263"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.impl.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.impl.frontend"
+        }
+      ],
+      "size": 102589,
+      "sha256": "01d2673683cf7fd6f3c3598409cade676989f39c100f8b27af7cfd7d9ec97332"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.serviceView.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.serviceView.frontend"
+        }
+      ],
+      "size": 564,
+      "sha256": "8df85f92276dfd218c301b646d0dae5d598d625c0cf7ccb05e36f6b4bea2eab6"
+    },
+    {
+      "path": "lib/modules/intellij.platform.execution.serviceView.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.execution.serviceView"
+        }
+      ],
+      "size": 731114,
+      "sha256": "78720d3c020633c3f8079482bb174dc6e4e2aa5a0316489873e118def2eb3164"
+    },
+    {
+      "path": "lib/modules/intellij.platform.find.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.find.backend"
+        }
+      ],
+      "size": 42099,
+      "sha256": "3baa5290852f89630e44ef6c78c9e586ec5b97ac32327a7280e85a18a694c176"
+    },
+    {
+      "path": "lib/modules/intellij.platform.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.frontend"
+        }
+      ],
+      "size": 695,
+      "sha256": "71af5e21b2ff2c53e1cf368cb242e066d0fae929c44d0e2a905cfd2e37427cc4"
+    },
+    {
+      "path": "lib/modules/intellij.platform.ide.impl.wsl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.ide.impl.wsl"
+        }
+      ],
+      "size": 234630,
+      "sha256": "e3492b120d26628649a9c39f2db06492d2f4105811821b9d793f13bba4b7427a"
+    },
+    {
+      "path": "lib/modules/intellij.platform.ide.newUiOnboarding.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.ide.newUiOnboarding"
+        }
+      ],
+      "size": 2953747,
+      "sha256": "2918c331c246de81af07fc847ead6bcbbd66da9a741bcdeee32b79bef329dde8"
+    },
+    {
+      "path": "lib/modules/intellij.platform.identifiers.highlighting.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.identifiers.highlighting.backend"
+        }
+      ],
+      "size": 23317,
+      "sha256": "dfcc759c516302a5d5bbe6384a94a339a1efcf0d43b2c1c233f48325d9793aa4"
+    },
+    {
+      "path": "lib/modules/intellij.platform.identifiers.highlighting.shared.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.identifiers.highlighting.shared"
+        }
+      ],
+      "size": 91409,
+      "sha256": "4c9dffcc4854c8d8833e9e43da8a660a668c9e727075e8563516f8a65e5c531c"
+    },
+    {
+      "path": "lib/modules/intellij.platform.images.backend.svg.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.images.backend.svg"
+        }
+      ],
+      "size": 3402,
+      "sha256": "bdcfd3088ae2ea6ca6d483b37773c16a8ac2b55b0bbcf84b8246a6dd5e750c59"
+    },
+    {
+      "path": "lib/modules/intellij.platform.images.copyright.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.images.copyright"
+        }
+      ],
+      "size": 4174,
+      "sha256": "ea8fc1d405ebb8ede87d15c8ebb1ddf872c5bda6791019665aaf255bacb29883"
+    },
+    {
+      "path": "lib/modules/intellij.platform.inline.completion.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.inline.completion"
+        }
+      ],
+      "size": 190398,
+      "sha256": "87a5e73e479671c8c59eef647737d2f2b064af11aae014cb0b3f0edf30a8e38d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.foundation.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.foundation"
+        }
+      ],
+      "size": 937903,
+      "sha256": "52a8b68de5d85b354a660daff9e7050ba3f22deeb85260bc6a5cb5c87969f04c"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.ideLafBridge.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.ideLafBridge"
+        }
+      ],
+      "size": 627727,
+      "sha256": "588d4a53bd0b7ff070da9a365c8f54c598b68fd0c2ec6cc3b2ef5c6b5295a74d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.core.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.core"
+        }
+      ],
+      "size": 1211301,
+      "sha256": "06a59fc4096627c021cb67ca9248fc8dbe5669f16cf5b5fd887ca3302f5a470d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.extensions.autolink.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.extensions.autolink"
+        }
+      ],
+      "size": 54682,
+      "sha256": "67803f3c1101020f8d42dcc06a5b3d6109da42997fe2955365162e286c866824"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.extensions.gfmAlerts.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.extensions.gfmAlerts"
+        }
+      ],
+      "size": 157480,
+      "sha256": "f697f42c8e7403adb1786412fb268c85a37019c63b99db4346438d3713bae76c"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.extensions.gfmStrikethrough.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.extensions.gfmStrikethrough"
+        }
+      ],
+      "size": 48954,
+      "sha256": "56a0ee56c78dbdf1e2d17c1a21148e2de79e1202d1e22fc012295c659b3a2d53"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.extensions.gfmTables.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.extensions.gfmTables"
+        }
+      ],
+      "size": 151404,
+      "sha256": "9d857139cddbab07baaec4f901c57db78777ac44bb650b27a39aa01b2ea6c58b"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.extensions.images.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.extensions.images"
+        }
+      ],
+      "size": 26972,
+      "sha256": "98c3c35733c7fdef660c873a5cd05ed7f49d46a147f9eb3b0e5b0c6f1397c46a"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.markdown.ideLafBridgeStyling.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.markdown.ideLafBridgeStyling"
+        }
+      ],
+      "size": 142591,
+      "sha256": "e17e26aedb2646671f692e570e45b09761d5d0ac19f3c599403ae3b025574982"
+    },
+    {
+      "path": "lib/modules/intellij.platform.jewel.ui.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.jewel.ui"
+        }
+      ],
+      "size": 5505477,
+      "sha256": "75d1a1a557b565fb5d8bfdeb0d52126928845f9fbba9518f976a7ba3b3b79698"
+    },
+    {
+      "path": "lib/modules/intellij.platform.kernel.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.kernel.backend"
+        }
+      ],
+      "size": 82680,
+      "sha256": "9fad3d003df71629b59fc50dda3958695a3b6163d54a0e837b7f279c1e281aab"
+    },
+    {
+      "path": "lib/modules/intellij.platform.kernel.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.kernel.impl"
+        }
+      ],
+      "size": 8569,
+      "sha256": "f7125dc9c93ab7fd5a4946b0047b255d6360c06609d72a699fd9832d865336df"
+    },
+    {
+      "path": "lib/modules/intellij.platform.lang.impl.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.lang.impl.backend"
+        }
+      ],
+      "size": 12571,
+      "sha256": "838985406daf9dfbfab5157dc2e0db046a0b280325bc5d7b85206df8dd6eda95"
+    },
+    {
+      "path": "lib/modules/intellij.platform.lvcs.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.lvcs.impl"
+        }
+      ],
+      "size": 1420016,
+      "sha256": "6d13e7c88fe9f43c02aceaf18a43734b1d16f24c7705eb9d2c7e14b06308cb41"
+    },
+    {
+      "path": "lib/modules/intellij.platform.managed.cache.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.managed.cache.backend"
+        }
+      ],
+      "size": 39032,
+      "sha256": "ed09cc923a29740d8379054cc525f676cf2347f027ccc667a13c87113fcf439e"
+    },
+    {
+      "path": "lib/modules/intellij.platform.ml.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.ml.impl"
+        }
+      ],
+      "size": 822080,
+      "sha256": "17268f971a17edd8c0325dbd1446168b81fd4d91d95172e311b358ad42579d80"
+    },
+    {
+      "path": "lib/modules/intellij.platform.ml.logs.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.ml.logs"
+        }
+      ],
+      "size": 67737237,
+      "sha256": "d5a5ad206a89b8deb3b7f21510540e98175cd7727072770b5dc25929583a36cc"
+    },
+    {
+      "path": "lib/modules/intellij.platform.monolith.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.monolith"
+        }
+      ],
+      "size": 484,
+      "sha256": "83c30d1b3a983c335988838ab31b4f9ce5a7110ec40c054b4970d6e6c28eb147"
+    },
+    {
+      "path": "lib/modules/intellij.platform.navbar.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.navbar.backend"
+        }
+      ],
+      "size": 147782,
+      "sha256": "6812b584ce3756f417b019575faa0415265b2f5211b219a516966ed55c46b84b"
+    },
+    {
+      "path": "lib/modules/intellij.platform.navbar.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.navbar.frontend"
+        }
+      ],
+      "size": 558958,
+      "sha256": "8fa985e1960d1afdc7da25824f5fcded5d6089a1f02a5a09101b28aedd80538f"
+    },
+    {
+      "path": "lib/modules/intellij.platform.navbar.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.navbar"
+        }
+      ],
+      "size": 24884,
+      "sha256": "5c94ecf8533623c91d1512f3af71e61c58ef3d1dc0f2d8c1a02c0efe09db31cb"
+    },
+    {
+      "path": "lib/modules/intellij.platform.navbar.monolith.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.navbar.monolith"
+        }
+      ],
+      "size": 18495,
+      "sha256": "76189478795dedae3d0b9d3ab23b3ed480190503778679fb39998f0cd1367e75"
+    },
+    {
+      "path": "lib/modules/intellij.platform.pluginManager.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.pluginManager.backend"
+        }
+      ],
+      "size": 101099,
+      "sha256": "ce1850791b7d5e280d9910d24793e4d36550e47347652540a4f481d0aaeb0a7a"
+    },
+    {
+      "path": "lib/modules/intellij.platform.pluginManager.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.pluginManager.frontend"
+        }
+      ],
+      "size": 297283,
+      "sha256": "534eab052cbdcfed0a192154c9e8525d823cd5eda36823969ed641a83a546943"
+    },
+    {
+      "path": "lib/modules/intellij.platform.pluginManager.shared.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.pluginManager.shared"
+        }
+      ],
+      "size": 80360,
+      "sha256": "f804aad8072d5d12938326e12d41157575fefec17b1355b7259eee17e949c9b6"
+    },
+    {
+      "path": "lib/modules/intellij.platform.progress.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.progress.backend"
+        }
+      ],
+      "size": 8597,
+      "sha256": "d52a05edee02656bccce29da940c9d03a2accd5140aa663b6498936b47db7bb9"
+    },
+    {
+      "path": "lib/modules/intellij.platform.project.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.project.backend"
+        }
+      ],
+      "size": 71581,
+      "sha256": "e956fa8b8d507890ff6a3942fc57f07eb6e38c61c8dac38d23e2b29c358942fe"
+    },
+    {
+      "path": "lib/modules/intellij.platform.recentFiles.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.recentFiles.backend"
+        }
+      ],
+      "size": 205096,
+      "sha256": "f008a97c1302be496db94e7b7fd5df1f4c434419331cac00d46e8cc219c04e3a"
+    },
+    {
+      "path": "lib/modules/intellij.platform.recentFiles.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.recentFiles.frontend"
+        }
+      ],
+      "size": 452369,
+      "sha256": "e8b59ddf384f6e81f6c9fd587fa35ccd07371c589f06ef6219431062943083b1"
+    },
+    {
+      "path": "lib/modules/intellij.platform.recentFiles.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.recentFiles"
+        }
+      ],
+      "size": 230304,
+      "sha256": "01da3c26ef0556b1918d80cf2c06f25d6559e46667578531571fccb0006a6ff7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.registry.cloud.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.registry.cloud"
+        }
+      ],
+      "size": 120305,
+      "sha256": "00ba7dd05d8b4ac7f2ff0a0aae9d7afbdd51e0f13c127adfe5d7a09e0753007f"
+    },
+    {
+      "path": "lib/modules/intellij.platform.rpc.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.rpc.backend"
+        }
+      ],
+      "size": 402413,
+      "sha256": "280f9e432bcaac7afec917add0b0915ba1351007dc8767dcb01b7948f9e33438"
+    },
+    {
+      "path": "lib/modules/intellij.platform.scopes.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.scopes.backend"
+        }
+      ],
+      "size": 59197,
+      "sha256": "2bfc1f85a75ae2ba7f026a0bc9e3d0b65f2976b969e77e8b3fef331d8f28ffe7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.searchEverywhere.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.searchEverywhere.backend"
+        }
+      ],
+      "size": 388592,
+      "sha256": "b6b5e42cb0346b0b8d82d1495bb97202d92813a6cd61effb1b87a7782f7f267e"
+    },
+    {
+      "path": "lib/modules/intellij.platform.searchEverywhere.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.searchEverywhere.frontend"
+        }
+      ],
+      "size": 1417811,
+      "sha256": "99f0eb556ed506ff634341f047e066227a2bb08a56d4e5efcc25a93ee32a688f"
+    },
+    {
+      "path": "lib/modules/intellij.platform.searchEverywhere.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.searchEverywhere"
+        }
+      ],
+      "size": 846742,
+      "sha256": "b567b37533805ac497cd943961b89c31244ebd67875b660933af13ee2ce6fbc6"
+    },
+    {
+      "path": "lib/modules/intellij.platform.settings.local.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.settings.local"
+        }
+      ],
+      "size": 287763,
+      "sha256": "6bdf7a1f1fb49e50a63dba13370432a9db81f98df662a980a324d03ccbcdbe96"
+    },
+    {
+      "path": "lib/modules/intellij.platform.smRunner.vcs.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.smRunner.vcs"
+        }
+      ],
+      "size": 129561,
+      "sha256": "3ce77907f72c4dccac7a2837eefafe671417b472e262901e3ccd8dea71d1931d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.tasks.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.tasks.impl"
+        }
+      ],
+      "size": 226114,
+      "sha256": "d00c07c834c74af3efff8a9759293f5473c22ee023beddcf26f9c2650b0bed68"
+    },
+    {
+      "path": "lib/modules/intellij.platform.tasks.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.tasks"
+        }
+      ],
+      "size": 63401,
+      "sha256": "01038073317acaf4b3758ce199b083ebbae3fb23af5e7c41a743afcc6f10dbf3"
+    },
+    {
+      "path": "lib/modules/intellij.platform.tips.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.tips"
+        }
+      ],
+      "size": 379103,
+      "sha256": "9488e8f2f1350c570c52951a1f615d6474a295803ddbe285c11ff86911cc41d0"
+    },
+    {
+      "path": "lib/modules/intellij.platform.trialPromotion.common.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.trialPromotion.common"
+        }
+      ],
+      "size": 205758,
+      "sha256": "b4454c6be4ca2e961e3ec659dbd93f13f17580e1f507a7a43baa3d55c1453d5e"
+    },
+    {
+      "path": "lib/modules/intellij.platform.trialPromotion.idesWithoutFreeTier.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.trialPromotion.idesWithoutFreeTier"
+        }
+      ],
+      "size": 43625,
+      "sha256": "1f945d27734175a0c580ba919e9819dd291b386dfe745318aac6983fd2f32dcb"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.dvcs.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.dvcs.impl"
+        }
+      ],
+      "size": 1107148,
+      "sha256": "0003703448804626a06ca03abbf00ab71bdd7afa1a889c819b24b1119aa4e0f5"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.dvcs.impl.shared.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.dvcs.impl.shared"
+        }
+      ],
+      "size": 96994,
+      "sha256": "b03e632cc9fa8ea67ca79285d8c496d90754caa5858337abfb4fea5fc3e8eec2"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.backend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.backend"
+        }
+      ],
+      "size": 354603,
+      "sha256": "973b0f67a882dc6ac218458fc38361dd4d3e8aea5639a68b7d09c713c7644080"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.exec.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.exec"
+        }
+      ],
+      "size": 3179,
+      "sha256": "42d5fc5bf0fcb488a1ba679b693a2e569bd88470dd2857f7b307537801609064"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.frontend.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.frontend"
+        }
+      ],
+      "size": 619538,
+      "sha256": "d313aee702a9d5c2ef21425f3a8e6447c941408f3009991f40aaa904e0d2e999"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl"
+        }
+      ],
+      "size": 14112663,
+      "sha256": "7738e82e4c904bf018a84fee3807ec365d55f59165f92967bf2e965efe8fbdb2"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.lang.actions.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.lang.actions"
+        }
+      ],
+      "size": 875,
+      "sha256": "a022d7fae82b1a1c57a1ea859cebb2c5686d3c8bdbfd39c676add1af7e8a9a0f"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.lang.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.lang"
+        }
+      ],
+      "size": 559377,
+      "sha256": "692388d379e0e4b9db1bd1a893a5d983cb7c339704e06ebc3ea430e72b82c27d"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.impl.shared.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.impl.shared"
+        }
+      ],
+      "size": 339483,
+      "sha256": "e39b1580f63db2294b3ca5efead3864c3cfd0b16270d05c239767fc9a76974b7"
+    },
+    {
+      "path": "lib/modules/intellij.platform.vcs.log.impl.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.vcs.log.impl"
+        }
+      ],
+      "size": 6194374,
+      "sha256": "5d886258e48f0c1b5d92f4d04e1ce93410bbb0f257af9c10e95c0be6050c85a3"
+    },
+    {
+      "path": "lib/modules/intellij.platform.warmup.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.platform.warmup"
+        }
+      ],
+      "size": 335514,
+      "sha256": "c7425e75b754512ba13f82667378b7b40615dc1d1680a7d71d5fa2a06ba6d083"
+    },
+    {
+      "path": "lib/modules/intellij.profiler.asyncOne.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.profiler.asyncOne"
+        }
+      ],
+      "size": 241312,
+      "sha256": "3847b98bbda77a23414144b276eceff0ff3281d91224e3504a805e12bc7291c5"
+    },
+    {
+      "path": "lib/modules/intellij.profiler.common.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.profiler.common"
+        }
+      ],
+      "size": 4657541,
+      "sha256": "4a230f701a40833c54fafdaa6cbde8d09a8b6df8d212fe08a7a051f2c17a8590"
+    },
+    {
+      "path": "lib/modules/intellij.profiler.ultimate.ideaAsyncProfiler.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.profiler.ultimate.ideaAsyncProfiler"
+        }
+      ],
+      "size": 71753,
+      "sha256": "f8f41c5ce75ec56995bc61bbf1f6d84a93720b82a675ae5b269ff618cca08a36"
+    },
+    {
+      "path": "lib/modules/intellij.rd.ide.model.generated.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.rd.ide.model.generated"
+        }
+      ],
+      "size": 19480629,
+      "sha256": "fa563fa214e784a268abda6fb6195dc241cae8e4904e6d9ed4ecaecb4b0fe540"
+    },
+    {
+      "path": "lib/modules/intellij.rd.platform.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.rd.platform"
+        }
+      ],
+      "size": 1531636,
+      "sha256": "c69662b235ef71c3c0d75e3a4df7d011c7fc06f5ad359224a2a6970c0f927ace"
+    },
+    {
+      "path": "lib/modules/intellij.rd.ui.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.rd.ui"
+        }
+      ],
+      "size": 3074948,
+      "sha256": "0a6d1f25fad8c58581f561f311e87d78604d02f3f2edd138096c45553d4ea8ec"
+    },
+    {
+      "path": "lib/modules/intellij.relaxng.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.relaxng"
+        }
+      ],
+      "size": 4652483,
+      "sha256": "878db006048021f069145253d2a771e53c48d6953a628b8dafdc5b405519e102"
+    },
+    {
+      "path": "lib/modules/intellij.settingsSync.core.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.settingsSync.core"
+        }
+      ],
+      "size": 8199545,
+      "sha256": "ed0eaba3187f5f856c06605c2ccdee54e7fb3414185030a51887bae7c7f4828f"
+    },
+    {
+      "path": "lib/modules/intellij.spellchecker.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.spellchecker"
+        }
+      ],
+      "size": 772878,
+      "sha256": "3445236c6a021fbedff13a732305872ed806df8683412bcf19f6d161d03d8768"
+    },
+    {
+      "path": "lib/modules/intellij.spellchecker.xml.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.spellchecker.xml"
+        }
+      ],
+      "size": 61600,
+      "sha256": "49218458b247dd01a3cde8057a091611e7ccaa654d51f74dabfb6d8296ba5ac0"
+    },
+    {
+      "path": "lib/modules/intellij.webstorm.customization.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.webstorm.customization"
+        }
+      ],
+      "size": 4150,
+      "sha256": "b818339f986ad7ddc646536116e97c10a8a6b2407cd3a5114e3e696fe459a7d0"
+    },
+    {
+      "path": "lib/modules/intellij.webstorm.easterEgg.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.webstorm.easterEgg"
+        }
+      ],
+      "size": 112398,
+      "sha256": "04770b21bbc9379114879afe119fc47a9d20733e223866312b878319c481c43d"
+    },
+    {
+      "path": "lib/modules/intellij.webstorm.newUiOnboarding.git.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.webstorm.newUiOnboarding.git"
+        }
+      ],
+      "size": 2446,
+      "sha256": "99bd78fb6d4529d1a051084c7d4415d52ef1f54cd834563bbd8a33bca76a92f2"
+    },
+    {
+      "path": "lib/modules/intellij.webstorm.newUiOnboarding.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.webstorm.newUiOnboarding"
+        }
+      ],
+      "size": 36545,
+      "sha256": "b1d59bea6d6c2379e0fd07830869ae278c8f7c4c6e8c301618a3c91db60c2155"
+    },
+    {
+      "path": "lib/modules/intellij.webstorm.typeEngineWidget.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "productModuleV2",
+          "name": "intellij.webstorm.typeEngineWidget"
+        }
+      ],
+      "size": 124654,
+      "sha256": "a83e756cc50a5156203c5c50d979eccbdbb639f52972b50502873eb7721c81eb"
+    },
+    {
+      "path": "lib/nio-fs.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 152002,
+      "sha256": "4736af7725a4199678358fb351f96c7d016abcebca4d66100c510232edc9a80c"
+    },
+    {
+      "path": "lib/opentelemetry.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 2669943,
+      "sha256": "869c5284d669ad21afdf19cd7d27e6642b2aa73781cf23c1b01e67020b5d7368"
+    },
+    {
+      "path": "lib/platform-loader.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 457019,
+      "sha256": "bc773a246fd25c9fd3da36f8a94861ea7d86d83abda30d8fb79a5bc81c99f485"
+    },
+    {
+      "path": "lib/product-client.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 72167,
+      "sha256": "5a3c74944e6e29fe1f9a7b0be03636c032bc92fde4ba583e105ab3b99761bab2"
+    },
+    {
+      "path": "lib/product.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 39321176,
+      "sha256": "22f861dbee3e254e843dfea6049450f0e385536b9fe6e0e7652cb35a84485c57"
+    },
+    {
+      "path": "lib/protobuf.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 5022182,
+      "sha256": "22ab2a9476536cd980bb5f3c5c5532d1d49e6b47785807e2c40e3bef175b378b"
+    },
+    {
+      "path": "lib/rd.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 5657703,
+      "sha256": "9298e9d515c72f4b8a2c81aa2053856ec83dabbbc70c525c9d15800cf58cc108"
+    },
+    {
+      "path": "lib/rhino.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 2642048,
+      "sha256": "9fde921da71e30ebc3eb1e1fcdccaa5084ee72d0b96d2eef7f0fc93ff21e010e"
+    },
+    {
+      "path": "lib/stats.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 2393253,
+      "sha256": "111bc0927d4652c7f1e3b74f6efbae9ca175d0ffce607c44b5ffe39bb5a939d0"
+    },
+    {
+      "path": "lib/trove.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 253553,
+      "sha256": "00708600c3375a61886fd5025a5e8e05d6276f2e54126b954329ace9dc20b0ae"
+    },
+    {
+      "path": "lib/util-8.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 64597505,
+      "sha256": "f05dd3cdbf464a8d46c4e13282742d594d761ca297bf5cbc6eb0b9c5665a122e"
+    },
+    {
+      "path": "lib/util.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 4450572,
+      "sha256": "6f8445d72fd2d7aa41f1448c4374ba3078282764998c256ff3f9c1f93a0245c7"
+    },
+    {
+      "path": "lib/util_rt.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij"
+        }
+      ],
+      "size": 333574,
+      "sha256": "4800097b86d9f0a54341d707246401c9c5283031c0876fc0382bcbdd2ff8c9b0"
+    },
+    {
+      "path": "modules/module-descriptors.jar",
+      "scope": "platform",
+      "plugin": null,
+      "providers": [],
+      "size": 487842,
+      "sha256": "db62b8939fbdc641588b171fb42c78f65581d09bbe946f56c0b11390c7b98819"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/aether-dependency-resolver.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 102227,
+      "sha256": "a09b0c73e57ff5c348443318bd6eb976ba495e968fd55529016324791bcbcf22"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/completion-ranking-sql.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 503414,
+      "sha256": "411673c070b8b6d324ee84205d4adc96c2a93ea08b94b9d39e88b544e1a350f8"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/database-plugin-frontend.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 63534615,
+      "sha256": "d3fbff9b3b119c3c78040ebc7a88884f10c908b9a3d917b55b343c58ca159a83"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/database-plugin.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 78137268,
+      "sha256": "3dc14993631b2b3e0f37e816029cd4cea66de9108ab4648bbd20ae47c2e7c679"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/frontend-split/database-frontend.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [],
+      "size": 3234,
+      "sha256": "2c4cf902c82dcd4f5ee87bb744322b514a11bf3dd059f8b774423accc22393d0"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/jdbc-console.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 1680875,
+      "sha256": "07ce109b3119709a2ce97b3ac3383586330fa425665338cdafe3abc5376a242b"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/jettison.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 186608,
+      "sha256": "4cf0bb1cbf8a69fc04c7d269381b3d1a908b7b4cb4b1c6ba00014d7f5463d45b"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/maven-resolver-connector-basic.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 90582,
+      "sha256": "e07db2567931223bd64bea66fa22f5a004e6ac11d56b778a9a05bf26d6e0b58a"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/maven-resolver-provider.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 4157292,
+      "sha256": "9e7975e49b9dedd5a22a773f68b07da3b5fd08d5ef5b578380a1f89e0afe0d33"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/maven-resolver-transport-file.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 24484,
+      "sha256": "8bd1f4482861749ad8fd800f7d8bdc6503f918d20299706ce63a5f0048ee0638"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/maven-resolver-transport-http.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 115966,
+      "sha256": "e0cfedb60e7bd9b577da3c7c4c448bbd6678a81e09acdd6c0aa4a9235684e57e"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/modules/intellij.database.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.database.backend.split"
+        }
+      ],
+      "size": 31698,
+      "sha256": "e4809eee3b4f05c409d092163d098105264b63ef7f9389c3cebd923e7a3400f4"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/modules/intellij.database.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.database.frontend.split"
+        }
+      ],
+      "size": 65112,
+      "sha256": "dd63a8cf8592cabe45a3bc1d4a73dc85961200ad0444c0df87ec3e181e506a0a"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/modules/intellij.database.sql.frontend.core.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.database.sql.frontend.core"
+        }
+      ],
+      "size": 1080,
+      "sha256": "a5e6ff9e2a684ae65a94d3ce82c51dfc4b0eac29554666746686c79ed07c9bba"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/modules/intellij.database.sql.frontend.impl.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.database.sql.frontend.impl"
+        }
+      ],
+      "size": 50949,
+      "sha256": "948109d24301ef727d3b9e98e80e9d077343f67176b5f84c0d8f9f845ca40f50"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/plexus-utils.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 535182,
+      "sha256": "7e07542e203e740b4be67945acd98880bc1a33a48760ee6081beae613a9b1693"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/tips-database-plugin.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 608294,
+      "sha256": "7b2b064e6ee56a00d1655a259412a30500bea22102057b4daa9297784f141806"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/unidecode.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 244330,
+      "sha256": "1aa7536df9d5f1c1d920f0b52dbaa6d1ec5d6c427074d349416be3acd3ff2828"
+    },
+    {
+      "path": "plugins/DatabaseTools/lib/xstream.jar",
+      "scope": "plugin",
+      "plugin": "DatabaseTools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.database"
+        }
+      ],
+      "size": 1499191,
+      "sha256": "fc8d2c997a3f2982af929992dc8ff52ad7cf471c1d83fed897e649300a5fcccc"
+    },
+    {
+      "path": "plugins/angular/lib/angular.jar",
+      "scope": "plugin",
+      "plugin": "angular",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "AngularJS"
+        }
+      ],
+      "size": 8357689,
+      "sha256": "ec2965ec17b6ab2c96696faa1f99e1592fc4976eb712c1b37283168eb7a76df6"
+    },
+    {
+      "path": "plugins/clouds-docker-gateway/lib/clouds-docker-gateway.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-gateway",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.docker.gateway"
+        }
+      ],
+      "size": 2739597,
+      "sha256": "a65a72788b915e0c9dbf075c134b2810cbb013fb238e5570886d056d5034a823"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/clouds-docker-impl.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Docker"
+        }
+      ],
+      "size": 12260906,
+      "sha256": "044bb462ee47639253ee939994c2eae594526a434644bf9a688b31b562c1ddda"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/com.github.docker-java-docker-java-api.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Docker"
+        }
+      ],
+      "size": 1109112,
+      "sha256": "b3b5b8113d3ea4dfab3182b1706c5d5ff030b4fcda92942514e88441998f8d8a"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/com.github.docker-java-docker-java-core.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Docker"
+        }
+      ],
+      "size": 909866,
+      "sha256": "c77854f1c713d4deb9c65ec99ab05da6d09a855e1aed8d46ce6fb5cc6f728b90"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/com.github.docker-java-docker-java-transport-httpclient5.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Docker"
+        }
+      ],
+      "size": 3822752,
+      "sha256": "1165cf8dd99fb8676dc6f666d0ccdb5fb40eb380a6042b0114420e7f5ab08970"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/com.github.docker-java-docker-java-transport.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Docker"
+        }
+      ],
+      "size": 76804,
+      "sha256": "81da6bf271b6cbd9875c94f257badd5322b32772e257a55da16aab2762a5fac6"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/modules/intellij.clouds.docker.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.clouds.docker.frontend.split"
+        }
+      ],
+      "size": 30723,
+      "sha256": "dffd3cf7f48e82521404353ea51ea738e9df768cc34fdaa5af7da09c79ec4f25"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/modules/intellij.clouds.docker.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.clouds.docker"
+        }
+      ],
+      "size": 7763474,
+      "sha256": "5f0cdb83c7f67c6453c1120f72d020473a9187a4669e4ef281ae0afbe20f82c5"
+    },
+    {
+      "path": "plugins/clouds-docker-impl/lib/modules/intellij.clouds.docker.shared.jar",
+      "scope": "plugin",
+      "plugin": "clouds-docker-impl",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.clouds.docker.shared"
+        }
+      ],
+      "size": 256438,
+      "sha256": "9b53d849e06463599cd9c538222ccca12cfa561a9ce160ed512b43736092cd4c"
+    },
+    {
+      "path": "plugins/color-scheme-all_hallows_eve/lib/color-scheme-all_hallows_eve.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-all_hallows_eve",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.all_hallows_eve.colorscheme"
+        }
+      ],
+      "size": 51881,
+      "sha256": "6d40b88ce2585bde2475634fd55d33b2a7e8a65ef59a7d36a90056a29089839d"
+    },
+    {
+      "path": "plugins/color-scheme-blackboard/lib/color-scheme-blackboard.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-blackboard",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.blackboard.colorscheme"
+        }
+      ],
+      "size": 51113,
+      "sha256": "83072f364939cae154c850c2848af5192be5e2c96e41904e474ad9dc16922573"
+    },
+    {
+      "path": "plugins/color-scheme-cobalt/lib/color-scheme-cobalt.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-cobalt",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.cobalt.colorscheme"
+        }
+      ],
+      "size": 59257,
+      "sha256": "de9cd1024d469f24718a0e8aadae4e129792f6cbb020870d4abe51b8772da6c3"
+    },
+    {
+      "path": "plugins/color-scheme-github/lib/color-scheme-github.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-github",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.github.colorscheme"
+        }
+      ],
+      "size": 56838,
+      "sha256": "93c3fad183895aa043737e9306d01df83fcf5f429a591d79a56ad4a7a5884fe7"
+    },
+    {
+      "path": "plugins/color-scheme-monokai/lib/color-scheme-monokai.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-monokai",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.monokai.colorscheme"
+        }
+      ],
+      "size": 54630,
+      "sha256": "f5b4160775bb4272611f79f31eb96ada8de3dc1ffc77d97509c5043713e5bb93"
+    },
+    {
+      "path": "plugins/color-scheme-rails_casts/lib/color-scheme-rails_casts.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-rails_casts",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.rails_casts.colorscheme"
+        }
+      ],
+      "size": 54349,
+      "sha256": "423d19758936d803c3f8ecf2a2f9be9b79b87a4f597e4840f3f232f8154b2f6f"
+    },
+    {
+      "path": "plugins/color-scheme-twilight/lib/color-scheme-twilight.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-twilight",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.twilight.colorscheme"
+        }
+      ],
+      "size": 54895,
+      "sha256": "5a32cbf6879d1f54a16244bc82ed6f71e888732ca9cbdf3b00f57916d9fa62ce"
+    },
+    {
+      "path": "plugins/color-scheme-vibrant_ink/lib/color-scheme-vibrant_ink.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-vibrant_ink",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.vibrantink.colorscheme"
+        }
+      ],
+      "size": 53602,
+      "sha256": "7cbd6b240fa846eccc5b43c9edffb104cfa589a5e02b84e26f0525a6ab763af7"
+    },
+    {
+      "path": "plugins/color-scheme-warmNeon/lib/color-scheme-warmNeon.jar",
+      "scope": "plugin",
+      "plugin": "color-scheme-warmNeon",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.warmneon.colorscheme"
+        }
+      ],
+      "size": 41602,
+      "sha256": "e2841d00aa7cfc5469117b5859043cf0880c213e32ab7796d13dcf6fb7fa01ed"
+    },
+    {
+      "path": "plugins/completionMlRanking/lib/completionMlRanking.jar",
+      "scope": "plugin",
+      "plugin": "completionMlRanking",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.completion.ml.ranking"
+        }
+      ],
+      "size": 1154255,
+      "sha256": "61250eae5c5e84313a04fd60d6551195b1ca28c4871be41a69145594c3845d44"
+    },
+    {
+      "path": "plugins/configurationScript/lib/configurationScript.jar",
+      "scope": "plugin",
+      "plugin": "configurationScript",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.configurationScript"
+        }
+      ],
+      "size": 226059,
+      "sha256": "33ba94a9144e9d642ba1b588274f61c0ae2e7d2742a6d6aede1e78383b110586"
+    },
+    {
+      "path": "plugins/copyright/lib/copyright.jar",
+      "scope": "plugin",
+      "plugin": "copyright",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.copyright"
+        }
+      ],
+      "size": 466003,
+      "sha256": "bb90e2f4e2ff9533e5bfbd84b57c97ca9eea241b0e0355f3216c2e061567d73b"
+    },
+    {
+      "path": "plugins/css-impl/lib/css-impl.jar",
+      "scope": "plugin",
+      "plugin": "css-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.css"
+        }
+      ],
+      "size": 10428475,
+      "sha256": "1b02c14e58965e83e0513cf43aa7ba0c64d63645f1540f3bdab04872172ab83f"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/backend-split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 16524184,
+      "sha256": "45b9faf90b23b257b58fd146bfbe8c1f308f73aee89b00f79eb377e5e184e433"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/bouncy-castle-pgp.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 1160427,
+      "sha256": "9a963f6c158129c51d1720c56b51938286fe5618fd3189cf386d0bfa638b75c1"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-connection-backend.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 1052027,
+      "sha256": "6c9773674cdf5708040075b8391fe1f4a9089c5d23807d5c52e261950d2b4203"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-connection-common.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 824558,
+      "sha256": "7c0f4cd79f57853abef7ae2b7a3541b07ec85f78359ab6315fdbbfac697c2eca"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-plugin-android.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 17080,
+      "sha256": "203d19db7770efab4da7aae9a255285c98ba91c300d8bea41ef368b396187b38"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-plugin-backend.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 2583604,
+      "sha256": "0445d1229962b0c7cb153b317289a185568969e0c3c9c09f15a59a654e7d07b9"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-plugin-common.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 1500624,
+      "sha256": "c6ac1ed16b76d20556ed5930eb0474ae142320b8c19d5d3a7eb5253e25b2870f"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/cwm-plugin.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 656956,
+      "sha256": "0fe2dfb3f618a02d50a7a388e9da7742afed54676a2cd9fff7f7278bdedf86c8"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/cwm-connection-frontend.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 177991,
+      "sha256": "c9e27c5b9f4d7506c75696eb40b2c4e99db68db2cc1074abdf306583fcab5cb5"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/cwm-frontend.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 522421,
+      "sha256": "9af092224f66af7909e93814c9a084d96123293208f52ec11ae1060947beb113"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/driver-frontend-split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 46126,
+      "sha256": "621c0903f0084864d211c01f06c8a292661420d6b8ed203726a8d7bea30d8a96"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/frontend-split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 17451732,
+      "sha256": "b45093876b136122af61a60dee20a8863b49f36812a3f34f5fc3ba8573e75fa2"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/markdown-frontend-split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 69895,
+      "sha256": "3952f5f6ef04d1b71e0c870e66cd24f4d0d641f600f836f1d371c8c3d333be47"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/performance-testing-frontend-split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 127423,
+      "sha256": "2c09f00676cc41e55982fe614ce5db4a70b9bdadc9f5244e765bc09a18de9587"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/frontend-split/rd-client.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 6049376,
+      "sha256": "7063b0468bcbfc5134770c18d6e9b60e317916e26cded8a2b2f24b062864dc35"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/git-protocol.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 64368,
+      "sha256": "e79403a18391c0e9fafe42f1238930d2fee29519acc2b4e9877d0b8966f61a4f"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/grpc-netty-shaded.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 25606073,
+      "sha256": "a4d06d507701edc709cc1e08fcda21b7cad695992248bcd4a8ba7568d9b076a1"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/ice4j.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 1083027,
+      "sha256": "0a7dc8ee1c3ca5d0ded36c8bc07873324980415ee5fb04c926d248069befc338"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/java-websocket.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 292542,
+      "sha256": "7e5f73600c7d88f9cd28a63f7c0c9cd64efb5490601fa6f1a26963830cbba664"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/jitsi-utils.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 325042,
+      "sha256": "477684c3f3e3b785b14ea2de5b1c56e713576be4dd3b219d35f65eed0717cb2d"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/jnaerator-runtime.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 90283,
+      "sha256": "7bcef5b513ce653221f4792647d7542965068b46e16879332aaca2ce88df5c80"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/jstun.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 148090,
+      "sha256": "f4db288e85d2352fab21bfc66b6f27bf3ff51523b349759d615ed4b8c016fefa"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.cwm.vcs.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.cwm.vcs"
+        }
+      ],
+      "size": 8417,
+      "sha256": "b6b3ec5e46bf02b7532cd1ab32d09fef107499f6b555fa4199c051edec7bdd58"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.docker.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.docker.backend.split"
+        }
+      ],
+      "size": 15156,
+      "sha256": "4d7e61512bf3a315c42851f796c2442948e2658ca0303bdba7dea15ebdaff4a5"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.java.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.java.backend.split"
+        }
+      ],
+      "size": 37913,
+      "sha256": "f7cee2825e156a8dc109546943e3a8594a91a32a04cfcd86822f0f6e571729fb"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.performanceTesting.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.performanceTesting.backend.split"
+        }
+      ],
+      "size": 5385,
+      "sha256": "3e17720b3d839aa5523c64dcd3c76f29c60bbad36eaedc7862ef1fe3968523cf"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.execution.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 1511677,
+      "sha256": "0ff49beedf8b950b48719d0e2d185175c257391a0c19149f2cdaea309a20971a"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.identifiers.highlighting.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 34632,
+      "sha256": "4be8f9206b4751813121d745caf22a6f02767577f0546966239c562ceecc7645"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.inline.completion.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.inline.completion.backend.split"
+        }
+      ],
+      "size": 172007,
+      "sha256": "9d707f467408fa7eba49c55691cdd4383c44b245fe6754ab6ca9aa2062218559"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.inline.completion.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 114170,
+      "sha256": "eacd00d99cd3914ebfb898e59445653b3261fe36f1f2fccf5414a70c25d4d036"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.inline.completion.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.inline.completion.split"
+        }
+      ],
+      "size": 689772,
+      "sha256": "305345f9d3d23bdd50b9ccfc318c8a52f3f8c78c49a8543cd0df8086484b7a8c"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.kernel.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.kernel.backend.split"
+        }
+      ],
+      "size": 54514,
+      "sha256": "e9b6ed895df7b197214276334e6db5f64e5f86b58a0185a8291f2fc7adb2ebaf"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.navbar.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.navbar.backend.split"
+        }
+      ],
+      "size": 69577,
+      "sha256": "c2237890798962300d1ca52b2846b1361e940bd28c12cdf8d770a0e680daa8d0"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.plugins.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.plugins.backend.split"
+        }
+      ],
+      "size": 146296,
+      "sha256": "3cdfda5d6bf0762833a2bfb9523f0c45b51c7278a2f61180a1277bc5f39b8547"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.plugins.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 919299,
+      "sha256": "df760e0c957e7b48d1f68b1ea28608b5584ab0f47e589dc560315c17fc468652"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.plugins.shared.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.plugins.shared.split"
+        }
+      ],
+      "size": 184420,
+      "sha256": "a189a355b6eaf9b8aa586ff9d30c2e788ea93c5373146ca9fb43e1d5a94cc0ae"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.progress.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 7177,
+      "sha256": "44c5d9ca08476ec5a599c13e74c37afb412518c9bd3bfec92261639571feae14"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.project.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 3360,
+      "sha256": "8458411fc420d9b38a7075abed1067faa28b455f4ec885a370783ede2984db07"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.rpc.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.rpc.split"
+        }
+      ],
+      "size": 538371,
+      "sha256": "e1c8fe898fc81146110bb877ca258ce0be3a8e7ab67cd34acebf174b9b6a9401"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.searchEverywhere.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 3427,
+      "sha256": "4737acef856c73f5a25b4ece3bf0a3d65fcb42f5054f8fff7c0e387a3fb44bc1"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.vcs.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.vcs.backend.split"
+        }
+      ],
+      "size": 526858,
+      "sha256": "7d9fbe9a0294b8bdd684fdac5fc5ee75f5f7ff9cc955a6c5341905664636c4bb"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.vcs.common.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.platform.vcs.common.split"
+        }
+      ],
+      "size": 10954,
+      "sha256": "a4080c544baf0875d238c1b2950d0c4da06cf87843d919ead96b9e6e9c077887"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.platform.vcs.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 492679,
+      "sha256": "c1d52761c5541e820f5b260ea0bd7cc6c6fd9545fbb5ef79790081c43b6613a6"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.station.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.station.backend.split"
+        }
+      ],
+      "size": 413722,
+      "sha256": "a99fb73f954a74771107bb7c56d5a19c50c01ddec1e8b57241a82059a71b36e3"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.terminal.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.terminal.backend.split"
+        }
+      ],
+      "size": 141383,
+      "sha256": "eb97848290ecf4ea733f1a07d49accc6537adc6ba57a4be2eba60a0385a4c5cb"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.vcs.git.backend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.git.backend.split"
+        }
+      ],
+      "size": 58906,
+      "sha256": "0c97dcde092df53f06ed7360e2c183798438ed9823d05d4dbb1ab2e49d9629eb"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.vcs.git.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 60702,
+      "sha256": "6e3cc94de0cdce272bbbdeaf89e11be8d433c209fbce8bc035d523010847074e"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/modules/intellij.xml.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [],
+      "size": 15270,
+      "sha256": "71f3d856efa66443f00e82bbdda449bc2f485e7fcaff027a0f00d1cf6dfd4304"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/quiche-jna-stubs.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 61160,
+      "sha256": "5946105be91f3d43b80bc27585a230b13416811c36e0b80f61ec7aa0a1d55821"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/remote-controller-backend.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 2649794,
+      "sha256": "130e1b85ad684c3f8781dc87021c3ea824047b845704075106ffc7327b59326c"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/remote-controller.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 448787,
+      "sha256": "a7737a9f983b93a4494121975f5088174472f21477525cbb28df4c93a7513549"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/split-connection.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 4067006,
+      "sha256": "faaa5fafdce621f80ad99fbf7232ee365c2bac732efa0870913e95f15bcb0296"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/split-protocol.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 6569968,
+      "sha256": "7463ed201ff517209dd3a997b770ce9e4cd765ed3c66030bff92559b5d1c99ab"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/split.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 2155248,
+      "sha256": "f0486f55f3ac017de6501a5dec0508d48ad7b82562225a6e5d842167e7a47999"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/tls-channel.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 145778,
+      "sha256": "f52edf1547c4af88bc6bf08d8b99b13872b1e0e7ffc192db19efc4965d5097f8"
+    },
+    {
+      "path": "plugins/cwm-plugin/lib/vcs-protocol.jar",
+      "scope": "plugin",
+      "plugin": "cwm-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.codeWithMe"
+        }
+      ],
+      "size": 673750,
+      "sha256": "0f0f48e5caec8e2100d9bcbedab3c393d62ab982211452cbe0336d4cc0abb3ac"
+    },
+    {
+      "path": "plugins/dev/lib/dev.jar",
+      "scope": "plugin",
+      "plugin": "dev",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.dev"
+        }
+      ],
+      "size": 1395341,
+      "sha256": "5fb5fc5be5b72cff407fedc3f8b88e8d4324cd92dc2dab1de97d404149179cfa"
+    },
+    {
+      "path": "plugins/editorconfig-plugin/lib/editorconfig-plugin.jar",
+      "scope": "plugin",
+      "plugin": "editorconfig-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.editorconfig.editorconfigjetbrains"
+        }
+      ],
+      "size": 27092,
+      "sha256": "f253498428cda1243ac57ab7fe900364ae7336a4b3cff2047c7165d81ad2aab3"
+    },
+    {
+      "path": "plugins/editorconfig-plugin/lib/modules/intellij.editorconfig.backend.jar",
+      "scope": "plugin",
+      "plugin": "editorconfig-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.editorconfig.backend"
+        }
+      ],
+      "size": 2703121,
+      "sha256": "6ab126fdf0df4b7e3778c4f12ad2f93136f437268681f215a8e9460490ff936e"
+    },
+    {
+      "path": "plugins/editorconfig-plugin/lib/modules/intellij.editorconfig.common.jar",
+      "scope": "plugin",
+      "plugin": "editorconfig-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.editorconfig.common"
+        }
+      ],
+      "size": 276975,
+      "sha256": "7cb2de6e7d23e8cab67a10c6762b3f9b25ade50679928bf6bf77295d0c447a0b"
+    },
+    {
+      "path": "plugins/editorconfig-plugin/lib/modules/intellij.editorconfig.frontend.jar",
+      "scope": "plugin",
+      "plugin": "editorconfig-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.editorconfig.frontend"
+        }
+      ],
+      "size": 72934,
+      "sha256": "99b78428f800973de5de5ff2755e1d6c52a074f9e083a42e8cbc2ed4a81192a9"
+    },
+    {
+      "path": "plugins/editorconfig-plugin/lib/modules/intellij.editorconfig.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "editorconfig-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.editorconfig.frontend.split"
+        }
+      ],
+      "size": 12044,
+      "sha256": "54820ed8046305c0ef2fb47a728af8f26128560e97b680b50bb1552aec2437c2"
+    },
+    {
+      "path": "plugins/ejs/lib/ejs.jar",
+      "scope": "plugin",
+      "plugin": "ejs",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.lang.ejs"
+        }
+      ],
+      "size": 229718,
+      "sha256": "effa762ec5eaa3b47e4c13eb7088181837ae7038843c796a850e4d6d06062dfd"
+    },
+    {
+      "path": "plugins/featuresTrainer/lib/assertj-swing.jar",
+      "scope": "plugin",
+      "plugin": "featuresTrainer",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "training"
+        }
+      ],
+      "size": 1786534,
+      "sha256": "bd32cc258fe88bf0dec3692680ba8067e06a57644b7c4ed61a949e7804c15bca"
+    },
+    {
+      "path": "plugins/featuresTrainer/lib/assertj.jar",
+      "scope": "plugin",
+      "plugin": "featuresTrainer",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "training"
+        }
+      ],
+      "size": 26245385,
+      "sha256": "7ef59645a060e6df4dcd71da3c4ad594121527041a4816b9fda557df60373dd5"
+    },
+    {
+      "path": "plugins/featuresTrainer/lib/featuresTrainer.jar",
+      "scope": "plugin",
+      "plugin": "featuresTrainer",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "training"
+        }
+      ],
+      "size": 4057512,
+      "sha256": "cb627fb5183fd5c867a05f467a566f03aa8c21dae9cb228816c13815bc1a5298"
+    },
+    {
+      "path": "plugins/featuresTrainer/lib/git-learning-project.jar",
+      "scope": "plugin",
+      "plugin": "featuresTrainer",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "training"
+        }
+      ],
+      "size": 657683,
+      "sha256": "1f38739fc50e13e79494ce026f4869c417ef7a7c4024a7394c6f8daa313e9874"
+    },
+    {
+      "path": "plugins/fileWatcher/lib/fileWatcher.jar",
+      "scope": "plugin",
+      "plugin": "fileWatcher",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.watcher"
+        }
+      ],
+      "size": 521683,
+      "sha256": "59ac4b2e3901295dae0a26c15a8ff0e58bf61f7c94a1e4a8ba59c0f95d8fd4eb"
+    },
+    {
+      "path": "plugins/fullLine/lib/clikt.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.completion.full.line"
+        }
+      ],
+      "size": 1427756,
+      "sha256": "910f9c6121c233c7ba2bb4b93aa6f73b1926384703852940cd7860df827b06ac"
+    },
+    {
+      "path": "plugins/fullLine/lib/fullLine.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.completion.full.line"
+        }
+      ],
+      "size": 13845617,
+      "sha256": "d44416b33b9f43492e7665b7743ce3aae20c26b4bf0a5ee019c25e243de7fa5b"
+    },
+    {
+      "path": "plugins/fullLine/lib/jgrapht.core.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.completion.full.line"
+        }
+      ],
+      "size": 3169633,
+      "sha256": "5c3079931a799176b718c9f32d5d84d46b130244880c949803a03464cdc3a15e"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.css.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.css.local"
+        }
+      ],
+      "size": 1444517,
+      "sha256": "87b146c5556456183ed3a3b6842e5e297e1e16478894b63c9623adf71e61b7fb"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.go.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.go.local"
+        }
+      ],
+      "size": 3917949,
+      "sha256": "9ddaaf5477f40f8239d6b350db1d5f29a5f3996f7146cadf61076a21e665d085"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.html.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.html.local"
+        }
+      ],
+      "size": 2072024,
+      "sha256": "11ab06711153a6ebef1ce6fa295e56f126667069e24d569994d18ef042b2de7e"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.java.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.java.local"
+        }
+      ],
+      "size": 4438949,
+      "sha256": "2c4bb7a603f064084516748515057cfb47d965474059c277b2cbf7b474441450"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.js.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.js.local"
+        }
+      ],
+      "size": 4519207,
+      "sha256": "4cf3c910ed1eef5c116d4a9ab1d0d8800bc39a02a1c407552f9a52048936802d"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.kotlin.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.kotlin.local"
+        }
+      ],
+      "size": 2563486,
+      "sha256": "e405d4ff65e61323a126e922ef4400ceb0e3a84895575ca862d2a9e28508a61a"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.local"
+        }
+      ],
+      "size": 40640424,
+      "sha256": "b65eb1091840e225dd45de74469d8fa7d3a99b51e5039e23df4446f0e96b6fc8"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.php.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.php.local"
+        }
+      ],
+      "size": 2646162,
+      "sha256": "166b3a25bdc0ffd57776d45191ac8405a01ee5f25eb5fcb04e9ed5f3cf53f23f"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.python.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.python.local"
+        }
+      ],
+      "size": 4911095,
+      "sha256": "d730fce01286a7726a771b842c9c2f99e66e418382424314b99d966a62b60cc8"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.rider.cpp.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.rider.cpp.local"
+        }
+      ],
+      "size": 4061538,
+      "sha256": "a2da5929841df6fe5c0a9b5c24bfbbe63e66af377eb06714231f79f7568ca212"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.rider.csharp.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.rider.csharp.local"
+        }
+      ],
+      "size": 4339552,
+      "sha256": "167664a74a8e781bd73d242376f1fcfe2bdc5c52ba74161fa17da257a92d40b4"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.ruby.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.ruby.local"
+        }
+      ],
+      "size": 2755367,
+      "sha256": "c3f5eef159f90e98b30b02f5c7f4ff5f142a907c680221df27d387e377f16d17"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.rust.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.rust.local"
+        }
+      ],
+      "size": 1780628,
+      "sha256": "7e750617d438324ff0e417861c9079a9bfa2343824536e766139a682c9c839c2"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.fullLine.terraform.local.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.fullLine.terraform.local"
+        }
+      ],
+      "size": 667854,
+      "sha256": "1cc0d4e9852b25233cbaba3b0fe64022360de734a74853b11d777d6c3802bfc6"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.completion.trigger.model.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.completion.trigger.model"
+        }
+      ],
+      "size": 67721004,
+      "sha256": "d6b3d09f4412cdbcd8c992e1fdddebc66682c3a47bf9087e67d9bfbb20a18d1b"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.cpp.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.cpp.completion"
+        }
+      ],
+      "size": 2240805,
+      "sha256": "e15d8be3590683b1febf32344daf10959f1fffd25d85494a838d8ff4374b2f0b"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.css.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.css.completion"
+        }
+      ],
+      "size": 935197,
+      "sha256": "1a2e20dbaf4fbd57f2ec4cbfd49c8c605b0a3f7e6df9b0693f6a48ef2ec9a21a"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.go.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.go.completion"
+        }
+      ],
+      "size": 1618931,
+      "sha256": "406832c181090f198b7cef7f6d0f469e203bef3a97c689ad01ae4a98729fbe06"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.html.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.html.completion"
+        }
+      ],
+      "size": 1085931,
+      "sha256": "91d47fed5891454604401c1833b50fb60983eef444daac4f1f5fb596cae2d355"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.java.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.java.completion"
+        }
+      ],
+      "size": 2689797,
+      "sha256": "1e5ab585a6c7a021ad0c3eb6196ee7d707eed8b44c6c01066608aaa7c16c1bbb"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.javascript.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.javascript.completion"
+        }
+      ],
+      "size": 1505985,
+      "sha256": "19a1adc65cdb149fd5124d6757946ea9d6513d8fc7d7ec415e24f4faec8143a0"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.kotlin.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.kotlin.completion"
+        }
+      ],
+      "size": 5137274,
+      "sha256": "3fdddc5e4d36cfa4173cfefc78defea9ce0c9ae50e409eb29ff7e31b293cfe37"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.php.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.php.completion"
+        }
+      ],
+      "size": 2254157,
+      "sha256": "061e18e85a72d15574fcf9d82a52ac2b2e02e2d0e7c74e6e219841b63be2574e"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.python.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.python.completion"
+        }
+      ],
+      "size": 1535672,
+      "sha256": "860c314ead056bee89cfd66e158d6e1b17518f99f56f9335abd2fcb3f232f7f4"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.rider.cpp.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.rider.cpp.completion"
+        }
+      ],
+      "size": 2248293,
+      "sha256": "1a0592b04581716d213b9c42a5b3075fe43a5828e829ec21e0254c394e4ab5d2"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.rider.csharp.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.rider.csharp.completion"
+        }
+      ],
+      "size": 1639040,
+      "sha256": "227eca99d16613ed6e39ce453e3cb1526a59e852314b9a4cde3f50d9a7b0a2fb"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.ruby.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.ruby.completion"
+        }
+      ],
+      "size": 1169172,
+      "sha256": "119e3132b89ce18e8c430b767c194c6b78d839e3b3ee85881b461600c720f83f"
+    },
+    {
+      "path": "plugins/fullLine/lib/modules/intellij.ml.llm.rust.completion.jar",
+      "scope": "plugin",
+      "plugin": "fullLine",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.ml.llm.rust.completion"
+        }
+      ],
+      "size": 2238152,
+      "sha256": "c822b70e064b946e7b172929e4307c57632d07635a5e5f0b954863d1dd0e3e97"
+    },
+    {
+      "path": "plugins/gateway-plugin/lib/gateway-plugin.jar",
+      "scope": "plugin",
+      "plugin": "gateway-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.gateway"
+        }
+      ],
+      "size": 5406361,
+      "sha256": "e5b46382d2b1e44b6685ee804b5a51bb0fad1a431dad6b4226844dcfb93cd518"
+    },
+    {
+      "path": "plugins/gateway-plugin/lib/gateway-standalone/gateway.core.jar",
+      "scope": "plugin",
+      "plugin": "gateway-plugin",
+      "providers": [],
+      "size": 5464701,
+      "sha256": "2027585f2657df4fc1cb7099b8cde94f7534aca99621c33bf3114094258cc6bf"
+    },
+    {
+      "path": "plugins/gateway-plugin/lib/gateway-standalone/gateway.jar",
+      "scope": "plugin",
+      "plugin": "gateway-plugin",
+      "providers": [],
+      "size": 1220416,
+      "sha256": "b80b83a53b7925ff623c2a16d6d18ac9182d59dc43b613674e2128e39028ff85"
+    },
+    {
+      "path": "plugins/gateway-plugin/lib/modules/intellij.gateway.terminal.jar",
+      "scope": "plugin",
+      "plugin": "gateway-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.gateway.terminal"
+        }
+      ],
+      "size": 27425,
+      "sha256": "5a2d24dc2eae3d69b97d948bbc6f80762ab1abcfcd2f232b3a461a8051747632"
+    },
+    {
+      "path": "plugins/gherkin/lib/gherkin.jar",
+      "scope": "plugin",
+      "plugin": "gherkin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "gherkin"
+        }
+      ],
+      "size": 820842,
+      "sha256": "4f29b1ad1d1fc48644b63f5b612ebd551a50c158552c0bb9dec7ad65ce6ff37e"
+    },
+    {
+      "path": "plugins/grazie/lib/com.carrotsearch-hppc.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 4985101,
+      "sha256": "a30d75cc582cdc447a316a441288143493bd8f8cfe82afc8db3945e7e2002bdc"
+    },
+    {
+      "path": "plugins/grazie/lib/com.hankcs-aho-corasick-double-array-trie.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 37694,
+      "sha256": "1d9c5dbb6e9589f58324e7343bc3a5f4d3a7985da3df8ed4aee5c22fe206eef1"
+    },
+    {
+      "path": "plugins/grazie/lib/com.vdurmont-emoji-java.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 371154,
+      "sha256": "fbd794e2493fac6ce7e9f38c030e0a21cf8b16e4d48f6f910bb7cd5b61a2cfe2"
+    },
+    {
+      "path": "plugins/grazie/lib/commons-text.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 547759,
+      "sha256": "bdb66469654732c66d697b9cbb815d3d466ba235e39491d6c0875aa6b91191e4"
+    },
+    {
+      "path": "plugins/grazie/lib/grazie.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 1649266,
+      "sha256": "32fe7315e8e89438a1fae4af6b4e4c29367911cfaedd153f9760f07873cf182d"
+    },
+    {
+      "path": "plugins/grazie/lib/grpc-core.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 2200697,
+      "sha256": "19c616a8ce6e039d993bb0275a96954644ebf1d422cdef89cca766d50b7f0f55"
+    },
+    {
+      "path": "plugins/grazie/lib/grpc-protobuf.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 8140225,
+      "sha256": "f4c62be10d45fc594bff7bb130657c780bd606cd3fb2d9e6d7a042c1daa6f5bc"
+    },
+    {
+      "path": "plugins/grazie/lib/grpc-stub.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 139020,
+      "sha256": "fcfdc351ab9589ceaadd792fabb46b229bc99c48d1903af0cb5cbd80d0b14535"
+    },
+    {
+      "path": "plugins/grazie/lib/javax.measure-unit-api.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 62724,
+      "sha256": "17985b81351c6c8ecdb1cad6644ac9604923812a00949249ef403c6a64a071d3"
+    },
+    {
+      "path": "plugins/grazie/lib/net.loomchild-segment.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 182051,
+      "sha256": "7f96a216386578e2803ed4413e1bc446bc493a8dbdfa26b4b123fbad11acb2c8"
+    },
+    {
+      "path": "plugins/grazie/lib/org.carrot2-morfologik-fsa-builders.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 55358,
+      "sha256": "0d5fd889404871ae50bd71d62871e82959996fc127ef8017595cdc30ffe820e4"
+    },
+    {
+      "path": "plugins/grazie/lib/org.carrot2-morfologik-fsa.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 33552,
+      "sha256": "aad7f421ee56932f68207fc2f1961b361f0195681e59285744837b8ad645bc16"
+    },
+    {
+      "path": "plugins/grazie/lib/org.carrot2-morfologik-speller.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 26721,
+      "sha256": "9c1ee009197cc2e38d41ef57aebd6dec1f6c7e1596af69d6c798b98cdf9b7eb1"
+    },
+    {
+      "path": "plugins/grazie/lib/org.carrot2-morfologik-stemming.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 105726,
+      "sha256": "d7530b62704d57382028161d9a164c89523f49dc2668f661befbb5d30696249d"
+    },
+    {
+      "path": "plugins/grazie/lib/org.jetbrains.intellij.deps.languagetool-language-en.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 19242252,
+      "sha256": "d62fcec94dff5ad75b8f78bfbe2f6e665d02b6a58bae824bcba60ae67404a73a"
+    },
+    {
+      "path": "plugins/grazie/lib/org.jetbrains.intellij.deps.languagetool-languagetool-core.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 5097932,
+      "sha256": "09707a199f3ffc1f523af774852319e86992eee8d4d30bebc7818e7eabb5fd76"
+    },
+    {
+      "path": "plugins/grazie/lib/org.json-json.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 162129,
+      "sha256": "c2d59faff0715c85cc9f1e4391c3593dff3bf287b779c5834a03909b1f371c6a"
+    },
+    {
+      "path": "plugins/grazie/lib/tech.units-indriya.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 580488,
+      "sha256": "a7a83bc60d29d23047c99410fe89efce71c4d851b431d606f68b95119726b7a1"
+    },
+    {
+      "path": "plugins/grazie/lib/tech.uom.lib-uom-lib-common.jar",
+      "scope": "plugin",
+      "plugin": "grazie",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tanvd.grazi"
+        }
+      ],
+      "size": 23026,
+      "sha256": "6505a85eac98b55daaa237b33b0f0544cdfcfae3398ded2ecd8cf21114f3225f"
+    },
+    {
+      "path": "plugins/grid-plugin/lib/grid-plugin.jar",
+      "scope": "plugin",
+      "plugin": "grid-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.grid.plugin"
+        }
+      ],
+      "size": 517439,
+      "sha256": "81607ccdfe5d6b2b2a8c6293d0b95a493808ab9aa437b77459906e54b3e51494"
+    },
+    {
+      "path": "plugins/grid-plugin/lib/modules/intellij.grid.scripting.rt.jar",
+      "scope": "plugin",
+      "plugin": "grid-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.grid.scripting.rt"
+        }
+      ],
+      "size": 54249,
+      "sha256": "29de5531c8b5958875c93dc269839496968cebd1c6cdc0f8a45dc111213b03d3"
+    },
+    {
+      "path": "plugins/handlebars/lib/handlebars.jar",
+      "scope": "plugin",
+      "plugin": "handlebars",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.dmarcotte.handlebars"
+        }
+      ],
+      "size": 362697,
+      "sha256": "0a1eae4b62324c373b4570df2f7b0e37c277fcbf06e860b5cfe2d36ebdb531bc"
+    },
+    {
+      "path": "plugins/html-tools/lib/html-tools.jar",
+      "scope": "plugin",
+      "plugin": "html-tools",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "HtmlTools"
+        }
+      ],
+      "size": 414015,
+      "sha256": "ce80fa0507c5cce9f63029cd09aa359d86b5850c4a332e0e42394b0368e0609f"
+    },
+    {
+      "path": "plugins/indexing-shared-ultimate-plugin-bundled/lib/indexing-shared-ultimate-plugin-bundled.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared-ultimate-plugin-bundled",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.indexing.shared"
+        }
+      ],
+      "size": 25341,
+      "sha256": "5d38c1b6900f42b79466415740257f7361aa01c32ab550b9453a00fd2f8693be"
+    },
+    {
+      "path": "plugins/indexing-shared-ultimate-plugin-bundled/lib/modules/intellij.indexing.shared.generator.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared-ultimate-plugin-bundled",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.indexing.shared.generator"
+        }
+      ],
+      "size": 532683,
+      "sha256": "ed11ea87c1e1874a45b2b8822b0ff84bb2cb9239a1c7595993336e284a38fcea"
+    },
+    {
+      "path": "plugins/indexing-shared-ultimate-plugin-bundled/lib/modules/intellij.indexing.shared.ultimate.git.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared-ultimate-plugin-bundled",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.indexing.shared.ultimate.git"
+        }
+      ],
+      "size": 154648,
+      "sha256": "6b96f42be12a0d5a6c81581ccf7f4804f3a8e49e75e7e6857e6a60f4a5b7de98"
+    },
+    {
+      "path": "plugins/indexing-shared-ultimate-plugin-bundled/lib/modules/intellij.indexing.shared.ultimate.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared-ultimate-plugin-bundled",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.indexing.shared.ultimate"
+        }
+      ],
+      "size": 128521,
+      "sha256": "7a3df5ae0bab4887edd6edd8156522db5a29e1c1424d0d342527be46efae7f48"
+    },
+    {
+      "path": "plugins/indexing-shared-ultimate-plugin-bundled/lib/modules/intellij.indexing.shared.ultimate.java.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared-ultimate-plugin-bundled",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.indexing.shared.ultimate.java"
+        }
+      ],
+      "size": 151343,
+      "sha256": "c776cbbf857218fb343c152e61ce231e2b78993ac641addcc122bd146bf3d172"
+    },
+    {
+      "path": "plugins/indexing-shared/lib/indexing-shared.jar",
+      "scope": "plugin",
+      "plugin": "indexing-shared",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.indexing.shared.core"
+        }
+      ],
+      "size": 2165227,
+      "sha256": "9fa26993f8a17d4802e4af76baea2c05628f3eaf43d165415b25245b72854603"
+    },
+    {
+      "path": "plugins/jade/lib/jade.jar",
+      "scope": "plugin",
+      "plugin": "jade",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.jade"
+        }
+      ],
+      "size": 658203,
+      "sha256": "6115fdf1500bbff00b729d0d143f431ecf76c3bb875fad0dc9035bacb2d4c73e"
+    },
+    {
+      "path": "plugins/javascript-bun/lib/javascript-bun.jar",
+      "scope": "plugin",
+      "plugin": "javascript-bun",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.javascript.bun"
+        }
+      ],
+      "size": 1109320,
+      "sha256": "929da2e2d4e8001f11945415d0364c1a3fe4c4583bc81fbd8be13f67450e5dba"
+    },
+    {
+      "path": "plugins/javascript-cucumber/lib/javascript-cucumber.jar",
+      "scope": "plugin",
+      "plugin": "javascript-cucumber",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "cucumber-javascript"
+        }
+      ],
+      "size": 197710,
+      "sha256": "4973f5bb9be2697cf66ea91b1c520807c8724605afe207919751b4a6797a6366"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/javascript-debugger-frontend.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScriptDebugger"
+        }
+      ],
+      "size": 15982,
+      "sha256": "9f5617b043495a3bba5f7fdd89c1ccff6c4b1673a0d3e585e31c728586754a91"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/javascript-debugger.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScriptDebugger"
+        }
+      ],
+      "size": 7841426,
+      "sha256": "1130a1490a54d54c6beb3cd6839aa8760b3ef9db226696e33a0b72802dbb12c6"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/modules/intellij.javascript.debugger.backend.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.javascript.debugger.backend"
+        }
+      ],
+      "size": 11937,
+      "sha256": "d52ac763c0c24fe5a50e13960b39c164b6f1456f1ef1c51ae6dc8d05e9be025a"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/modules/intellij.javascript.debugger.frontend.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.javascript.debugger.frontend"
+        }
+      ],
+      "size": 25389,
+      "sha256": "52c6379bdd7998a79d4f9b11911dd38e8c1fee240c2cc144468d892de2f67351"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/modules/intellij.javascript.debugger.shared.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.javascript.debugger.shared"
+        }
+      ],
+      "size": 15862,
+      "sha256": "87c21e075dfe0111ecd9708f93de71d69481eaaaa9c71dc1dd44c6bfa8864c3b"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/modules/intellij.javascript.debugger.webstorm.specific.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.javascript.debugger.webstorm.specific"
+        }
+      ],
+      "size": 26266,
+      "sha256": "9387c79186739777747394bde824c8811acad503b2ef96f3139109144eaf3899"
+    },
+    {
+      "path": "plugins/javascript-debugger/lib/modules/intellij.javascript.reactNativeDebugger.jar",
+      "scope": "plugin",
+      "plugin": "javascript-debugger",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.javascript.reactNativeDebugger"
+        }
+      ],
+      "size": 214858,
+      "sha256": "30766c3a3bbe00e5f91e649d7ca1383b4d7e47519c88ede0f2cc3013df71b000"
+    },
+    {
+      "path": "plugins/javascript-intentions/lib/javascript-intentions.jar",
+      "scope": "plugin",
+      "plugin": "javascript-intentions",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JSIntentionPowerPack"
+        }
+      ],
+      "size": 607304,
+      "sha256": "637366ea53bea8b89f167fd21c963b50ea04db7b5f7f72833c9a1704aca97170"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/completion-ranking-js.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScript"
+        }
+      ],
+      "size": 612098,
+      "sha256": "a9f5c9c6d20c72be38a566babbbad2db30f2d3ae0760a870e869c98997124d13"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/completion-ranking-typescript.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScript"
+        }
+      ],
+      "size": 598177,
+      "sha256": "67a3d2b794e718030c75c66c0b55573ee2a13e5d9b303b2812818b4839f8f9d0"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/frontend-split/javascript-frontend.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [],
+      "size": 36911,
+      "sha256": "0bcd4aefe94bee4b5f4f2213263586190ed0a4cdcd2dc71dd24ed0f63ad0f9ac"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/javascript-frontback.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScript"
+        }
+      ],
+      "size": 1622683,
+      "sha256": "efdfe63efb918bfc8a56324fb3c2b437082440cf4f042433b190a2d9442f2fba"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/javascript-plugin.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScript"
+        }
+      ],
+      "size": 56413447,
+      "sha256": "c3ecb3265e7ba11ad00498c31f33a94ddb580adf45f4daa3b0d1db1ef7f70017"
+    },
+    {
+      "path": "plugins/javascript-plugin/lib/semver4j.jar",
+      "scope": "plugin",
+      "plugin": "javascript-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "JavaScript"
+        }
+      ],
+      "size": 58983,
+      "sha256": "b771b2309697f76df5a66533d7270161b357d8ff4e0755d55e3008fac56f45d4"
+    },
+    {
+      "path": "plugins/js-liveEdit/lib/js-liveEdit.jar",
+      "scope": "plugin",
+      "plugin": "js-liveEdit",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.html.instantEditing"
+        }
+      ],
+      "size": 676846,
+      "sha256": "d5d5eccb7329bfa72b8f0ef00a6b99528e1e66951a3af173e5b2e80d10aca4ea"
+    },
+    {
+      "path": "plugins/json/lib/json.jar",
+      "scope": "plugin",
+      "plugin": "json",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.modules.json"
+        }
+      ],
+      "size": 474849,
+      "sha256": "f5ed340dd257604adae82b895ebb57b051313eec7cf762bce01c74cb39fc790e"
+    },
+    {
+      "path": "plugins/json/lib/modules/intellij.json.backend.jar",
+      "scope": "plugin",
+      "plugin": "json",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.json.backend"
+        }
+      ],
+      "size": 3017064,
+      "sha256": "3f559926f0790ff617247df6a3864c81a3274b1643aaab4da7fe6f0330336cc1"
+    },
+    {
+      "path": "plugins/json/lib/modules/intellij.json.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "json",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.json.frontend.split"
+        }
+      ],
+      "size": 16597,
+      "sha256": "09cb9b2e211c250d9b71c454d07bfb50a1bdafe260eae64595c493acd02378af"
+    },
+    {
+      "path": "plugins/jsonpath/lib/jsonpath.jar",
+      "scope": "plugin",
+      "plugin": "jsonpath",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.jsonpath"
+        }
+      ],
+      "size": 1396170,
+      "sha256": "d4ed0b8fc917322961e9a69f10e267a3ff041d9e9da4eda76efa5ddd1adbf6e9"
+    },
+    {
+      "path": "plugins/karma/lib/karma.jar",
+      "scope": "plugin",
+      "plugin": "karma",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Karma"
+        }
+      ],
+      "size": 616092,
+      "sha256": "236913032a40765d0825902f8e5f37d6a2a9e80248298a650195aba1a8977e53"
+    },
+    {
+      "path": "plugins/keymap-eclipse/lib/keymap-eclipse.jar",
+      "scope": "plugin",
+      "plugin": "keymap-eclipse",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.eclipsekeymap"
+        }
+      ],
+      "size": 30001,
+      "sha256": "5f032fe4aa30096962a1430bacd65be1b53790248deef4d0871321d05f2c8f46"
+    },
+    {
+      "path": "plugins/keymap-netbeans/lib/keymap-netbeans.jar",
+      "scope": "plugin",
+      "plugin": "keymap-netbeans",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.netbeanskeymap"
+        }
+      ],
+      "size": 17152,
+      "sha256": "e4c47eb2ef4bce3c9c05b2bc1a50f3c929b284c35b0a420f3bba1d34a1406a8c"
+    },
+    {
+      "path": "plugins/keymap-visualStudio/lib/keymap-visualStudio.jar",
+      "scope": "plugin",
+      "plugin": "keymap-visualStudio",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.visualstudiokeymap"
+        }
+      ],
+      "size": 48839,
+      "sha256": "2eee6af0c47b02ad1affbadea75182596ece16a43e95659ee6f1887aaf44ce3f"
+    },
+    {
+      "path": "plugins/keymap-vscode/lib/keymap-vscode.jar",
+      "scope": "plugin",
+      "plugin": "keymap-vscode",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.vscodekeymap"
+        }
+      ],
+      "size": 57865,
+      "sha256": "6d7a7ffff6895173c1b3b66a4425c27468d17737e390898067b90423cd907c44"
+    },
+    {
+      "path": "plugins/less/lib/less.jar",
+      "scope": "plugin",
+      "plugin": "less",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.less"
+        }
+      ],
+      "size": 612756,
+      "sha256": "e20c36ae0e074924d90b7a625d9882c1f2f9830559e7527a836ae19929c75b10"
+    },
+    {
+      "path": "plugins/localization-ja/lib/localization-ja.jar",
+      "scope": "plugin",
+      "plugin": "localization-ja",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.ja"
+        }
+      ],
+      "size": 15724439,
+      "sha256": "6bb625dba6a76722ef4481dccf0a8337f4a83283730649cbddda38b469dd1b1a"
+    },
+    {
+      "path": "plugins/localization-ko/lib/localization-ko.jar",
+      "scope": "plugin",
+      "plugin": "localization-ko",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.ko"
+        }
+      ],
+      "size": 14535618,
+      "sha256": "495d0e14e75567f33c784f646afe8c3a4ce95925e43bcfbf429e6a596d965b1c"
+    },
+    {
+      "path": "plugins/localization-zh/lib/localization-zh.jar",
+      "scope": "plugin",
+      "plugin": "localization-zh",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.zh"
+        }
+      ],
+      "size": 12807507,
+      "sha256": "4756b46024f4e7b8b806198fde6eae62a1a3bb50a57beac0d185781a0c152b0c"
+    },
+    {
+      "path": "plugins/markdown/lib/markdown.jar",
+      "scope": "plugin",
+      "plugin": "markdown",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.plugins.markdown"
+        }
+      ],
+      "size": 6884770,
+      "sha256": "43ef03b7118b9b1b44b4d3cb118cfc729db0bad42be5f8f3d3d279fe278060bb"
+    },
+    {
+      "path": "plugins/markdown/lib/modules/intellij.markdown.backend.jar",
+      "scope": "plugin",
+      "plugin": "markdown",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.markdown.backend"
+        }
+      ],
+      "size": 31722,
+      "sha256": "7b23d06086fa0fdb8533efce579aaa167991fbb6e689dff02407ee6fb5df7cc4"
+    },
+    {
+      "path": "plugins/markdown/lib/modules/intellij.markdown.frontend.jar",
+      "scope": "plugin",
+      "plugin": "markdown",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.markdown.frontend"
+        }
+      ],
+      "size": 76638,
+      "sha256": "f4614b7d096d1a5acb8bf6c002bd030daf827ff57fb8ac92182421809ee12524"
+    },
+    {
+      "path": "plugins/mcpserver/lib/io.github.smiley4.schema.kenerator.core.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 149685,
+      "sha256": "a74a1db6a8c1f8a03d6d105eec569d3e3deb892fa320f5dec036ab582e770283"
+    },
+    {
+      "path": "plugins/mcpserver/lib/io.github.smiley4.schema.kenerator.jsonschema.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 325948,
+      "sha256": "0b1e169b86a4a8891e916950a206b78a629c0462c37f218accf559c5a626616a"
+    },
+    {
+      "path": "plugins/mcpserver/lib/io.github.smiley4.schema.kenerator.serialization.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 116767,
+      "sha256": "91fb2d2c43c2dcd346cacb78c89455d8c25c6a8402e09202f5b97abca343ec54"
+    },
+    {
+      "path": "plugins/mcpserver/lib/ktor-server-cio-internal.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 2789614,
+      "sha256": "fc04522c23ef4eba97ee3ef14e8ef62e36e2832e495c0019b97548ff89d99796"
+    },
+    {
+      "path": "plugins/mcpserver/lib/mcpserver-frontend.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 2607871,
+      "sha256": "0c3640f73da406bf1b037d25b30eb31e5823b2fb3958b6fe7a4fb1e10ddba048"
+    },
+    {
+      "path": "plugins/mcpserver/lib/mcpserver.jar",
+      "scope": "plugin",
+      "plugin": "mcpserver",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.mcpServer"
+        }
+      ],
+      "size": 1615064,
+      "sha256": "d5620bc10128b7190455ebb489f8e0a852025c67512d3321bc3ff81ba4b58a0c"
+    },
+    {
+      "path": "plugins/microservices-ui/lib/microservices-ui.jar",
+      "scope": "plugin",
+      "plugin": "microservices-ui",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.microservices.ui"
+        }
+      ],
+      "size": 775064,
+      "sha256": "d17e7d563d8f2ff41650200b2bd8a0a0a92c41bccb1974b90d3153bef2db18f5"
+    },
+    {
+      "path": "plugins/microservices-ui/lib/modules/intellij.microservices.ui.diagrams.jar",
+      "scope": "plugin",
+      "plugin": "microservices-ui",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.microservices.ui.diagrams"
+        }
+      ],
+      "size": 358057,
+      "sha256": "9610347a21dcc3135c91f9ea987318f0b1139cf36537105db45ebbf898723cc5"
+    },
+    {
+      "path": "plugins/microservices-ui/lib/modules/intellij.microservices.ui.frontend.jar",
+      "scope": "plugin",
+      "plugin": "microservices-ui",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.microservices.ui.frontend"
+        }
+      ],
+      "size": 19788,
+      "sha256": "77f5773edb77d0863698f622d9134358204492749d7ed0857d410561a2212040"
+    },
+    {
+      "path": "plugins/nextjs/lib/nextjs.jar",
+      "scope": "plugin",
+      "plugin": "nextjs",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.nextjs"
+        }
+      ],
+      "size": 74449,
+      "sha256": "4468d1818f0a3ff577a4887afb5e98fb3858924d5012fdd91a0952590b585dd9"
+    },
+    {
+      "path": "plugins/nodeJS-remoteInterpreter/lib/nodeJS-remoteInterpreter.jar",
+      "scope": "plugin",
+      "plugin": "nodeJS-remoteInterpreter",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.node-remote-interpreter"
+        }
+      ],
+      "size": 230281,
+      "sha256": "721491ec5e5324f27ed38142147ba986b20a9a592f8deb89d4bc8ea167e8d94a"
+    },
+    {
+      "path": "plugins/nodeJS/lib/nodeJS.jar",
+      "scope": "plugin",
+      "plugin": "nodeJS",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "NodeJS"
+        }
+      ],
+      "size": 3464305,
+      "sha256": "f2353130f7f15de6bc1a067a753c2b29b7ab189b3cbeea3644fba3a49a4c6cbc"
+    },
+    {
+      "path": "plugins/packageChecker/lib/packageChecker.jar",
+      "scope": "plugin",
+      "plugin": "packageChecker",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.security.package-checker"
+        }
+      ],
+      "size": 2535615,
+      "sha256": "97586e4827a1d67c24d5166c171975f7f195bf36fcac17aedfab67086119fdbb"
+    },
+    {
+      "path": "plugins/performanceTesting-async/lib/performanceTesting-async.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting-async",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.performancePlugin.async"
+        }
+      ],
+      "size": 141038,
+      "sha256": "891924ab6f66976bc9ec2ca38504dd4a877b43abcc38406cf52adee6cf3cbef3"
+    },
+    {
+      "path": "plugins/performanceTesting/lib/assertj-swing.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.performancePlugin"
+        }
+      ],
+      "size": 1786534,
+      "sha256": "bd32cc258fe88bf0dec3692680ba8067e06a57644b7c4ed61a949e7804c15bca"
+    },
+    {
+      "path": "plugins/performanceTesting/lib/assertj.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.performancePlugin"
+        }
+      ],
+      "size": 26245385,
+      "sha256": "7ef59645a060e6df4dcd71da3c4ad594121527041a4816b9fda557df60373dd5"
+    },
+    {
+      "path": "plugins/performanceTesting/lib/github.oshi.core.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.performancePlugin"
+        }
+      ],
+      "size": 2038161,
+      "sha256": "a49492305169b2069111dacd747fd9018f7004d55b50f16bae00456faa56fdeb"
+    },
+    {
+      "path": "plugins/performanceTesting/lib/modules/intellij.performanceTesting.frontend.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.performanceTesting.frontend"
+        }
+      ],
+      "size": 16478,
+      "sha256": "da9e8acf3110a0315f287d1b6c44f3a59e7810cad1917f5830e7d87e33a200ca"
+    },
+    {
+      "path": "plugins/performanceTesting/lib/performanceTesting.jar",
+      "scope": "plugin",
+      "plugin": "performanceTesting",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.performancePlugin"
+        }
+      ],
+      "size": 3266774,
+      "sha256": "e5d87f590bd16da54aeaa80fd260ddd3c7420b32451c8ddad0387f20ead609f7"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/google.protobuf.kotlin.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 1191078,
+      "sha256": "a17d82f2efebbd8adb7ad4c1bb6a2d2a54019916029f3235c8cf4df6647b0b7a"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/grpc-core.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 2200697,
+      "sha256": "19c616a8ce6e039d993bb0275a96954644ebf1d422cdef89cca766d50b7f0f55"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/grpc-kotlin-stub.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 219164,
+      "sha256": "91cc8adb7cc62fd4c003d342869a19a8630373e6e79180c435d849be6f3fdd5c"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/grpc-netty-shaded.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 25606073,
+      "sha256": "4ff58a2371e0163f15987016724237a1cec1ceec9f4aae74bcc8c74ca6497884"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/grpc-protobuf.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 8140225,
+      "sha256": "f4c62be10d45fc594bff7bb130657c780bd606cd3fb2d9e6d7a042c1daa6f5bc"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/grpc-stub.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 139020,
+      "sha256": "fcfdc351ab9589ceaadd792fabb46b229bc99c48d1903af0cb5cbd80d0b14535"
+    },
+    {
+      "path": "plugins/platform-ijent-impl/lib/platform-ijent-impl.jar",
+      "scope": "plugin",
+      "plugin": "platform-ijent-impl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.platform.ijent.impl"
+        }
+      ],
+      "size": 6887586,
+      "sha256": "86463cea350a4519678a7c60582ff34996755643a417d2f1062a83a717696cf2"
+    },
+    {
+      "path": "plugins/platform-images/lib/platform-images.jar",
+      "scope": "plugin",
+      "plugin": "platform-images",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.platform.images"
+        }
+      ],
+      "size": 1003360,
+      "sha256": "f44ca0a5000abf7f687b94e941d14d0c57318b38d437f0b67f7bc052a56c7da7"
+    },
+    {
+      "path": "plugins/platform-langInjection/lib/java-langInjection-jps.jar",
+      "scope": "plugin",
+      "plugin": "platform-langInjection",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.intelliLang"
+        }
+      ],
+      "size": 62151,
+      "sha256": "1acdcedc3eb7002e7f52721e1ea8cb76b317bb4cf91a9d3282606373f8fbe3de"
+    },
+    {
+      "path": "plugins/platform-langInjection/lib/platform-langInjection.jar",
+      "scope": "plugin",
+      "plugin": "platform-langInjection",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.intelliLang"
+        }
+      ],
+      "size": 1313318,
+      "sha256": "52fd0fcd6aeea64601af09f6b37cc3b0c710f30cee5378e9445cc00ab6f2be5c"
+    },
+    {
+      "path": "plugins/postcss/lib/postcss.jar",
+      "scope": "plugin",
+      "plugin": "postcss",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.plugins.postcss"
+        }
+      ],
+      "size": 501269,
+      "sha256": "b798e312a63746be4d3835f6f7edd52947725fd6ba40b5337ea5f34822a6eecc"
+    },
+    {
+      "path": "plugins/prettierJS/lib/prettierJS.jar",
+      "scope": "plugin",
+      "plugin": "prettierJS",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.prettierJS"
+        }
+      ],
+      "size": 573108,
+      "sha256": "21d9eaa7e4e53866520ed61cbf72a08336f4545a20c95f1e611ce72fc0a1cb6a"
+    },
+    {
+      "path": "plugins/qodana/lib/flexmark.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 18795368,
+      "sha256": "cee22a351867df6afdff20f032203d88e5de20b16095f11f280c4ffd69901858"
+    },
+    {
+      "path": "plugins/qodana/lib/jetbrains.qodana.cloud.kotlin.client.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 1033951,
+      "sha256": "ed28725d8e816216d6960b0ff0bb1613a819687c956445f775f93c370a78bbe5"
+    },
+    {
+      "path": "plugins/qodana/lib/jetbrains.qodana.configuration.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 856278,
+      "sha256": "2f11fc0d715203862078f1b544cd85c0ebe4cab8ef3918406acc6ace02920a97"
+    },
+    {
+      "path": "plugins/qodana/lib/jetbrains.qodana.publisher.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 236251,
+      "sha256": "ffd349456f221447bde1d119dccd9b56f7e3f3bf65df8ce03a41727c1835aad0"
+    },
+    {
+      "path": "plugins/qodana/lib/jetbrains.qodana.sarif.converter.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 651518,
+      "sha256": "993bca392afb376ff731962c545230de5a404f53e0d390a5439aa5a0e0809fc2"
+    },
+    {
+      "path": "plugins/qodana/lib/jetbrains.qodana.web.ui.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 4322688,
+      "sha256": "a4954a9d89a8dd245a12cfd2cdba4348bb0c8206f122acfd16b8eaf959b51e36"
+    },
+    {
+      "path": "plugins/qodana/lib/jline.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 2437376,
+      "sha256": "aad73744320c62bde879076aa9769d9a86a941ece5b231d49971c2c1215dfdfe"
+    },
+    {
+      "path": "plugins/qodana/lib/qodana-sarif.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 631269,
+      "sha256": "fba59038c72bbf7f840ccd47422c3588412eb3e05652516b0932e8faa3f2752c"
+    },
+    {
+      "path": "plugins/qodana/lib/qodana.jar",
+      "scope": "plugin",
+      "plugin": "qodana",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.intellij.qodana"
+        }
+      ],
+      "size": 16366573,
+      "sha256": "75a07a196c1208102163de1affdede95bac2f0ad8072e03b3f3bba6dee8bf552"
+    },
+    {
+      "path": "plugins/react/lib/react.jar",
+      "scope": "plugin",
+      "plugin": "react",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.react"
+        }
+      ],
+      "size": 826939,
+      "sha256": "740c95aeff309cddcd15110df1f9b936e7ad3339953cc486ecec8d9cc7041fa7"
+    },
+    {
+      "path": "plugins/remote-dev-server/lib/remote-dev-server.jar",
+      "scope": "plugin",
+      "plugin": "remote-dev-server",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.remoteDevServer"
+        }
+      ],
+      "size": 4653,
+      "sha256": "d9b6819869d3dc11e4571a7608e80dd63f162abdff0141a7fb7e045c9fde0560"
+    },
+    {
+      "path": "plugins/remoteRun/lib/modules/intellij.remoteRun.gradle.docker.jar",
+      "scope": "plugin",
+      "plugin": "remoteRun",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.remoteRun.gradle.docker"
+        }
+      ],
+      "size": 9514,
+      "sha256": "7c9bbd5fef8ede5ca0329c497af18bc3623a4d9620ab507d4d886c9be392ed21"
+    },
+    {
+      "path": "plugins/remoteRun/lib/modules/intellij.remoteRun.gradle.jar",
+      "scope": "plugin",
+      "plugin": "remoteRun",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.remoteRun.gradle"
+        }
+      ],
+      "size": 10476,
+      "sha256": "0def5a3ff0842eb8c0e8652babe9bf5e274df014e7951712ff17226cbba5845e"
+    },
+    {
+      "path": "plugins/remoteRun/lib/remoteRun.jar",
+      "scope": "plugin",
+      "plugin": "remoteRun",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.remote-run"
+        }
+      ],
+      "size": 1576687,
+      "sha256": "e1e3eda01702bb61dff55f1beb4900ac60327e9299c0b131ead2f33b03136721"
+    },
+    {
+      "path": "plugins/restClient/lib/brotli.dec.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 211256,
+      "sha256": "70f252544f739b3d6d001b46ac4cea704328a3140e4f82f2b5815f4ff11a29c5"
+    },
+    {
+      "path": "plugins/restClient/lib/github.javafaker.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 4800787,
+      "sha256": "d6f4224511052f3c32ecb97b11e6919a5ba3b936ab17628ca9225d7aeb2b99ed"
+    },
+    {
+      "path": "plugins/restClient/lib/graalvm.js.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 90352382,
+      "sha256": "8985e1106dc14119a16ee00c8dc4e7f75cf1ede2289fe4cf067f30890b4d33e3"
+    },
+    {
+      "path": "plugins/restClient/lib/grpc.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 164704,
+      "sha256": "d5956f167b0e00234dbd5babe29eff8e404573bb7d62c864858696d7c12c3c8e"
+    },
+    {
+      "path": "plugins/restClient/lib/jooq.joox.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 690637,
+      "sha256": "e8c2d25665e4505bbf43410ce5ca437cfaf63d2e54b2e2356dbd14853921ef73"
+    },
+    {
+      "path": "plugins/restClient/lib/jsonpath.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 938204,
+      "sha256": "2536907d92ae31b7be9dba25df328f878fec008dd5b0a02a7bf683b76ba24d55"
+    },
+    {
+      "path": "plugins/restClient/lib/kotlinx-coroutines-reactor.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 241285,
+      "sha256": "63527c65147cecf665f08eeb3f68ea15274865b2edaba064070bb6ebebd08be5"
+    },
+    {
+      "path": "plugins/restClient/lib/modules/intellij.httpClient.grpc.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.httpClient.grpc"
+        }
+      ],
+      "size": 39252446,
+      "sha256": "02b806a655d15b04e5f35ab2f0336a5254a31b073b272d520b97fb2e96b448fc"
+    },
+    {
+      "path": "plugins/restClient/lib/reactor-netty-http.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 8631209,
+      "sha256": "6104f374a85d736695d569208a97874ce9dcf8fac775d709224be6480ce6dd59"
+    },
+    {
+      "path": "plugins/restClient/lib/restClient.jar",
+      "scope": "plugin",
+      "plugin": "restClient",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.restClient"
+        }
+      ],
+      "size": 13619017,
+      "sha256": "15de8706b9c5e3db25937f4dd5ef6e1fa7c5c0429751d66f3a5cee5e70349d2b"
+    },
+    {
+      "path": "plugins/sass/lib/jruby-parser.jar",
+      "scope": "plugin",
+      "plugin": "sass",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.sass"
+        }
+      ],
+      "size": 3484762,
+      "sha256": "52d861f2ac3efb3ece1bd3f19cd41d3e1966dfbf23efb97af8006779ac4cc1c4"
+    },
+    {
+      "path": "plugins/sass/lib/sass.jar",
+      "scope": "plugin",
+      "plugin": "sass",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.sass"
+        }
+      ],
+      "size": 1302598,
+      "sha256": "61f13846c184a35e7724b7225b79b4a342737cc2cc85e1f6720582fdfde247a3"
+    },
+    {
+      "path": "plugins/searchEverywhereMl/lib/ai.grazie.emb.jar",
+      "scope": "plugin",
+      "plugin": "searchEverywhereMl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.searcheverywhere.ml"
+        }
+      ],
+      "size": 1411632,
+      "sha256": "e626e9d530516e16dce34f87b3ba4dfeab34e921cf6663ab0148c83d35ea3f09"
+    },
+    {
+      "path": "plugins/searchEverywhereMl/lib/modules/intellij.searchEverywhereMl.ranking.core.jar",
+      "scope": "plugin",
+      "plugin": "searchEverywhereMl",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.searchEverywhereMl.ranking.core"
+        }
+      ],
+      "size": 7441242,
+      "sha256": "8d210154b8e445b089f708868ca70d180f649e00cca5c917b3cd03143a0bef40"
+    },
+    {
+      "path": "plugins/searchEverywhereMl/lib/modules/intellij.searchEverywhereMl.typos.jar",
+      "scope": "plugin",
+      "plugin": "searchEverywhereMl",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.searchEverywhereMl.typos"
+        }
+      ],
+      "size": 526999,
+      "sha256": "7eb1b901d44d5e3b65d535b335986322d3e233060141504e504c07c08a0245be"
+    },
+    {
+      "path": "plugins/searchEverywhereMl/lib/searchEverywhereMl.jar",
+      "scope": "plugin",
+      "plugin": "searchEverywhereMl",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.searcheverywhere.ml"
+        }
+      ],
+      "size": 176793,
+      "sha256": "677bb8691877529d95202df88c1c6d5dcf28e2e9057bccba21be993a2e67ddf2"
+    },
+    {
+      "path": "plugins/settingsSync/lib/cloud-config-client.jar",
+      "scope": "plugin",
+      "plugin": "settingsSync",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.settingsSync"
+        }
+      ],
+      "size": 58384,
+      "sha256": "c39ffb32884fbadbb35616c5567a926cfc80a0bcfd3d473238bdadcf49d58492"
+    },
+    {
+      "path": "plugins/settingsSync/lib/jetbrains.intellij.deps.eclipse.jgit.jar",
+      "scope": "plugin",
+      "plugin": "settingsSync",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.settingsSync"
+        }
+      ],
+      "size": 6614405,
+      "sha256": "a25be9f65ee191be56393edcbf404dec54f5ac793c639e39b22ad06860b11797"
+    },
+    {
+      "path": "plugins/settingsSync/lib/settingsSync.jar",
+      "scope": "plugin",
+      "plugin": "settingsSync",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.settingsSync"
+        }
+      ],
+      "size": 1922528,
+      "sha256": "be38183cce2df146ca75148e68e73154fcb8c7c8fc2e294b6131eb39a48855b5"
+    },
+    {
+      "path": "plugins/sh/lib/sh.jar",
+      "scope": "plugin",
+      "plugin": "sh",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.sh"
+        }
+      ],
+      "size": 1437861,
+      "sha256": "079edb06e4149a0b02680bfc87315b1d2338ecb7672bca678b9ed80f70cb34db"
+    },
+    {
+      "path": "plugins/station-plugin/lib/modules/intellij.station.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "station-plugin",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.station.frontend.split"
+        }
+      ],
+      "size": 369591,
+      "sha256": "f8d04350c76600e3da6fb33f93053cdb35036c095c5e22ff954f5fe97531d1a5"
+    },
+    {
+      "path": "plugins/station-plugin/lib/station-plugin.jar",
+      "scope": "plugin",
+      "plugin": "station-plugin",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.station"
+        }
+      ],
+      "size": 1287559,
+      "sha256": "2b568b24f8b0e8725629b810c97bd22a157d26601b1245e23aa038c61bfbf1b8"
+    },
+    {
+      "path": "plugins/styled-components/lib/styled-components.jar",
+      "scope": "plugin",
+      "plugin": "styled-components",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.deadlock.scsyntax"
+        }
+      ],
+      "size": 165628,
+      "sha256": "c318d31c80c14281fe0f6cd3b685ea49821a4ccf380da69c6f4441ea26fdddf2"
+    },
+    {
+      "path": "plugins/stylelint/lib/stylelint.jar",
+      "scope": "plugin",
+      "plugin": "stylelint",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.stylelint"
+        }
+      ],
+      "size": 164781,
+      "sha256": "a63b0e7dbfa3d47efa747190e2d135ca0c1e8fcc39021c2abc27f937f8b761ad"
+    },
+    {
+      "path": "plugins/swagger/lib/intellij.swagger.redoc.jar",
+      "scope": "plugin",
+      "plugin": "swagger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.swagger"
+        }
+      ],
+      "size": 2189268,
+      "sha256": "ee175af0420f0114488c72c9a4607863dcc3e84accfdedab32828f0bb356a83f"
+    },
+    {
+      "path": "plugins/swagger/lib/org.webjars-swagger-ui.jar",
+      "scope": "plugin",
+      "plugin": "swagger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.swagger"
+        }
+      ],
+      "size": 12158234,
+      "sha256": "e91a7de525682449bf64a83ea27a729685f833bd33467ce28f01e901e86c0f21"
+    },
+    {
+      "path": "plugins/swagger/lib/org.webjars.npm-asyncapi__react-component.jar",
+      "scope": "plugin",
+      "plugin": "swagger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.swagger"
+        }
+      ],
+      "size": 10299567,
+      "sha256": "e55b3f30454a30af658e7c3d1fb89860581bc9901293b176152b11b15996acd0"
+    },
+    {
+      "path": "plugins/swagger/lib/swagger.jar",
+      "scope": "plugin",
+      "plugin": "swagger",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.swagger"
+        }
+      ],
+      "size": 7228659,
+      "sha256": "15adf3758a8a03be87d35603a42fbe4e9db5be4e56d7f4eda4869adea9ee6c63"
+    },
+    {
+      "path": "plugins/tailwindcss/lib/tailwindcss.jar",
+      "scope": "plugin",
+      "plugin": "tailwindcss",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tailwindcss"
+        }
+      ],
+      "size": 134923,
+      "sha256": "ccc1ae5ee1d5bcc5b29e25e5ab0a3d09bd67de21cb6aa2705a8d100098ea9010"
+    },
+    {
+      "path": "plugins/tasks-timeTracking/lib/tasks-timeTracking.jar",
+      "scope": "plugin",
+      "plugin": "tasks-timeTracking",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks.timeTracking"
+        }
+      ],
+      "size": 137462,
+      "sha256": "6f7039740d7d98bda008b1889128999d5b39b697f19a3e66e31917fa0d3d41d1"
+    },
+    {
+      "path": "plugins/tasks/lib/axis.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 3775423,
+      "sha256": "6f8ff881a017f0ce7e7f05be47599685f473bd6458cd0c6defe4e44e231afc7c"
+    },
+    {
+      "path": "plugins/tasks/lib/commons-discovery.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 150216,
+      "sha256": "f42e1472cac5cec1d587339db968ec9cfa22c5eb98004dfd33ab959d947a0ba2"
+    },
+    {
+      "path": "plugins/tasks/lib/http-client.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 666176,
+      "sha256": "821abba6c10fe14ddd16a1d85d440699057e552f7500b6660ed84e299569a8a3"
+    },
+    {
+      "path": "plugins/tasks/lib/jsonpath.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 938204,
+      "sha256": "2536907d92ae31b7be9dba25df328f878fec008dd5b0a02a7bf683b76ba24d55"
+    },
+    {
+      "path": "plugins/tasks/lib/tasks-core.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 1972540,
+      "sha256": "9222b225ed865caaac2150a1b7e725e717a72c454ccff89d37f506bd7e8f96cc"
+    },
+    {
+      "path": "plugins/tasks/lib/xmlrpc.jar",
+      "scope": "plugin",
+      "plugin": "tasks",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.tasks"
+        }
+      ],
+      "size": 217430,
+      "sha256": "9e4f61c5327fe592aae2ca9176ea275c195ae3f1c9b7a49e3e9e34187801db88"
+    },
+    {
+      "path": "plugins/terminal/lib/completion-ranking-sh.jar",
+      "scope": "plugin",
+      "plugin": "terminal",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.terminal"
+        }
+      ],
+      "size": 605897,
+      "sha256": "b9040dbd7584167fbdcc448cadbad56e90b6b3cf48db4b9af5b161efd23c36ef"
+    },
+    {
+      "path": "plugins/terminal/lib/modules/intellij.terminal.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "terminal",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.terminal.frontend.split"
+        }
+      ],
+      "size": 134619,
+      "sha256": "4177e6cc243cea38a07e16d9491f4491a5eddb1f05c9c5533e968fac81de5811"
+    },
+    {
+      "path": "plugins/terminal/lib/terminal-completion-db-with-extensions.jar",
+      "scope": "plugin",
+      "plugin": "terminal",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.terminal"
+        }
+      ],
+      "size": 52513195,
+      "sha256": "d8752f065385917f0e2f985a2b8801ad188bc7f403b3a3833e3272d51b240651"
+    },
+    {
+      "path": "plugins/terminal/lib/terminal-completion-spec.jar",
+      "scope": "plugin",
+      "plugin": "terminal",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.terminal"
+        }
+      ],
+      "size": 132452,
+      "sha256": "a4afe0ec5404a276e54c758b9fdaa61f3c2f598e57a633fbdc30f7c45dc7e088"
+    },
+    {
+      "path": "plugins/terminal/lib/terminal.jar",
+      "scope": "plugin",
+      "plugin": "terminal",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.terminal"
+        }
+      ],
+      "size": 6205858,
+      "sha256": "bffb14136011fccdd61e1a3d13aaf0d7f552324a21f74e25c5ade2d16035aaab"
+    },
+    {
+      "path": "plugins/textmate/lib/joni.jar",
+      "scope": "plugin",
+      "plugin": "textmate",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.textmate"
+        }
+      ],
+      "size": 4312421,
+      "sha256": "fea8dd9ebb8b83d60f3efd239a7eee977ea364658c8509b166c0ff2470cd3b93"
+    },
+    {
+      "path": "plugins/textmate/lib/textmate.jar",
+      "scope": "plugin",
+      "plugin": "textmate",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.textmate"
+        }
+      ],
+      "size": 1283223,
+      "sha256": "ac3273ec893b7faf0cb5582eb01edde7a2eb4f5d9db4359ab7bee0ad490ef9a0"
+    },
+    {
+      "path": "plugins/tslint/lib/tslint.jar",
+      "scope": "plugin",
+      "plugin": "tslint",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "tslint"
+        }
+      ],
+      "size": 622851,
+      "sha256": "ea14a7e5f5f2d237985ed0d686f05a4694a7f4b01af5cd0c2ca2c59661b7ab96"
+    },
+    {
+      "path": "plugins/uml/lib/modules/intellij.diagram.gradle.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.diagram.gradle"
+        }
+      ],
+      "size": 111230,
+      "sha256": "3637c2426861615ccc1ef51260010231c4ac46c5a602ee0919a2e517011fa1b0"
+    },
+    {
+      "path": "plugins/uml/lib/modules/intellij.diagram.java.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.diagram.java"
+        }
+      ],
+      "size": 880735,
+      "sha256": "1edbe224663ff608b9f9d8c6a742bb6a5c1c10f4d552a69e13e945dd50b4bfba"
+    },
+    {
+      "path": "plugins/uml/lib/modules/intellij.diagram.maven.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.diagram.maven"
+        }
+      ],
+      "size": 113429,
+      "sha256": "2039f62cb03388a6c62fe12c13a7b88432c55a031f75c77daba415e5b728bb7c"
+    },
+    {
+      "path": "plugins/uml/lib/modules/intellij.diagram.properties.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.diagram.properties"
+        }
+      ],
+      "size": 8964,
+      "sha256": "ae3e64b28e6dc0916c5ef02c60ac9709bcb45295d60fef8650ad867c2a8b378f"
+    },
+    {
+      "path": "plugins/uml/lib/modules/intellij.diagram.vcs.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.diagram.vcs"
+        }
+      ],
+      "size": 100368,
+      "sha256": "8e0864c3a00f804582a82471fc71d0bd558df7fdb5febe948b57b82519db703f"
+    },
+    {
+      "path": "plugins/uml/lib/uml-support.jar",
+      "scope": "plugin",
+      "plugin": "uml",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.diagram"
+        }
+      ],
+      "size": 3647724,
+      "sha256": "bd52fa83eae28260b827147bee3dd6bca35996e9736a7fbe8b2001a0bc04d18a"
+    },
+    {
+      "path": "plugins/vagrant/lib/jruby-parser.jar",
+      "scope": "plugin",
+      "plugin": "vagrant",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.vagrant"
+        }
+      ],
+      "size": 3477944,
+      "sha256": "dd690c37c7a1a57871a4ee13ef989cb57a5554bcae375aeea456a206bc9cda76"
+    },
+    {
+      "path": "plugins/vagrant/lib/vagrant.jar",
+      "scope": "plugin",
+      "plugin": "vagrant",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.vagrant"
+        }
+      ],
+      "size": 426095,
+      "sha256": "01de0c3d6d695b0d1de5b85052f4938c80780087c6de7798c270b76012b26fcc"
+    },
+    {
+      "path": "plugins/vcs-git-commit-modal/lib/vcs-git-commit-modal.jar",
+      "scope": "plugin",
+      "plugin": "vcs-git-commit-modal",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.git.commit.modal"
+        }
+      ],
+      "size": 16243,
+      "sha256": "944ccab8c6e7f9d46933bf2ac15e84d91b30bb8b8b63a8e77317ff25b0915217"
+    },
+    {
+      "path": "plugins/vcs-git/lib/git4idea-rt.jar",
+      "scope": "plugin",
+      "plugin": "vcs-git",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Git4Idea"
+        }
+      ],
+      "size": 19831,
+      "sha256": "3118afe0d8b4f008cd929286ce1166ef8af0843dcaf8364da7b9feb7ed1137da"
+    },
+    {
+      "path": "plugins/vcs-git/lib/modules/intellij.vcs.git.frontend.jar",
+      "scope": "plugin",
+      "plugin": "vcs-git",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.git.frontend"
+        }
+      ],
+      "size": 16473,
+      "sha256": "610a16733b5009a887e6339d6de061916062d1a48a03074194853d6698674a46"
+    },
+    {
+      "path": "plugins/vcs-git/lib/vcs-git-frontend.jar",
+      "scope": "plugin",
+      "plugin": "vcs-git",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Git4Idea"
+        }
+      ],
+      "size": 1495010,
+      "sha256": "176f10c40fea7a6da0ed7939c1d30bd8f4947cd5897676fa7e3f69aa7b9993d6"
+    },
+    {
+      "path": "plugins/vcs-git/lib/vcs-git.jar",
+      "scope": "plugin",
+      "plugin": "vcs-git",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Git4Idea"
+        }
+      ],
+      "size": 13223174,
+      "sha256": "72d4c80f895fd3356030ed4aa74aaf3c5992e8c55054e4c32d27efc2b6d83b0d"
+    },
+    {
+      "path": "plugins/vcs-github-IU/lib/modules/intellij.vcs.github.git.jar",
+      "scope": "plugin",
+      "plugin": "vcs-github-IU",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.github.git"
+        }
+      ],
+      "size": 59436,
+      "sha256": "054271fe8cee23b5b2bc388330ec568a64b53237d7560f66f97895d58b3862b8"
+    },
+    {
+      "path": "plugins/vcs-github-IU/lib/vcs-github.jar",
+      "scope": "plugin",
+      "plugin": "vcs-github-IU",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.github"
+        }
+      ],
+      "size": 13646206,
+      "sha256": "89cc40ac0f546faa615c5a503ff6417dec08df3e584a5840ca8c9c68ef0c32a2"
+    },
+    {
+      "path": "plugins/vcs-gitlab-IU/lib/modules/intellij.vcs.gitlab.git.jar",
+      "scope": "plugin",
+      "plugin": "vcs-gitlab-IU",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.gitlab.git"
+        }
+      ],
+      "size": 181739,
+      "sha256": "69e8f0c57cbaad9e9b49cffe00e96849956e309e71d0561786041db34115a45b"
+    },
+    {
+      "path": "plugins/vcs-gitlab-IU/lib/modules/intellij.vcs.gitlab.ultimate.ci.sh.jar",
+      "scope": "plugin",
+      "plugin": "vcs-gitlab-IU",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.gitlab.ultimate.ci.sh"
+        }
+      ],
+      "size": 35027,
+      "sha256": "1b93c7287e31de6c3ae12a3bf4079d76c1fba6acffef71aae5704c3739754a63"
+    },
+    {
+      "path": "plugins/vcs-gitlab-IU/lib/modules/intellij.vcs.gitlab.ultimate.features.jar",
+      "scope": "plugin",
+      "plugin": "vcs-gitlab-IU",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.gitlab.ultimate.features"
+        }
+      ],
+      "size": 462932,
+      "sha256": "ce3340bec917fcff6c75f2aa47beaea28b88bd350077bc64fe00a0bb26e59c9f"
+    },
+    {
+      "path": "plugins/vcs-gitlab-IU/lib/modules/intellij.vcs.gitlab.yaml.jar",
+      "scope": "plugin",
+      "plugin": "vcs-gitlab-IU",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.vcs.gitlab.yaml"
+        }
+      ],
+      "size": 2695,
+      "sha256": "99577b202c0b32375a78c3e049a348f186b6c40eb56b64273b2f878c24f73f2d"
+    },
+    {
+      "path": "plugins/vcs-gitlab-IU/lib/vcs-gitlab.jar",
+      "scope": "plugin",
+      "plugin": "vcs-gitlab-IU",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.gitlab"
+        }
+      ],
+      "size": 12426106,
+      "sha256": "38e8038a9856eb7df8910cb44ac2b806635ab848f72991770359bfb55e6c8f8a"
+    },
+    {
+      "path": "plugins/vcs-hg/lib/vcs-hg.jar",
+      "scope": "plugin",
+      "plugin": "vcs-hg",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "hg4idea"
+        }
+      ],
+      "size": 1716286,
+      "sha256": "0fbef3fff6c721944d1960303d5b220d23c01691d85a576449ca8c63b592030c"
+    },
+    {
+      "path": "plugins/vcs-svn/lib/sqlite.jar",
+      "scope": "plugin",
+      "plugin": "vcs-svn",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Subversion"
+        }
+      ],
+      "size": 26130666,
+      "sha256": "40372626dc912a71a81f684404e40fe5904902a624907882fd0234d276e67205"
+    },
+    {
+      "path": "plugins/vcs-svn/lib/vcs-svn.jar",
+      "scope": "plugin",
+      "plugin": "vcs-svn",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Subversion"
+        }
+      ],
+      "size": 4577664,
+      "sha256": "d603adb7902b0ebe1631963f44a96215016b9c9ba4fee06e538350413320e4f6"
+    },
+    {
+      "path": "plugins/vitejs/lib/vitejs.jar",
+      "scope": "plugin",
+      "plugin": "vitejs",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.vitejs"
+        }
+      ],
+      "size": 94493,
+      "sha256": "31202f91a74909cb99e6a08191b73c3d938d973d32e68e50149d439b5c7a158a"
+    },
+    {
+      "path": "plugins/vuejs/lib/commons-text.jar",
+      "scope": "plugin",
+      "plugin": "vuejs",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.vue"
+        }
+      ],
+      "size": 547759,
+      "sha256": "bdb66469654732c66d697b9cbb815d3d466ba235e39491d6c0875aa6b91191e4"
+    },
+    {
+      "path": "plugins/vuejs/lib/vuejs.jar",
+      "scope": "plugin",
+      "plugin": "vuejs",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.vue"
+        }
+      ],
+      "size": 5889407,
+      "sha256": "4b6b59fb08da26f9314d3b853bf6ea9d81c564a7c983a8e89ab883f5f2784a81"
+    },
+    {
+      "path": "plugins/webComponents/lib/webComponents.jar",
+      "scope": "plugin",
+      "plugin": "webComponents",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.intellij.plugins.webcomponents"
+        }
+      ],
+      "size": 100242,
+      "sha256": "31bdcbdf854e57f825b96420818f9cad2f28b00e79e7eaa10c650b0d81e4145d"
+    },
+    {
+      "path": "plugins/webDeployment/lib/commons vfs.jar",
+      "scope": "plugin",
+      "plugin": "webDeployment",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.webDeployment"
+        }
+      ],
+      "size": 865306,
+      "sha256": "60e2905b611478df9bc636e78290c402621553b75bac77215757588b661f1471"
+    },
+    {
+      "path": "plugins/webDeployment/lib/commons-net.jar",
+      "scope": "plugin",
+      "plugin": "webDeployment",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.webDeployment"
+        }
+      ],
+      "size": 648984,
+      "sha256": "d57f34b8b22a1655bf82c2c58a28eeba3006d842fbefc0f255c288990c2630c6"
+    },
+    {
+      "path": "plugins/webDeployment/lib/commons-pool2.jar",
+      "scope": "plugin",
+      "plugin": "webDeployment",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.webDeployment"
+        }
+      ],
+      "size": 347908,
+      "sha256": "da4e2a47d29756afdebae43aab0a7de9dbc0ee3de2f3f959d93d9bc0a3d926b6"
+    },
+    {
+      "path": "plugins/webDeployment/lib/jackrabbit2.jar",
+      "scope": "plugin",
+      "plugin": "webDeployment",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.webDeployment"
+        }
+      ],
+      "size": 766889,
+      "sha256": "1d6cd37bd4c592b92214af94705393c7cf9ac89a804be07b5c2040f6d51cd6fc"
+    },
+    {
+      "path": "plugins/webDeployment/lib/webDeployment.jar",
+      "scope": "plugin",
+      "plugin": "webDeployment",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "com.jetbrains.plugins.webDeployment"
+        }
+      ],
+      "size": 3717306,
+      "sha256": "c352c5b623b2ec6da2e19f2b8b02b476c36817265db98a538324129b25570c27"
+    },
+    {
+      "path": "plugins/webp/lib/libwebp.jar.jar",
+      "scope": "plugin",
+      "plugin": "webp",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.webp"
+        }
+      ],
+      "size": 3899,
+      "sha256": "3ed6c2c2cee58fe994c86352791fcb3beff13183418813df6a77b92a30b4e94b"
+    },
+    {
+      "path": "plugins/webp/lib/webp.jar",
+      "scope": "plugin",
+      "plugin": "webp",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.webp"
+        }
+      ],
+      "size": 37552,
+      "sha256": "b3783f5ea41844810e89f105e419c6781362ab9756f15c895d28d81832faf0ca"
+    },
+    {
+      "path": "plugins/webpack/lib/webpack.jar",
+      "scope": "plugin",
+      "plugin": "webpack",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "intellij.webpack"
+        }
+      ],
+      "size": 365514,
+      "sha256": "34dbc61bf1a0ab0a40a534e72779e427ca1423084c902e2906ac76e1c2bc3b17"
+    },
+    {
+      "path": "plugins/xml-refactoring/lib/xml-refactoring.jar",
+      "scope": "plugin",
+      "plugin": "xml-refactoring",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "Refactor-X"
+        }
+      ],
+      "size": 462823,
+      "sha256": "655b04c35da926d5d0b2d4e95e16228827f8d8e7b745a32ab18b50ce13dc5cf1"
+    },
+    {
+      "path": "plugins/yaml/lib/modules/intellij.yaml.backend.jar",
+      "scope": "plugin",
+      "plugin": "yaml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.yaml.backend"
+        }
+      ],
+      "size": 1077044,
+      "sha256": "2489743da6bfd95e4c18e39887b8800dc4f269db73fbd2e458e5cfe14df0c0fc"
+    },
+    {
+      "path": "plugins/yaml/lib/modules/intellij.yaml.frontend.split.jar",
+      "scope": "plugin",
+      "plugin": "yaml",
+      "providers": [
+        {
+          "kind": "moduleV2",
+          "name": "intellij.yaml.frontend.split"
+        }
+      ],
+      "size": 14279,
+      "sha256": "821ee46140b504668d599adf42cd435ab6f3d8635f2abc263a2913d0587cc61a"
+    },
+    {
+      "path": "plugins/yaml/lib/yaml.jar",
+      "scope": "plugin",
+      "plugin": "yaml",
+      "providers": [
+        {
+          "kind": "plugin",
+          "name": "org.jetbrains.plugins.yaml"
+        }
+      ],
+      "size": 591423,
+      "sha256": "ed53b4e1ee3ea2096db1f473c7f996d9bb8ca479608cf723717013fbdeb68b60"
+    }
+  ],
+  "skipped": []
+}

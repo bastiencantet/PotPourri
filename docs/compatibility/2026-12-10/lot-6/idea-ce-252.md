@@ -4,7 +4,7 @@ L’inventaire d’IntelliJ IDEA Community 2025.2.6.5 pour macOS ARM64 contient 
 
 Le [relevé IDEA](idea-ce-252.csv) localise 95 des 102 classes signalées par les actions du relevé initial. [WebStorm 253](webstorm-253.csv) en localise 98 sur les mêmes demandes. `org.jetbrains.idea.maven.utils.actions.MavenActionUtil` apparaît seulement dans le relevé IDEA. `ContainerActionBase`, `HttpRequestFileType`, `GatewayUI` et `HostDeployContext` apparaissent seulement dans le relevé WebStorm. Les variantes de produit, build et modules préinstallés peuvent expliquer ces écarts. La visibilité des classes par le chargeur d’un plugin reste à vérifier.
 
-Les [huit signatures recherchées](idea-ce-252-members.csv) pour les parcours Docker et Kubernetes sont déclarées dans `lib/app-client.jar`. Le relevé conserve les descripteurs JVM et les indicateurs d’accès. Les distributions 262 et WebStorm 252 restent à inventorier.
+Les [huit signatures recherchées](idea-ce-252-members.csv) pour les parcours Docker et Kubernetes sont déclarées dans `lib/app-client.jar`. Le relevé conserve les descripteurs JVM et les indicateurs d’accès. Le [relevé complémentaire IDEA 262 et WebStorm 252](idea-262-webstorm-252.md) reprend les mêmes demandes.
 
 ```sh
 script/inventory-intellij "$idea_app" --output manifest.json
