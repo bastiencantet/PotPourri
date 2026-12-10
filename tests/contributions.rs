@@ -187,6 +187,7 @@ fn optional_content_does_not_export_unavailable_modules_or_parent_requirements()
 
 #[test]
 fn optional_window_uses_only_providers_staged_in_its_dependency_plan() -> anyhow::Result<()> {
+    use potpourri::bridge::windows::WindowDependencies;
     let directory = tempfile::tempdir()?;
     let package = |name, descriptor: &[u8]| -> anyhow::Result<_> {
         let path = directory.path().join(name);
@@ -212,10 +213,10 @@ fn optional_window_uses_only_providers_staged_in_its_dependency_plan() -> anyhow
     )?;
     let manifest = inspect(&root)?;
     assert!(manifest.windows.is_empty());
-    let plan = potpourri::bridge::windows::WindowDependencies::resolve(
-        &manifest,
-        vec![unrelated, required.clone()],
-    )?;
+    let candidates = vec![unrelated.clone(), required.clone()];
+    let optional = WindowDependencies::available_optional_requirements(&manifest, &candidates);
+    assert_eq!(optional, ["plugin:demo.unrelated"]);
+    let plan = WindowDependencies::resolve(&manifest, candidates.clone())?;
     assert_eq!(plan.paths().collect::<Vec<_>>(), [required.as_path()]);
     let planned = plan.inspect(&root)?;
     assert_eq!(planned.windows.len(), 1);
@@ -224,6 +225,27 @@ fn optional_window_uses_only_providers_staged_in_its_dependency_plan() -> anyhow
         planned.provides,
         ["plugin:demo.root".to_owned(), "module:available".to_owned()].into()
     );
+    let selected =
+        WindowDependencies::resolve_with_optional(&manifest, candidates.clone(), &optional)?;
+    assert!(selected.paths().any(|path| path == unrelated));
+    assert!(
+        selected
+            .inspect(&root)?
+            .windows
+            .iter()
+            .any(|window| window.id == "Unavailable")
+    );
+    assert!(
+        WindowDependencies::resolve_with_optional(
+            &manifest,
+            candidates,
+            &["plugin:unknown".into()]
+        )
+        .is_err()
+    );
+    let missing = WindowDependencies::resolve_with_optional(&manifest, vec![required], &optional)?;
+    assert_eq!(missing.unmatched_requirements(), optional);
+    assert_eq!(missing.inspect(&root)?.windows.len(), 1);
     Ok(())
 }
 

@@ -371,7 +371,7 @@ fn window_indexes_only_the_legacy_fragments_enabled_by_its_plan() -> Result<()> 
     let archive = fixture_with_resources(
         "LegacyFragmentWindow",
         r#"<idea-plugin><id>demo.root</id>
-            <depends>demo.base</depends><depends optional="true" config-file="feature.xml">demo.base</depends>
+            <depends optional="true" config-file="feature.xml">demo.base</depends>
             <extensions defaultExtensionNs="com.intellij"><toolWindow id="Legacy" factoryClass="LegacyFragmentWindow"/></extensions>
         </idea-plugin>"#,
         &[("META-INF/feature.xml", br#"<idea-plugin><actions>
@@ -379,7 +379,23 @@ fn window_indexes_only_the_legacy_fragments_enabled_by_its_plan() -> Result<()> 
         </actions></idea-plugin>"#)],
     )?;
     let manifest = potpourri::contributions::inspect(archive.path())?;
-    let original = Session::open(archive.path(), &manifest.windows[0], "Base")?;
+    let mut provider = tempfile::NamedTempFile::new()?;
+    {
+        let mut writer = zip::ZipWriter::new(&mut provider);
+        writer.start_file("META-INF/plugin.xml", zip::write::FileOptions::default())?;
+        writer.write_all(b"<idea-plugin><id>demo.base</id></idea-plugin>")?;
+        writer.finish()?;
+    }
+    let candidates = vec![provider.path().to_owned()];
+    let default_plan = WindowDependencies::resolve(&manifest, candidates.clone())?;
+    assert!(default_plan.paths().next().is_none());
+    let original = Session::open_with_dependencies(
+        archive.path(),
+        &manifest.windows[0],
+        "Base",
+        WindowMode::Dedicated,
+        default_plan,
+    )?;
     assert_eq!(
         original.controls,
         [
@@ -389,14 +405,9 @@ fn window_indexes_only_the_legacy_fragments_enabled_by_its_plan() -> Result<()> 
     );
     drop(original);
 
-    let mut provider = tempfile::NamedTempFile::new()?;
-    {
-        let mut writer = zip::ZipWriter::new(&mut provider);
-        writer.start_file("META-INF/plugin.xml", zip::write::FileOptions::default())?;
-        writer.write_all(b"<idea-plugin><id>demo.base</id></idea-plugin>")?;
-        writer.finish()?;
-    }
-    let dependencies = WindowDependencies::resolve(&manifest, vec![provider.path().to_owned()])?;
+    let optional = WindowDependencies::available_optional_requirements(&manifest, &candidates);
+    assert_eq!(optional, ["plugin:demo.base"]);
+    let dependencies = WindowDependencies::resolve_with_optional(&manifest, candidates, &optional)?;
     let planned = dependencies.inspect(archive.path())?;
     let mut window = Session::open_with_dependencies(
         archive.path(),
