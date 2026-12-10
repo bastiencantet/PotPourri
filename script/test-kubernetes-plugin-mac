@@ -102,6 +102,12 @@ int main(int argc, char **argv) {
             if (record("get namespace --output=json\n")) return 3;
             return copy_response("namespaces.json");
         }
+        if (argc == 10 && !strcmp(argv[5], "get") && !strcmp(argv[6], "pod") &&
+            !strcmp(argv[7], "--output=yaml") && !strcmp(argv[8], "fixture-worker") &&
+            !strcmp(argv[9], "--namespace=fixture-space")) {
+            if (record("get pod fixture-worker --output=yaml\n")) return 3;
+            return copy_response("pod.yaml");
+        }
         if (argc == 9 && !strcmp(argv[5], "get") && !strcmp(argv[6], "pod") &&
             !strcmp(argv[7], "--output=json") && !strcmp(argv[8], "--namespace=fixture-space")) {
             if (record("get pod --output=json\n")) return 3;
@@ -173,6 +179,8 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = NAMESPACE_LIST
         elif path == f"/api/v1/namespaces/{NAMESPACE}":
             result = NAMESPACE_RESOURCE
+        elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}":
+            result = POD_RESOURCE
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log":
             timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             body = f"{timestamp} {POD_LOG}\n".encode()
@@ -311,7 +319,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details", "pod-logs"):
+    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -347,7 +355,7 @@ def exercise(worker, initial, scratch, scenario):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
-    if scenario in ("workloads", "pod-details", "pod-logs"):
+    if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
         def branch(current, name):
             return next((index for kind, index, _, label in current
                          if kind == 13 and label == name), None)
@@ -365,7 +373,7 @@ def exercise(worker, initial, scratch, scenario):
         controls = await_rows(worker, controls, "the fixture pod in Services",
                               lambda current: any(kind in (13, 14) and POD in label for kind, _, _, label in current))
         print("The fixture pod is visible under Workloads", flush=True)
-    if scenario in ("pod-details", "pod-logs"):
+    if scenario in ("pod-details", "pod-logs", "pod-yaml"):
         pod = next(index for kind, index, _, label in controls if kind in (13, 14) and POD in label)
         controls = rows(send(worker, pod + 512))
         def has_pod_details(current):
@@ -374,6 +382,22 @@ def exercise(worker, initial, scratch, scenario):
 
         controls = await_rows(worker, controls, "the fixture name and phase in Pod details", has_pod_details)
         print("The fixture pod name and phase are shown in the details table", flush=True)
+    if scenario == "pod-yaml":
+        view = next((index for kind, index, _, label in controls if kind == 5 and label == "View YAML"), None)
+        if view is None:
+            raise RuntimeError(f"Missing View YAML action: {controls}")
+        controls = rows(send(worker, view))
+        def manifest_visible(current):
+            payload = "\n".join(label for kind, _, _, label in current if kind in (1, 2))
+            return all(fragment in payload for fragment in ("kind: Pod", f"name: {POD}", "image: fixture-image"))
+
+        controls = await_rows(worker, controls, "the pod YAML manifest", manifest_visible)
+        print("The fixture pod manifest is visible in Services", flush=True)
+        close = next((index for kind, index, _, label in controls if kind == 5 and label == f"Close {POD}.yml"), None)
+        if close is None:
+            raise RuntimeError(f"Missing close action for the YAML tab: {controls}")
+        if manifest_visible(rows(send(worker, close))):
+            raise RuntimeError("The closed YAML tab is still visible")
     if scenario == "pod-logs":
         log = next((index for kind, index, _, label in controls
                     if kind == 5 and label == "Open Logs Tab"), None)
@@ -439,14 +463,19 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs"):
+    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             server.closed = threading.Event()
             (scratch / "proxy-port").write_text(str(server.server_port))
             (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
-            if args.scenario in ("workloads", "pod-details", "pod-logs"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
                 (scratch / "pods.json").write_text(json.dumps(POD_LIST))
+            if args.scenario == "pod-yaml":
+                (scratch / "pod.yaml").write_text(
+                    f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n  namespace: {NAMESPACE}\n"
+                    "spec:\n  containers:\n    - name: fixture-container\n      image: fixture-image\n"
+                )
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 replay(args, directory, scratch, java, base, initial, kubectl, config, server.server_port)
@@ -457,7 +486,7 @@ def run(args, directory):
                 server.closed.set()
                 server.shutdown()
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
-            if args.scenario in ("workloads", "pod-details", "pod-logs"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
             if args.scenario == "pod-logs":
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log")
@@ -483,16 +512,21 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
             try:
                 signal.alarm(40)
                 exercise(worker, initial, scratch, args.scenario)
+            except Exception as failure:
+                unexpected = scratch / "unexpected-calls"
+                if unexpected.exists():
+                    failure.add_note(f"Unexpected kubectl calls: {unexpected.read_text().splitlines()}")
+                raise
             finally:
                 signal.alarm(0)
                 worker.kill()
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario == "pod-logs" and re.search(
+    if args.scenario in ("pod-logs", "pod-yaml") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
-        raise RuntimeError("The log tab reported a JVM compatibility error")
+        raise RuntimeError("The pod tab reported a JVM compatibility error")
     unexpected = scratch / "unexpected-calls"
     if unexpected.exists():
         raise RuntimeError(f"Unexpected requests to the kubectl fixture: {unexpected.read_text().splitlines()}")
@@ -502,8 +536,10 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     if api_port is not None:
         expected_calls.add("proxy --port=0")
         allowed_calls.add("get namespace --output=json")
-    if args.scenario in ("workloads", "pod-details", "pod-logs"):
+    if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
         allowed_calls.add("get pod --output=json")
+    if args.scenario == "pod-yaml":
+        expected_calls.add(f"get pod {POD} --output=yaml")
     if not expected_calls <= set(calls) <= expected_calls | allowed_calls:
         raise RuntimeError(f"Unexpected kubectl calls: {calls}")
 
@@ -512,7 +548,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 

@@ -1,3 +1,6 @@
+import com.intellij.ide.scratch.RootType;
+import com.intellij.ide.scratch.ScratchFileService;
+import com.intellij.openapi.command.CommandProcessor;
 import com.intellij.openapi.editor.impl.PreviewDocument;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx;
@@ -5,14 +8,18 @@ import com.intellij.openapi.fileEditor.impl.FileDocumentManagerImpl;
 import com.intellij.openapi.fileEditor.impl.FileEditorOpenOptions;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.UserDataHolderBase;
+import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.testFramework.LightVirtualFile;
 import java.beans.PropertyChangeListener;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
 public final class DetachedFileEditorsTest {
     private static final class Editor extends UserDataHolderBase implements FileEditor {
@@ -47,7 +54,7 @@ public final class DetachedFileEditorsTest {
                     }
                 });
         var provider = new FileEditorProvider() {
-            public boolean accept(Project project, VirtualFile file) { return file instanceof LightVirtualFile; }
+            public boolean accept(Project project, VirtualFile file) { return file instanceof LightVirtualFile && !(file instanceof ScratchFileService.ScratchFile); }
             public FileEditor createEditor(Project project, VirtualFile file) { return new Editor(); }
             public String getEditorTypeId() { return "test.preview"; }
             public FileEditorPolicy getPolicy() { return FileEditorPolicy.HIDE_DEFAULT_EDITOR; }
@@ -74,8 +81,47 @@ public final class DetachedFileEditorsTest {
         assert events.equals(List.of("open test.log", "close test.log"));
     }
 
+    private static void scratchPreviews() {
+        var root = new RootType("fixture", "Read-only scratch previews") {};
+        Project first = () -> "Same display name";
+        Project second = () -> "Same display name";
+        var firstFile = createScratch(first, root, "nested/pod.yaml");
+        var secondFile = createScratch(second, root, "nested/pod.yaml");
+        assert firstFile != secondFile;
+        assert firstFile == createScratch(first, root, "nested/pod.yaml");
+        try {
+            createScratch(first, root, "../outside.yaml");
+            throw new AssertionError("A scratch name cannot escape its root");
+        } catch (java.io.UncheckedIOException expected) {}
+
+        var editors = new FileEditorManagerEx(first);
+        var options = new FileEditorOpenOptions(true, true, false, false, false,
+                -1, false, null, false, false, null, 0, null);
+        var editor = editors.openFile(firstFile, null, options).getAllEditors().get(0);
+        var text = (JTextArea) ((JScrollPane) editor.getComponent()).getViewport().getView();
+        assert !text.isEditable() && text.getText().equals("kind: Pod\n");
+        assert firstFile.getPath().equals("/scratch/fixture/nested/pod.yaml");
+        editors.dispose();
+    }
+
+    private static VirtualFile createScratch(Project project, RootType root, String path) {
+        var file = new java.util.concurrent.atomic.AtomicReference<VirtualFile>();
+        CommandProcessor.getInstance().executeCommand(project, () -> {
+            try {
+                file.set(ScratchFileService.getInstance().findFile(root, path, ScratchFileService.Option.create_if_missing));
+                VfsUtil.saveText(file.get(), "kind: Pod\n");
+            } catch (IOException error) {
+                throw new java.io.UncheckedIOException(error);
+            }
+        }, "Create test scratch preview", null);
+        return file.get();
+    }
+
     public static void main(String[] args) throws Exception {
-        SwingUtilities.invokeAndWait(DetachedFileEditorsTest::run);
+        SwingUtilities.invokeAndWait(() -> {
+            run();
+            scratchPreviews();
+        });
         System.out.println("Detached file editor checks passed");
     }
 }
