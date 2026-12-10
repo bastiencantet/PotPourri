@@ -367,3 +367,18 @@ fn text_component_action_scopes_services_and_commands() -> Result<()> {
     assert_eq!(edit.selections, [(13, 13)]);
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks process-local transfers, protected action constructors and multiple cursors"]
+fn paste_in_memory_replaces_selections_and_preserves_utf16_coordinates() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("LocalPaste")?;
+    for _ in 0..2 {
+        let plugin = Plugin::load(Some(archive.path()))?;
+        let snapshot = Snapshot::with_editor("test", "f", None, "one two", &[(3, 0), (4, 7)], 0)?;
+        let edit = plugin.execute(0, snapshot, true)?.edit.unwrap();
+        assert_eq!(edit.text, "A😀 B");
+        assert_eq!(edit.selections, [(5, 5), (7, 7)]);
+    }
+    Ok(())
+}

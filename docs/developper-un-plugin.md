@@ -107,3 +107,9 @@ Lors d’une action ponctuelle, les appels à `Application.invokeLater` depuis l
 Dans une même session, deux appels à `project.getService(MyService.class)` sur le même projet partagent une instance. Chaque autre projet et l’application ont leur propre instance. Un constructeur sans argument peut être non public. Il faut prévoir séparément la persistance des réglages entre processus.
 
 Dans une commande lancée via `CommandProcessor.executeCommand`, les commandes synchrones imbriquées conservent le contexte de la commande extérieure. La passerelle renvoie les changements de l’action en une seule édition. Ce mécanisme ne fournit pas un historique d’annulation IntelliJ indépendant.
+
+### Transfert de texte dans une action
+
+`CopyPasteManager.getInstance()` conserve un `Transferable` en mémoire dans la JVM. Le presse-papiers macOS n’est ni lu ni modifié par cette API. Une action exécutée dans une JVM neuve démarre sans contenu. Pour tester un collage, appeler `setContents(new StringSelection("example"))` dans le même processus, ou fournir un producteur à `EditorModificationUtil.getContentsToPasteToEditor`.
+
+Le test LocalPaste vérifie deux exécutions indépendantes, une sélection inversée, les fins de ligne CRLF, le partage du texte entre curseurs et la conversion des positions UTF-16 en octets UTF-8. Le composant Swing de l’éditeur est un panneau sans rendu du document. Le mode écrasement et la synchronisation avec les applications du bureau restent indisponibles.
