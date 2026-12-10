@@ -1,0 +1,19 @@
+rank,window,provider_rank,status,first_diagnostic,visible_labels
+12,Pull Requests,,blocked,java.lang.NoSuchMethodError: com/intellij/openapi/actionSystem/ex/ActionUtil.wrap(Ljava/lang/String;)Lcom/intellij/openapi/actionSystem/AnAction;,
+13,Merge Requests,,blocked,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt,
+15,Flutter Deep Links,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter DevTools,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter DevTools Extensions,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter Inspector,11,displayed,,No running applications
+15,Flutter Property Editor,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter Widget Preview,11,blocked,java.lang.ClassNotFoundException: com.intellij.execution.process.ColoredProcessHandler,
+46,Plots,,blocked,java.lang.ClassNotFoundException: com.intellij.ui.tabs.impl.JBEditorTabs,
+46,SciView,,blocked,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataView,
+52,Translation.Wordbook,,partial,java.lang.NoClassDefFoundError: com.intellij.openapi.application.ApplicationInfo,Refresh | Word of the Day | Window actions | Working… | Initializing...
+54,Endpoints,,blocked,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsProjectModel,
+71,make,,blocked,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowEx,
+79,GraphQL,,blocked,java.lang.ClassNotFoundException: com.intellij.openapi.project.IndexNotReadyException,
+86,File Transfer,,blocked,java.lang.IllegalStateException: No window content,
+86,Remote Host,,blocked,java.lang.ClassNotFoundException: com.intellij.ui.ComboboxWithBrowseButton,
+97,String Manipulation,,blocked,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @8e9d65b3",
+99,Tabnine Chat,,blocked,java.lang.ClassNotFoundException: com.intellij.util.text.SemVer,

@@ -32,3 +32,15 @@ Le pont PotPourri `6716647` a rejoué les fenêtres du relevé initial pour onze
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --rank 12 --rank 13 --rank 15 --rank 46 --rank 52 --rank 54 --rank 71 --rank 79 --rank 86 --rank 97 --rank 99
 ```
+
+
+## Rejeu des dix-huit fenêtres sur le build 40
+
+Le [relevé du paquet build 40](rejeu-fenetres-build40.csv) garde les libellés et les premiers diagnostics des mêmes dix-huit fenêtres. Cinq fenêtres Flutter s’affichent lorsque les JAR de Dart épinglés sont ajoutés au banc. Inspector affiche son état vide. Deep Links, DevTools, DevTools Extensions et Property Editor demandent de configurer le SDK Flutter. Wordbook reste partiel en raison du profil d’application. Les douze autres fenêtres atteignent un premier blocage, dont Widget Preview sur `ColoredProcessHandler`.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --rank 15 --provider-rank 11
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --rank 12 --rank 13 --rank 46 --rank 52 --rank 54 --rank 71 --rank 79 --rank 86 --rank 97 --rank 99
+```
