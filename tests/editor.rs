@@ -91,6 +91,14 @@ fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
 }
 
 fn fixture_with_descriptor(class: &str, descriptor: &str) -> Result<tempfile::NamedTempFile> {
+    fixture_with_resources(class, descriptor, &[])
+}
+
+fn fixture_with_resources(
+    class: &str,
+    descriptor: &str,
+    resources: &[(&str, &[u8])],
+) -> Result<tempfile::NamedTempFile> {
     use std::{io::Write, process::Command};
     let temp = tempfile::tempdir()?;
     let host = Path::new(concat!(env!("OUT_DIR"), "/java.jar"));
@@ -109,6 +117,10 @@ fn fixture_with_descriptor(class: &str, descriptor: &str) -> Result<tempfile::Na
     let options = zip::write::FileOptions::default();
     writer.start_file("META-INF/plugin.xml", options)?;
     writer.write_all(descriptor.as_bytes())?;
+    for (name, bytes) in resources {
+        writer.start_file(*name, options)?;
+        writer.write_all(bytes)?;
+    }
     if descriptor.contains("/icons/test.png") {
         writer.start_file("icons/test.png", options)?;
         // One RGB pixel for testing classpath icon resolution.
@@ -347,6 +359,63 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
     assert_eq!(session.controls.len(), 5);
     session.click(1)?;
     assert_eq!(session.controls[1], Control::Label("Group ran".into()));
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs a legacy optional descriptor in a dedicated Java window"]
+fn window_indexes_only_the_legacy_fragments_enabled_by_its_plan() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session, WindowDependencies, WindowMode};
+    use std::io::Write;
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture_with_resources(
+        "LegacyFragmentWindow",
+        r#"<idea-plugin><id>demo.root</id>
+            <depends>demo.base</depends><depends optional="true" config-file="feature.xml">demo.base</depends>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="Legacy" factoryClass="LegacyFragmentWindow"/></extensions>
+        </idea-plugin>"#,
+        &[("META-INF/feature.xml", br#"<idea-plugin><actions>
+            <action id="demo.legacy" class="LegacyFragmentWindow$FragmentAction" text="Run fragment"/>
+        </actions></idea-plugin>"#)],
+    )?;
+    let manifest = potpourri::contributions::inspect(archive.path())?;
+    let original = Session::open(archive.path(), &manifest.windows[0], "Base")?;
+    assert_eq!(
+        original.controls,
+        [
+            Control::Tab("Legacy".into()),
+            Control::Label("Base window ready".into())
+        ]
+    );
+    drop(original);
+
+    let mut provider = tempfile::NamedTempFile::new()?;
+    {
+        let mut writer = zip::ZipWriter::new(&mut provider);
+        writer.start_file("META-INF/plugin.xml", zip::write::FileOptions::default())?;
+        writer.write_all(b"<idea-plugin><id>demo.base</id></idea-plugin>")?;
+        writer.finish()?;
+    }
+    let dependencies = WindowDependencies::resolve(&manifest, vec![provider.path().to_owned()])?;
+    let planned = dependencies.inspect(archive.path())?;
+    let mut window = Session::open_with_dependencies(
+        archive.path(),
+        &planned.windows[0],
+        "Planned",
+        WindowMode::Dedicated,
+        dependencies,
+    )?;
+    assert!(window.controls.contains(&Control::Button {
+        index: 0,
+        label: "Run fragment".into(),
+        enabled: true
+    }));
+    window.click(0)?;
+    assert!(
+        window
+            .controls
+            .contains(&Control::Label("Legacy fragment executed".into()))
+    );
     Ok(())
 }
 

@@ -228,6 +228,49 @@ fn optional_window_uses_only_providers_staged_in_its_dependency_plan() -> anyhow
 }
 
 #[test]
+fn legacy_config_contributes_only_when_its_provider_and_requirements_are_staged()
+-> anyhow::Result<()> {
+    let directory = tempfile::tempdir()?;
+    let root = directory.path().join("root.zip");
+    let provider = directory.path().join("provider.zip");
+    std::fs::write(
+        &provider,
+        archive(&[(
+            "META-INF/plugin.xml",
+            br#"<idea-plugin><id>demo.provider</id></idea-plugin>"#,
+        )]),
+    )?;
+    std::fs::write(&root, archive(&[
+        ("META-INF/plugin.xml", br#"<idea-plugin><id>demo.root</id>
+            <depends>demo.provider</depends>
+            <depends optional="true" config-file="feature.xml">demo.provider</depends>
+            <depends optional="true" config-file="disabled.xml">demo.provider</depends>
+            <depends optional="true" config-file="../outside.xml">demo.provider</depends>
+        </idea-plugin>"#),
+        ("META-INF/feature.xml", br#"<idea-plugin><depends>demo.provider</depends>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="Feature" factoryClass="demo.Feature"/></extensions>
+        </idea-plugin>"#),
+        ("META-INF/disabled.xml", br#"<idea-plugin><depends>demo.missing</depends>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="Disabled" factoryClass="demo.Disabled"/></extensions>
+        </idea-plugin>"#),
+        ("outside.xml", br#"<idea-plugin><extensions defaultExtensionNs="com.intellij">
+            <toolWindow id="Outside" factoryClass="demo.Outside"/></extensions></idea-plugin>"#),
+    ]))?;
+    let base = inspect(&root)?;
+    assert!(base.windows.is_empty());
+    let resolved = potpourri::bridge::windows::WindowDependencies::resolve(&base, vec![provider])?
+        .inspect(&root)?;
+    assert_eq!(resolved.windows.len(), 1);
+    assert_eq!(resolved.windows[0].id, "Feature");
+    assert_eq!(
+        resolved.windows[0].extensions,
+        [("@activeLegacyFragment:feature.xml".into(), "true".into())]
+    );
+    assert!(!resolved.requires.contains("plugin:demo.missing"));
+    Ok(())
+}
+
+#[test]
 fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow::Result<()> {
     use potpourri::bridge::windows::WindowDependencies;
     let dir = tempfile::tempdir()?;
