@@ -59,13 +59,19 @@ Pour comparer les fenêtres dédiées et partagées sur macOS, exécuter `cargo 
 
 Les déclarations IntelliJ `serviceViewContributor` et `remoteServer.type` alimentent une fenêtre Services par archive. Les fournisseurs sont chargés à l’ouverture après consentement. Les groupes se déplient à la demande. Les détails de sélection, les boutons et le rafraîchissement passent par la même session Java. Les enregistrements de serveurs restent en mémoire pendant la session. La passerelle ne récupère aucune connexion depuis un autre IDE.
 
-Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec, Bouncy Castle, Guava et failureaccess dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
+Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec, Bouncy Castle, Guava, failureaccess, Kotlin Serialization, SnakeYAML et Gson dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
 
 ### Résolution RPC locale
 
 Les fournisseurs déclarés par `com.intellij.platform.rpc.backend.remoteApiProvider` enregistrent leurs fabriques dans la session. Le descripteur généré par le plugin identifie le backend. Le premier appel crée une instance que les appels suivants réutilisent jusqu’à la fermeture de la fenêtre. La passerelle ne démarre aucun transport RPC. Les classes Kotlin de compilation sont exclues de l’archive hôte. Les plugins s’exécutent toujours avec les droits du compte utilisateur et peuvent contacter un serveur.
 
-Le plugin Docker 262.13037.25 demande Java 25. Son backend réserve la création automatique à un nouvel utilisateur d’IDEA Ultimate. Dans Jzedi, cliquer sur **+**, déplier le groupe Docker et sélectionner le serveur. Le bouton **−** retire la configuration de la session. Les essais sans accès au moteur valident le cycle de vie du serveur en mémoire. Les opérations sur les conteneurs restent à vérifier. Les fournisseurs Minikube, SSH et la suggestion Kubernetes restent incomplets.
+Le plugin Docker 262.13037.25 demande Java 25. Dans Services, cliquer sur **+**, déplier le groupe Docker et sélectionner le serveur. Le bouton **−** retire la configuration de la session. Le test isolé vérifie la création du serveur en mémoire et le chargement du fournisseur SSH. Il ne valide ni une connexion SSH ni les opérations sur les conteneurs.
+
+Le plugin Kubernetes 252.28539.170 a chargé un contexte fictif dans un test isolé avec le module YAML d’IntelliJ ajouté manuellement au chargeur de classes. La résolution automatique de cette dépendance reste à faire. La progression Kotlin bloque encore la préparation de la session. La passerelle construit les arguments de commande sans lancer de processus via `GeneralCommandLine.createProcess`. Aucun accès à un cluster n’a été validé.
+
+Les fenêtres locales ignorent les modules qui exigent `intellij.platform.frontend`. Les valeurs par défaut de `registryKey` et `advancedSetting` viennent des descripteurs du plugin. Les propriétés, les associations de types de fichiers et les identifiants de projet restent propres à la session. SnakeYAML et Gson sont placés après les bibliothèques de la fenêtre pour privilégier les versions du plugin.
+
+Pour vérifier les fenêtres avec les bibliothèques Kotlin installées, exécuter `script/test-service-scopes "$HOME/Library/Application Support/Jzedi/runtimes/kotlin" "$HOST_JAR"`, où `HOST_JAR` désigne le fichier `java.jar` produit par Cargo. Les tests utilisent un fichier temporaire, vérifient le cycle de vie des extensions et contrôlent les arguments sans lancer de commande externe.
 
 
 ### Protocole de la vue Services

@@ -51,6 +51,8 @@ fn services_respect_namespaces_and_order_named_extensions() {
       <extensionPoints><extensionPoint qualifiedName="org.sample.item"/></extensionPoints>
       <extensions defaultExtensionNs="com.intellij">
         <remoteServer.type implementation="sample.Engine"/>
+        <advancedSetting id="sample.width" default="12"/>
+        <registryKey key="sample.visible" defaultValue="true"/>
         <applicationService serviceInterface="sample.EngineApi" serviceImplementation="sample.EngineImpl" testServiceImplementation="ignored.Test"/>
         <projectService serviceInterface="sample.EngineApi" serviceImplementation="sample.LocalImpl"/>
         <projectService serviceInterface="sample.EngineApi" serviceImplementation="sample.LocalImpl"/>
@@ -78,6 +80,7 @@ fn services_respect_namespaces_and_order_named_extensions() {
         vec![
             ("org.sample.item".into(), "sample.First".into()),
             ("org.sample.item".into(), "sample.Second".into()),
+            ("@advancedSetting:sample.width".into(), "12".into()),
             (
                 "@applicationService:sample.EngineApi".into(),
                 "sample.EngineImpl".into()
@@ -86,6 +89,32 @@ fn services_respect_namespaces_and_order_named_extensions() {
                 "@projectService:sample.EngineApi".into(),
                 "sample.LocalImpl".into()
             ),
+            ("@registryKey:sample.visible".into(), "true".into()),
         ]
+    );
+}
+
+#[test]
+fn local_workers_ignore_remote_frontend_only_modules() {
+    let root = archive(&[("META-INF/plugin.xml", br#"<idea-plugin>
+        <content><module name="remote"/><module name="local"/></content>
+        <extensions defaultExtensionNs="com.intellij"><serviceViewContributor implementation="sample.List"/></extensions>
+        <extensionPoints><extensionPoint qualifiedName="sample.proxy"/></extensionPoints>
+    </idea-plugin>"#)]);
+    let modules = archive(&[
+        ("remote.xml", br#"<idea-plugin><dependencies><module name="intellij.platform.frontend"/></dependencies>
+        <extensions defaultExtensionNs="sample"><proxy order="first" implementation="remote.Proxy"/></extensions></idea-plugin>"#),
+        ("local.xml", br#"<idea-plugin><dependencies><module name="intellij.platform.frontend" optional="true"/></dependencies>
+        <extensions defaultExtensionNs="sample"><proxy implementation="local.Proxy"/></extensions></idea-plugin>"#)
+    ]);
+    let mut file = tempfile::NamedTempFile::new().unwrap();
+    file.write_all(&archive(&[
+        ("lib/main.jar", &root),
+        ("lib/modules/extra.jar", &modules),
+    ]))
+    .unwrap();
+    assert_eq!(
+        inspect(file.path()).unwrap().windows[0].extensions,
+        vec![("sample.proxy".into(), "local.Proxy".into())]
     );
 }
