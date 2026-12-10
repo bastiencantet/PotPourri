@@ -146,6 +146,123 @@ fn window_file_comparison_keeps_both_snapshots_in_its_project() -> Result<()> {
     Ok(())
 }
 
+#[test]
+#[ignore = "Checks read-only editor context in the shared Java window worker"]
+fn window_editor_actions_use_the_attached_snapshot_in_their_own_project() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session, WindowDependencies, WindowMode};
+
+    let plugin = fixture_with_descriptor(
+        "WindowEditor",
+        r#"<idea-plugin><id>test.window.editor</id><extensions defaultExtensionNs="com.intellij"><toolWindow id="Attached" factoryClass="WindowEditor"/></extensions><actions><action id="Test.Compare" class="WindowEditor$Compare" text="Compare attached file"><add-to-group group-id="EditorContextBarMenu"/></action></actions></idea-plugin>"#,
+    )?;
+    let manifest = potpourri::contributions::inspect(plugin.path())?;
+    let root = tempfile::tempdir()?;
+    let path = root.path().join("fixture.yaml");
+    std::fs::write(&path, "state: on disk\n")?;
+    let open = |project| {
+        Session::open_with_project_root(
+            plugin.path(),
+            &manifest.windows[0],
+            project,
+            Some(root.path()),
+            WindowMode::Shared,
+            WindowDependencies::default(),
+        )
+    };
+    let mut first = open("First project")?;
+    let mut second = open("Second project")?;
+    assert_eq!(first.process_id(), second.process_id());
+
+    let snapshot = |text| {
+        Snapshot::with_editor(
+            "Ignored project name",
+            "fixture.yaml",
+            Some(&path),
+            text,
+            &[(0, 0)],
+            0,
+        )
+    };
+    first.attach_editor(&snapshot("state: first\n")?)?;
+    second.attach_editor(&snapshot("state: second\n")?)?;
+
+    fn button(window: &Session, title: &str) -> usize {
+        window
+            .controls
+            .iter()
+            .find_map(|control| match control {
+                Control::Button {
+                    index,
+                    label,
+                    enabled: true,
+                } if label == title => Some(*index),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("Missing {title}: {:?}", window.controls))
+    }
+    let comparison = Control::Tab("Compare files".into());
+    first.click(button(&first, "Compare attached file"))?;
+    assert!(first.controls.contains(&comparison));
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("state: deployed\n".into()))
+    );
+    first.click(button(&first, "Close attached editor"))?;
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("state: first\n".into()))
+    );
+    assert!(
+        !first
+            .controls
+            .contains(&Control::Tab("Editor · fixture.yaml".into()))
+    );
+    assert!(
+        first
+            .controls
+            .iter()
+            .all(|control| control != &Control::Label("state: on disk\n".into()))
+    );
+
+    second.snapshot()?;
+    assert!(!second.controls.contains(&comparison));
+    let outside = root.path().join("../outside.yaml");
+    let invalid = Snapshot::with_editor(
+        "Second project",
+        "outside.yaml",
+        Some(&outside),
+        "",
+        &[(0, 0)],
+        0,
+    )?;
+    assert!(second.attach_editor(&invalid).is_err());
+    second.click(button(&second, "Compare attached file"))?;
+    second.click(button(&second, "Close attached editor"))?;
+    assert!(
+        second
+            .controls
+            .contains(&Control::Label("state: second\n".into()))
+    );
+    assert!(
+        second
+            .controls
+            .contains(&Control::Label("state: deployed\n".into()))
+    );
+
+    first.attach_editor(&snapshot("state: before replacement\n")?)?;
+    first.attach_editor(&snapshot("state: replacement\n")?)?;
+    first.click(button(&first, "Compare attached file"))?;
+    first.click(button(&first, "Close attached editor"))?;
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("state: replacement\n".into()))
+    );
+    Ok(())
+}
+
 fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
     fixture_with_descriptor(
         class,

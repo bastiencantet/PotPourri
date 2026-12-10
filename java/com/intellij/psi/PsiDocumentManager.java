@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 public abstract class PsiDocumentManager {
     private static final class Attachment {
         private volatile PsiDocumentManager manager;
+        private Document document;
     }
 
     private final Project project;
@@ -42,7 +43,8 @@ public abstract class PsiDocumentManager {
     PsiFile findFile(VirtualFile file) { return null; }
 
     public static void attach(Project project, Document document, Supplier<PsiFile> current, Runnable refresh) {
-        project.getService(Attachment.class).manager = new PsiDocumentManager(project) {
+        var attachment = project.getService(Attachment.class);
+        var manager = new PsiDocumentManager(project) {
             public Document getDocument(PsiFile key) { return key == current.get() ? document : null; }
             public PsiFile getPsiFile(Document key) {
                 PsiFile file = current.get();
@@ -60,6 +62,21 @@ public abstract class PsiDocumentManager {
                 return isCommitted(document) ? new Document[0] : new Document[]{document};
             }
         };
+        synchronized (attachment) {
+            attachment.document = document;
+            attachment.manager = manager;
+        }
+    }
+
+    public static void detach(Project project, Document document) {
+        var attachment = ApplicationManager.projectServiceIfCreated(Attachment.class, project);
+        if (attachment == null) return;
+        synchronized (attachment) {
+            if (attachment.document == document) {
+                attachment.manager = null;
+                attachment.document = null;
+            }
+        }
     }
 
     public abstract Document getDocument(PsiFile file);

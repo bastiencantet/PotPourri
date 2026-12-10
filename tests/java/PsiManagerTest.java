@@ -40,6 +40,9 @@ public final class PsiManagerTest {
         var editor = new EditorSnapshot(snapshot, project, path, new int[]{0}, new int[]{0}, 0, true);
         var file = editor.getVirtualFile();
         var document = editor.getDocument();
+        long revision = file.getModificationStamp();
+        check(editor instanceof com.intellij.openapi.editor.ex.EditorEx
+                && "kind: Demo".equals(snapshotText(file)), "The editor snapshot exposes its own file content");
         var documentManager = PsiDocumentManager.getInstance(project);
         check(manager.findFile(file) == snapshot && documentManager.getPsiFile(document) == snapshot,
                 "Both managers return the attached PSI");
@@ -72,6 +75,8 @@ public final class PsiManagerTest {
                 "Two lookups reuse the live PSI value");
 
         document.setText("kind: Changed");
+        check(file.getModificationStamp() > revision && "kind: Changed".equals(snapshotText(file)),
+                "The virtual file reflects the snapshot edit and its modification stamp");
         check(manager.findFile(file) == null && provider.getPsi(snapshot.getLanguage()) == null,
                 "Invalidated PSI is unavailable");
         check(CachedValuesManager.getCachedValue(psi, providerForPsi) == 2,
@@ -160,6 +165,14 @@ public final class PsiManagerTest {
             check(table.getLibraries().length == 0 && !cache.hasUpToDateValue(), "Removing a library invalidates roots");
         } finally {
             Files.delete(path);
+        }
+    }
+
+    private static String snapshotText(VirtualFile file) {
+        try {
+            return new String(file.contentsToByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
         }
     }
 

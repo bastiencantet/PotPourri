@@ -7,6 +7,7 @@ import com.intellij.openapi.actionSystem.ActionToolbar;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
+import com.intellij.openapi.actionSystem.DataProvider;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.TaskInfo;
@@ -471,6 +472,57 @@ public final class WindowHost implements ToolWindow {
         active = available && !isDisposed();
         show(callback);
     }
+    private Content attachedEditor;
+
+    private static final class EditorPanel extends JPanel implements DataProvider {
+        private final EditorSnapshot editor;
+
+        EditorPanel(EditorSnapshot editor) {
+            super(new BorderLayout());
+            this.editor = editor;
+        }
+
+        @Override public Object getData(String id) { return editor.getData(id); }
+    }
+
+    void attachEditor(Bridge.EditorInput snapshot) {
+        if (modal != null || modalProgress != null || confirmation != null || settings != null)
+            throw new IllegalStateException("Close the current dialog before attaching an editor");
+        if (attachedEditor != null && manager.getIndexOfContent(attachedEditor) >= 0
+                && !manager.removeContent(attachedEditor, true))
+            throw new IllegalStateException("Could not close the attached editor");
+
+        var editor = snapshot.create(project, false);
+        var panel = new EditorPanel(editor);
+        var text = new JTextArea(editor.getDocument().getText());
+        text.setEditable(false);
+        panel.add(new JScrollPane(text), BorderLayout.CENTER);
+        var actions = ActionManager.getInstance();
+        var toolbars = new JPanel(new GridLayout(0, 1));
+        for (String id : List.of("EditorContextBarMenu", "EditorPopupMenu")) {
+            var group = actions.getPlatformActionGroup(id, "Editor actions");
+            if (group == null) continue;
+            var toolbar = actions.createActionToolbar(id, group, true);
+            toolbar.setTargetComponent(panel);
+            toolbars.add(toolbar.getComponent());
+        }
+        panel.add(toolbars, BorderLayout.NORTH);
+        var close = new JButton("Close attached editor");
+        panel.add(close, BorderLayout.SOUTH);
+        var content = manager.getFactory().createContent(panel, "Editor · " + snapshot.file().name, false);
+        content.setDisposer(() -> {
+            editor.detach();
+            if (attachedEditor == content) attachedEditor = null;
+        });
+        close.addActionListener(event -> {
+            manager.removeContent(content, true);
+            requestUpdate.run();
+        });
+        attachedEditor = content;
+        manager.addContent(content);
+        requestUpdate.run();
+    }
+
     private Content comparison;
 
     void showComparison(String title, String leftTitle, String leftText, String rightTitle, String rightText) {

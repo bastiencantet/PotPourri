@@ -92,3 +92,9 @@ script/test-docker-plugin-mac "$DOCKER_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RU
 Le groupe `--platform-coroutines` est facultatif. Il ajoute au catalogue cinq JAR dont les empreintes sont vérifiées avant chargement dans le chargeur privé. Les JAR Maven JetBrains `util-coroutines`, `util-ex` et `remote-servers` correspondent au manifeste IDEA `262.12573.28`. Le JAR Maven JetBrains `util` est un artefact distinct du JAR agrégé `lib/util.jar` de la distribution. Le groupe emploie aussi Kotlinx Immutable Collections 0.5.0. Les JAR restent dans le répertoire de runtime. [Manifeste IDEA](../lot-6/idea-262-manifest.json), [dépôt JetBrains](https://plugins.jetbrains.com/docs/intellij/intellij-artifacts.html).
 
 Le banc cantonne le plugin à la socket Unix de test et bloque l’exécution des outils de détection de la machine. Le test couvre la réouverture du formulaire dans la même session. La persistance des connexions après fermeture de la JVM, les autres types de connexion et Compose restent ouverts.
+
+### Contexte de l’éditeur dans Services
+
+La JVM d’une fenêtre peut recevoir un instantané en lecture seule et afficher les actions que les descripteurs déclarent dans les groupes de l’éditeur. L’instantané est associé au projet et au chargeur de cette fenêtre. Il fournit le document, le PSI, le fichier virtuel et les sélections. Une nouvelle copie remplace la précédente. Le bouton de fermeture libère son contexte.
+
+La fixture locale ouvre deux projets dans la même JVM et leur transmet deux instantanés distincts portant le même chemin. Chaque action de comparaison affiche la copie de son propre projet et la version distante de la fixture. La copie du fichier sur disque conserve son contenu. Un chemin situé hors de la racine autorisée est refusé. Ce test isole les fonctions du pont. La comparaison via le plugin Kubernetes reste en cours de rejeu sur le serveur simulé.
