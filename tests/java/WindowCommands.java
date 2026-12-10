@@ -1,0 +1,66 @@
+import com.intellij.execution.configurations.GeneralCommandLine;
+import com.intellij.execution.process.*;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.util.Key;
+import com.intellij.platform.ide.progress.TasksKt;
+import com.intellij.platform.util.progress.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import kotlin.coroutines.EmptyCoroutineContext;
+import kotlin.jvm.functions.Function2;
+import kotlinx.coroutines.*;
+
+public class WindowCommands {
+    static GeneralCommandLine fixture(String mode) {
+        return new GeneralCommandLine(java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+            "-cp", System.getProperty("java.class.path"), "WindowCommands", mode);
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length > 0) {
+            if (args[0].equals("wait")) Thread.sleep(30000);
+            System.out.print("one 😀");
+            System.err.print("two");
+            System.exit(7);
+        }
+        var result = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, continuation) -> {
+            assert ContextKt.getProgressReporter(scope) == null;
+            Function2<CoroutineScope, kotlin.coroutines.Continuation<Object>, Object> step = (nested, ignored) -> {
+                assert ContextKt.getProgressReporter(nested).getTitle().equals("inner");
+                return "finished";
+            };
+            Function2<CoroutineScope, kotlin.coroutines.Continuation<Object>, Object> task = (child, next) -> {
+                assert ContextKt.getProgressReporter(child).getTitle().equals("outer");
+                return StepsKt.indeterminateStep("inner", step, next);
+            };
+            return TasksKt.withBackgroundProgress(null, "outer", task, continuation);
+        });
+        assert result.equals("finished");
+        var done = new CountDownLatch(1);
+        var starts = new AtomicInteger();
+        var out = new StringBuilder();
+        var err = new StringBuilder();
+        var handler = new OSProcessHandler(fixture("output"));
+        handler.addProcessListener(new ProcessListener() {
+            public void startNotified(ProcessEvent event) { starts.incrementAndGet(); }
+            public void onTextAvailable(ProcessEvent event, Key<?> key) {
+                (key == ProcessOutputType.STDOUT ? out : err).append(event.getText());
+            }
+            public void processTerminated(ProcessEvent event) {
+                assert event.getExitCode() == 7;
+                done.countDown();
+            }
+        });
+        handler.startNotify();
+        handler.startNotify();
+        assert done.await(8, TimeUnit.SECONDS);
+        assert starts.get() == 1 && handler.isProcessTerminated();
+        assert out.toString().equals("one 😀") && err.toString().equals("two");
+        var waiting = fixture("wait").createProcess();
+        try {
+            ApplicationManager.release(WindowCommands.class.getClassLoader());
+            assert waiting.waitFor(4, TimeUnit.SECONDS);
+        } finally { waiting.destroyForcibly(); }
+        System.out.println("Progress and process checks passed");
+    }
+}

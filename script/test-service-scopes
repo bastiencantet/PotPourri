@@ -6,6 +6,7 @@ host=${2:?Pass the runtime directory and compiled bridge JAR}
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 cp="$host:$runtime/kotlin-stdlib-2.4.21.jar:$runtime/kotlinx-coroutines-core-jvm-1.11.0.jar"
-javac --release 17 -proc:none -cp "$cp" -d "$out" tests/java/ServiceScopes.java tests/java/WindowPlatform.java
+javac --release 17 -proc:none -cp "$cp" -d "$out" tests/java/ServiceScopes.java tests/java/WindowPlatform.java tests/java/WindowCommands.java
 java -ea -cp "$cp:$out" ServiceScopes
 java -ea -cp "$cp:$out" WindowPlatform
+java -ea -Dpotpourri.commands=true -cp "$cp:$out" WindowCommands

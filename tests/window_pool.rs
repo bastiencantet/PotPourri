@@ -36,3 +36,31 @@ fn missing_factory_leaves_the_existing_window_usable() -> Result<()> {
     second.click(0)?;
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs two local plugin archives in a dedicated JVM"]
+fn dependency_snapshot_survives_archive_replacement() -> Result<()> {
+    use potpourri::bridge::windows::{WindowDependencies, WindowMode};
+    let mut provider = tempfile::NamedTempFile::new()?;
+    provider.write_all(include_bytes!(concat!(env!("OUT_DIR"), "/demo.jar")))?;
+    let root = tempfile::NamedTempFile::new()?;
+    let mut zip = ZipWriter::new(root.reopen()?);
+    zip.start_file("META-INF/plugin.xml", FileOptions::default())?;
+    zip.write_all(br#"<idea-plugin><id>demo.client</id><depends>dev.potpourri.outline</depends>
+        <extensions defaultExtensionNs="com.intellij"><toolWindow id="Client" factoryClass="demo.CounterWindow"/></extensions></idea-plugin>"#)?;
+    zip.finish()?;
+    let manifest = inspect(root.path())?;
+    let deps = WindowDependencies::resolve(&manifest, vec![provider.path().to_owned()])?;
+    assert_eq!(deps.paths().collect::<Vec<_>>(), [provider.path()]);
+    std::fs::write(provider.path(), b"replacement")?;
+    let mut window = Session::open_with_dependencies(
+        root.path(),
+        &manifest.windows[0],
+        "Test",
+        WindowMode::Dedicated,
+        deps,
+    )?;
+    window.click(0)?;
+    assert_eq!(window.controls[1], Control::Label("Count 1".into()));
+    Ok(())
+}

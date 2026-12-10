@@ -118,3 +118,41 @@ fn local_workers_ignore_remote_frontend_only_modules() {
         vec![("sample.proxy".into(), "local.Proxy".into())]
     );
 }
+
+#[test]
+fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow::Result<()> {
+    use potpourri::bridge::windows::WindowDependencies;
+    let dir = tempfile::tempdir()?;
+    let package = |name: &str, body: &str| -> anyhow::Result<_> {
+        let path = dir.path().join(name);
+        let xml = format!("<idea-plugin><id>{name}</id>{body}</idea-plugin>");
+        std::fs::write(&path, archive(&[("META-INF/plugin.xml", xml.as_bytes())]))?;
+        Ok(path)
+    };
+    let root = package(
+        "root",
+        r#"<content><module name="main"><![CDATA[<idea-plugin>
+        <dependencies><module name="lang"/></dependencies></idea-plugin>]]></module></content>
+        <depends optional="true">unused</depends>"#,
+    )?;
+    let language = package(
+        "language",
+        r#"<content><module name="lang"/></content><depends>common</depends>"#,
+    )?;
+    let common = package("common", "<depends>root</depends>")?;
+    let unused = package("unused", "")?;
+    let manifest = inspect(&root)?;
+    let candidates = vec![common.clone(), unused, root.clone(), language.clone()];
+    let resolved = WindowDependencies::resolve(&manifest, candidates.clone())?;
+    assert_eq!(
+        resolved.paths().collect::<Vec<_>>(),
+        [language.as_path(), common.as_path()]
+    );
+    let mut ambiguous = candidates;
+    ambiguous.push(package(
+        "second",
+        r#"<content><module name="lang"/></content>"#,
+    )?);
+    assert!(WindowDependencies::resolve(&manifest, ambiguous).is_err());
+    Ok(())
+}
