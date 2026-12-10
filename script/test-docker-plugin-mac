@@ -566,8 +566,8 @@ if __name__ == "__main__":
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
 
-    if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "stop", "start", "delete"):
-        parser.error("--disposable-guest-port requires --scenario logs, logs-only, start, stop or delete")
+    if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "compose-tree", "stop", "start", "delete"):
+        parser.error("--disposable-guest-port requires --scenario logs, logs-only, compose-tree, start, stop or delete")
     if args.scenario in ("start", "stop", "delete") and not args.disposable_guest_port:
         parser.error(f"--scenario {args.scenario} requires the disposable guest")
     def timeout(*_):

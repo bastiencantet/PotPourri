@@ -61,3 +61,13 @@ Le mode invité `--allow-fixture-delete` arrête le conteneur témoin et autoris
 script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --scenario delete --disposable-guest-port "$PORT"
 ```
+
+
+## Arbre Compose en lecture seule
+
+Le scénario invité `--compose-tree` crée un conteneur avec les étiquettes Compose sur Docker Engine 27.5.1. Le relais reste en lecture seule et refuse l’appel d’arrêt du conteneur. Le pont extrait du paquet build 41 utilise la même socket Unix de test côté macOS. Le plugin affiche le projet **fixture-stack**, le service **fixture-web** et le conteneur **fixture-app**, lit la variable d’environnement issue de l’inspection puis se déconnecte. Le journal de l’invité confirme les étiquettes, la suppression du conteneur par le client de la VM et l’arrêt de la VM. Cette preuve couvre l’affichage et l’inspection. Le déploiement Compose depuis le plugin reste ouvert.
+
+```sh
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario compose-tree --disposable-guest-port "$PORT"
+```

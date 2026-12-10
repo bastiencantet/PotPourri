@@ -3,12 +3,14 @@ set -euo pipefail
 
 exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
 operation=
+compose=false
 case "${1:-}" in
+    --compose-tree) compose=true ;;
     --allow-fixture-stop) operation=stop ;;
     --allow-fixture-start) operation=start ;;
     --allow-fixture-delete) operation=delete ;;
     "") ;;
-    *) echo "Expected --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
+    *) echo "Expected --compose-tree, --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
 esac
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
@@ -37,7 +39,25 @@ echo 'JZEDI DOCKER ENGINE_READY'
 
 docker load -i "$seed/fixture.tar"
 container=fixture-app
-docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETAIL=fixture-detail-value \
+labels=()
+if $compose; then
+    compose_dir="$runtime/compose"
+    mkdir -p "$compose_dir"
+    cat > "$compose_dir/compose.yaml" <<'YAML'
+services:
+  fixture-web:
+    image: rancher/mirrored-library-busybox:1.37.0
+YAML
+    labels=(
+        --label com.docker.compose.project=fixture-stack
+        --label com.docker.compose.service=fixture-web
+        --label com.docker.compose.container-number=1
+        --label com.docker.compose.version=2.31.0
+        --label "com.docker.compose.project.working_dir=$compose_dir"
+        --label "com.docker.compose.project.config_files=$compose_dir/compose.yaml"
+    )
+fi
+docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETAIL=fixture-detail-value "${labels[@]}" \
     rancher/mirrored-library-busybox:1.37.0 /bin/sh -c 'printf "%s\n" fixture-log-line; sleep 180'
 [[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
 docker logs "$container" | grep -qx fixture-log-line
@@ -79,6 +99,10 @@ if [[ -n "$operation" ]]; then
     sleep 12
     if [[ "$operation" == start ]]; then docker stop --time 2 "$container"; fi
 else
+    if $compose; then
+        [[ $(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$container") == fixture-stack ]]
+        echo 'JZEDI DOCKER COMPOSE_LABELS_VERIFIED'
+    fi
     echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
     sleep 100
     docker stop --time 2 "$container"
