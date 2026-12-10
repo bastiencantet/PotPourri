@@ -2,14 +2,23 @@ package potpourri;
 
 import com.intellij.lang.Language;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.ModificationTracker;
+import com.intellij.openapi.util.UserDataHolderBase;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiManager;
+import com.intellij.psi.util.CachedValueProvider;
+import com.intellij.psi.util.CachedValuesManager;
+import java.nio.file.Files;
+import java.nio.file.attribute.FileTime;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.SwingUtilities;
 
 public final class PsiManagerTest {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(PsiManagerTest::checkSnapshotLookup);
+        checkCachedValues();
     }
 
     private static void checkSnapshotLookup() {
@@ -41,9 +50,19 @@ public final class PsiManagerTest {
         check(provider.getPsi(snapshot.getLanguage()) == snapshot
                 && provider.getPsi(Language.ANY) == null, "The view exposes the attached PSI and its language");
 
+        var cacheCalls = new AtomicInteger();
+        CachedValueProvider<Integer> providerForPsi = () ->
+                CachedValueProvider.Result.create(cacheCalls.incrementAndGet(), snapshot);
+        var psi = (com.intellij.psi.PsiElement) snapshot;
+        check(CachedValuesManager.getCachedValue(psi, providerForPsi) == 1
+                && CachedValuesManager.getCachedValue(psi, providerForPsi) == 1,
+                "Two lookups reuse the live PSI value");
+
         document.setText("kind: Changed");
         check(manager.findFile(file) == null && provider.getPsi(snapshot.getLanguage()) == null,
                 "Invalidated PSI is unavailable");
+        check(CachedValuesManager.getCachedValue(psi, providerForPsi) == 2,
+                "The old snapshot invalidates its cached value");
         documentManager.commitDocument(document);
         var committed = manager.findFile(file);
         check(committed != null && committed != snapshot && "kind: Changed".equals(committed.getText())
@@ -52,6 +71,39 @@ public final class PsiManagerTest {
         new EditorSnapshot(new Snapshot("untitled", "unsaved"), project, "", new int[]{0}, new int[]{0}, 0, false);
         check(manager.findFile(file) == null && manager.findFile(null) == null,
                 "A pathless snapshot does not match an earlier virtual file");
+    }
+
+    private static void checkCachedValues() throws Exception {
+        Project first = () -> "Example";
+        Project second = () -> "Example";
+        var firstCache = CachedValuesManager.getManager(first);
+        var secondCache = CachedValuesManager.getManager(second);
+        check(firstCache != secondCache, "Each project owns its cache service");
+
+        var holder = new UserDataHolderBase();
+        var count = new AtomicInteger();
+        var changes = new AtomicInteger();
+        ModificationTracker tracker = changes::get;
+        CachedValueProvider<Integer> provider = () -> CachedValueProvider.Result.create(count.incrementAndGet(), tracker);
+        check(firstCache.getCachedValue(holder, provider) == 1, "The first access computes the value");
+        check(firstCache.getCachedValue(holder, provider) == 1, "The same project and holder reuse the value");
+        check(secondCache.getCachedValue(holder, provider) == 2, "A second project computes independently");
+        changes.incrementAndGet();
+        check(firstCache.getCachedValue(holder, provider) == 3, "The changed tracker invalidates the first value");
+
+        var path = Files.createTempFile("pp-cache-fixture-", ".txt");
+        try {
+            var file = VirtualFileManager.getInstance().findFileByNioPath(path);
+            var cached = firstCache.createCachedValue(
+                    () -> CachedValueProvider.Result.create(count.incrementAndGet(), file), false);
+            check(cached.getValue() == 4 && cached.hasUpToDateValue(), "A file dependency starts up to date");
+            Files.setLastModifiedTime(path, FileTime.fromMillis(1000));
+            check(!cached.hasUpToDateValue() && cached.getValue() == 5, "A changed file invalidates the cached value");
+            Files.delete(path);
+            check(!cached.hasUpToDateValue(), "A deleted file invalidates the cached value");
+        } finally {
+            Files.deleteIfExists(path);
+        }
     }
 
     private static void check(boolean condition, String message) {

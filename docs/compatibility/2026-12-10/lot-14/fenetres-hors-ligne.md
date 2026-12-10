@@ -35,7 +35,7 @@ Le test Dart exige l’ouverture de la table et de sa barre d’outils, puis bas
 script/test-dart-plugin-mac "$DART_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```
 
-Le rejeu Flutter Inspector ouvre son écran vide après la prise en charge des tâches de progression, du dossier de plugins privé à la fenêtre et de l’état de fermeture d’un outil. Le test exige le message de l’écran vide et une fermeture normale de la JVM. Le rejeu des autres fenêtres avec les JAR de l’archive Dart épinglée atteint `CachedValuesManager` dans Deep Links, DevTools, DevTools Extensions et Property Editor. Widget Preview demande `ColoredProcessHandler`. La disposition verticale de Property Editor est couverte par une fixture Swing qui vérifie les colonnes, l’alignement et le remplissage.
+Le rejeu Flutter Inspector ouvre son écran vide après la prise en charge des tâches de progression, du dossier de plugins privé à la fenêtre et de l’état de fermeture d’un outil. Le test exige le message de l’écran vide et une fermeture normale de la JVM. Le rejeu avec les JAR de l’archive Dart épinglée atteint `LibraryTablesRegistrar` dans Deep Links, DevTools, DevTools Extensions et Property Editor après l’ajout du cache PSI. Les fixtures vérifient la portée par projet et l’invalidation sur modification du PSI, d’un fichier local et d’un compteur de modification. Widget Preview demande `ColoredProcessHandler`. La disposition verticale de Property Editor est couverte par une fixture Swing qui vérifie les colonnes, l’alignement et le remplissage.
 
 ```sh
 script/test-flutter-inspector-plugin-mac "$FLUTTER_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
