@@ -310,3 +310,35 @@ fn selects_line_with_and_without_trailing_newline() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an action saving and restoring Java settings"]
+fn scalar_plugin_settings_round_trip() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("SettingsRoundTrip")?;
+    let panel = Plugin::load(Some(archive.path()))?.run(0, Snapshot::new("test", "f", "", 0)?)?;
+    assert_eq!(panel.title, "XML");
+    assert!(matches!(panel.rows.as_slice(), [Row::Label(message)] if message=="Settings restored"));
+    Ok(())
+}
+
+#[test]
+#[ignore = "Checks nested application callbacks and failure rollback"]
+fn waits_for_deferred_edits_in_dispatch_order() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("DeferredEdits")?;
+    let run = |text: &str| {
+        Plugin::load(Some(archive.path()))?.execute(0, Snapshot::new("test", "f", text, 0)?, true)
+    };
+    let edit = run("ok")?.edit.unwrap();
+    assert_eq!(edit.text, "ABCD");
+    assert_eq!(edit.selections, [(4, 4)]);
+    let error = run("fail")
+        .err()
+        .expect("Failed callbacks must not emit edits");
+    assert!(
+        error.to_string().contains("Deferred action failed"),
+        "{error}"
+    );
+    Ok(())
+}

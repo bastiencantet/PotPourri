@@ -93,3 +93,11 @@ Pour une action qui appelle `org.bouncycastle.util.encoders.Hex`, le script `scr
 Pour une sélection non vide, une insertion à son début décale les deux bornes. Une insertion à sa fin reste hors de la sélection. Les insertions strictement à l’intérieur étendent la sélection et conservent son sens. Les actions peuvent aussi sélectionner la ligne du curseur avec `selectLineAtCaret()`, séparateur compris s’il existe. Voir [BoundaryEdits](../tests/java/BoundaryEdits.java) et [SelectCurrentLine](../tests/java/SelectCurrentLine.java).
 
 Le processus Java ne possède pas de fenêtre d’édition. Les appels à `scrollToCaret` laissent Jzedi rendre visible la sélection finale avec son défilement natif. Le centrage et les déplacements intermédiaires ne sont pas reproduits.
+
+## Paramètres simples et traitements différés
+
+Le [test SettingsRoundTrip](../tests/java/SettingsRoundTrip.java) illustre la sérialisation en mémoire de champs publics et de propriétés JavaBeans accessibles en lecture et en écriture. `XmlSerializer` prend en charge les chaînes, les types primitifs et leurs enveloppes, les valeurs nulles et les énumérations. La classe cible est fournie par le code appelant. La copie avec `XmlSerializerUtil.copyBean` ne sauvegarde aucun fichier.
+
+Le sous-ensemble de JDOM couvre les éléments et attributs de ces paramètres. Les documents sont limités à 1 048 576 caractères Java, 32 niveaux et 4 096 éléments à la lecture. Ni les objets imbriqués ni les annotations de sérialisation générales ne sont pris en charge.
+
+Lors d’une action ponctuelle, les appels à `Application.invokeLater` depuis le fil de cette action rejoignent la file Swing. La passerelle attend la fin de ces rappels et de leurs descendants avant de renvoyer le document. Une exception annule le résultat. La limite est de 1 024 rappels, dans le budget de calcul de l’action. Les tâches arbitraires créées sur d’autres fils ne sont pas suivies. Voir [DeferredEdits](../tests/java/DeferredEdits.java).
