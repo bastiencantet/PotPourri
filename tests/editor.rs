@@ -193,6 +193,100 @@ fn deletes_a_syntax_node_and_invalidates_old_ranges() -> Result<()> {
 }
 
 #[test]
+#[ignore = "Runs a nested Services tab manager in a Java tool window"]
+fn service_tabs_select_replace_and_dispose_content() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    let archive = fixture_with_descriptor(
+        "ServiceTabsWindow",
+        r#"<idea-plugin><id>test.tabs</id><extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Tabs" factoryClass="ServiceTabsWindow"/>
+        </extensions></idea-plugin>"#,
+    )?;
+    let spec = &potpourri::contributions::inspect(archive.path())?.windows[0];
+    let mut session = Session::open(archive.path(), spec, "Example")?;
+    let has_label =
+        |session: &Session, text: &str| session.controls.contains(&Control::Label(text.into()));
+    assert!(has_label(&session, "Summary body"));
+    assert!(!has_label(&session, "Waiting for selection"));
+    assert!(!has_label(&session, "Loaded details"));
+    session.click(1)?;
+    assert!(!has_label(&session, "Summary body"));
+    assert!(has_label(&session, "Loaded details"));
+    session.snapshot()?;
+    assert!(has_label(&session, "Loaded details"));
+    session.click(2)?;
+    assert!(has_label(&session, "Removed Details at 1 / disposed"));
+    assert!(has_label(&session, "Summary body"));
+    assert!(!has_label(&session, "Loaded details"));
+    assert!(session.click(1).is_err());
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs background service events in two pooled Java windows"]
+fn service_events_preserve_selection_and_stay_in_their_window() -> Result<()> {
+    use potpourri::bridge::windows::{Control, ServiceRole, Session};
+    use std::time::{Duration, Instant};
+    let archive = fixture_with_descriptor(
+        "EventServiceProvider",
+        r#"<idea-plugin><id>test.service.events</id><extensions defaultExtensionNs="com.intellij">
+        <serviceViewContributor implementation="EventServiceProvider"/>
+        </extensions></idea-plugin>"#,
+    )?;
+    let spec = &potpourri::contributions::inspect(archive.path())?.windows[0];
+    let mut first = Session::open_shared(archive.path(), spec, "First project")?;
+    let mut other = Session::open_shared(archive.path(), spec, "Other project")?;
+    assert_eq!(first.process_id(), other.process_id());
+    let visible = |session: &Session, label: &str| {
+        session
+            .controls
+            .iter()
+            .any(|control| matches!(control, Control::Service(row) if row.label == label))
+    };
+    let wait = |session: &mut Session, label: &str, present: bool| -> Result<()> {
+        let watch = session.watcher();
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !watch.changes_pending()? {
+            anyhow::ensure!(
+                Instant::now() < deadline,
+                "Missing service update for {label}"
+            );
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        session.snapshot()?;
+        assert_eq!(visible(session, label), present);
+        assert!(!watch.changes_pending()?);
+        Ok(())
+    };
+    first.click(1)?;
+    other.click(1)?;
+    first.service_action(2, false)?;
+    first.click(3)?;
+    wait(&mut first, "Second", true)?;
+    assert!(first.controls.iter().any(|control| {
+        matches!(control, Control::Service(row) if row.role == ServiceRole::Item && row.selected && row.label == "First")
+    }));
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("Selections: 1".into()))
+    );
+    assert!(!other.watcher().changes_pending()?);
+    other.snapshot()?;
+    assert!(!visible(&other, "Second"));
+    first.click(5)?;
+    wait(&mut first, "First", false)?;
+    assert!(visible(&first, "Second"));
+    assert!(
+        !first
+            .controls
+            .contains(&Control::Label("Selections: 1".into()))
+    );
+    assert!(visible(&other, "First"));
+    Ok(())
+}
+
+#[test]
 #[ignore = "Runs a dynamic action group in a Java tool window"]
 fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
     use potpourri::bridge::windows::{Control, Session};

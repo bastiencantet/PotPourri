@@ -51,7 +51,7 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
         if (kind == 255) return "";
         assert kind == 16;
         String error = Bridge.string(input);
-        assert error.startsWith("\0\0Background task failed: ");
+        assert error.startsWith("\0\0Background task failed: ") || error.startsWith("\0\0Plugin error: ");
         assert input.readUnsignedByte() == 255 && input.available() == 0;
         return error;
     }
@@ -89,6 +89,15 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
                 failOnThread(loaders.get(1), "second");
                 String error = refresh(pool, 2);
                 assert error.length() < 1100 && error.contains("first") && !error.contains("second");
+                Thread logged = new Thread(() -> com.intellij.openapi.diagnostic.Logger
+                    .getInstance("fixture").error(new NoClassDefFoundError("missing/LoggedLibrary")));
+                logged.setContextClassLoader(loaders.get(0));
+                logged.start();
+                logged.join();
+                assert pool.handle(null, 1, -4)[0] == 1;
+                assert pool.handle(null, 2, -4)[0] == 0;
+                assert refresh(pool, 1).contains("missing/LoggedLibrary");
+                assert pool.handle(null, 1, -4)[0] == 0;
                 pool.handle(null, 1, -2);
                 failOnThread(loaders.get(0), "late failure");
                 open(pool, 1);

@@ -16,6 +16,9 @@ import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+CONTAINER_ID = "a" * 64
+DETAIL_MARKER = "fixture-detail-value"
+LOG_MARKER = "fixture-log-line"
 ARCHIVE = "7e606bfef3b7c660f6083da1a8e64c0d9336b0b343a70621bfd909ca02e61e0c"
 
 
@@ -24,7 +27,10 @@ class Engine(http.server.BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        path = self.path.split("?", 1)[0].split("/", 2)[-1]
+        path = self.path.split("?", 1)[0].lstrip("/")
+        version, separator, endpoint = path.partition("/")
+        if separator and version.startswith("v") and version[1:].replace(".", "").isdigit():
+            path = endpoint
         self.server.requests.add(path)
         if path == "_ping":
             result = b"OK"
@@ -32,14 +38,17 @@ class Engine(http.server.BaseHTTPRequestHandler):
             result = {"Version": "27.0.0", "ApiVersion": "1.46", "MinAPIVersion": "1.24",
                       "Os": "linux", "Arch": "arm64", "Components": []}
         elif path == "containers/json":
-            result = [{"Id": "a" * 64, "Names": ["/fixture-app"], "Image": "fixture-image",
+            result = [{"Id": CONTAINER_ID, "Names": ["/fixture-app"], "Image": "fixture-image",
                        "ImageID": "sha256:" + "b" * 64, "State": "running", "Status": "Up",
                        "Labels": {}, "Ports": [], "Mounts": [], "Created": 12345}]
-        elif path == "containers/" + "a" * 64 + "/json":
-            result = {"Id": "a" * 64, "Name": "/fixture-app", "Config": {"Image": "fixture-image",
-                      "Labels": {}, "Env": []}, "Image": "sha256:" + "b" * 64,
+        elif path == f"containers/{CONTAINER_ID}/json":
+            result = {"Id": CONTAINER_ID, "Name": "/fixture-app", "Config": {"Image": "fixture-image",
+                      "Labels": {}, "Env": [f"FIXTURE_DETAIL={DETAIL_MARKER}"], "Tty": False}, "Image": "sha256:" + "b" * 64,
                       "State": {"Status": "running", "Running": True}, "HostConfig": {},
                       "NetworkSettings": {"Networks": {}, "Ports": {}}, "Mounts": []}
+        elif path == f"containers/{CONTAINER_ID}/logs":
+            line = (LOG_MARKER + "\n").encode()
+            result = struct.pack(">B3xI", 1, len(line)) + line
         elif path == "volumes":
             result = {"Volumes": [], "Warnings": []}
         elif path in ("images/json", "networks"):
@@ -50,7 +59,12 @@ class Engine(http.server.BaseHTTPRequestHandler):
         data = result if isinstance(result, bytes) else json.dumps(result).encode()
         self.send_response(200)
         self.send_header("API-Version", "1.46")
-        self.send_header("Content-Type", "text/plain" if isinstance(result, bytes) else "application/json")
+        mime = "application/json"
+        if path.endswith("/logs"):
+            mime = "application/vnd.docker.raw-stream"
+        elif isinstance(result, bytes):
+            mime = "text/plain"
+        self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if self.command != "HEAD":
@@ -75,7 +89,7 @@ def request(window, jars):
             + b"".join(text(k) + text(v) for k, v in extensions) + group(jars))
 
 
-def exercise(worker, initial):
+def exercise(worker, initial, scenario):
     def send(event):
         worker.stdin.write(event if isinstance(event, bytes) else struct.pack(">qi", 1, event))
         worker.stdin.flush()
@@ -89,9 +103,12 @@ def exercise(worker, initial):
             kind, size = struct.unpack(">Bi", frame[:5])
             label = frame[5:5 + size].decode()
             frame = frame[5 + size:]
+            visible_label = label[2:] if 8 <= kind <= 17 else label
             if kind in (4, 16):
-                raise RuntimeError(label)
-            rows.append((kind, index, label[2:] if 8 <= kind <= 17 else label))
+                raise RuntimeError(visible_label)
+            if kind in (5, 6):
+                visible_label = visible_label.removeprefix("☑ ").removeprefix("☐ ")
+            rows.append((kind, index, visible_label))
             if kind in (5, 6, 8, 11, 12, 13, 14):
                 index += 1
         if frame != b"\xff":
@@ -107,28 +124,62 @@ def exercise(worker, initial):
     def server(rows, select=True):
         return press(rows, 13, "Docker", 1, select)
 
-    rows = server(press(press(send(initial), 11), 13, "Docker"))
-    rows = press(rows, 5, "Connect")
-    for expected in ("Connected", "Disconnected"):
+    def wait_for(rows, description, predicate, refresh):
         deadline = time.monotonic() + 8
-        while time.monotonic() < deadline:
+        while not predicate(rows):
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"Timed out waiting for {description}: {rows}")
             time.sleep(0.25)
-            rows = server(press(rows, 8))
-            if any(k == 1 and label == expected for k, _, label in rows):
-                break
-        else:
-            raise RuntimeError(f"Timed out waiting for {expected}: {rows}")
-        print(expected)
-        if expected == "Connected":
-            rows = press(server(rows, False), 13, "Containers")
-            if not any(k == 13 and label == "fixture-app" for k, _, label in rows):
-                raise RuntimeError(f"Missing container: {rows}")
-            print("Services contains fixture-app")
-            rows = press(server(rows), 5, "Disconnect")
-        elif any(label == "fixture-app" for _, _, label in rows):
-            raise RuntimeError("Stale container after disconnect")
+            rows = refresh(rows)
+        return rows
+
+    def text_visible(rows, text):
+        return any(kind == 1 and text in label for kind, _, label in rows)
+
+    def poll(_):
+        return send(-3)
+
+    def refresh_server(rows):
+        return server(press(rows, 8))
+
+    rows = server(press(press(send(initial), 11), 13, "Docker"))
+    rows = wait_for(press(rows, 5, "Connect"), "Connected",
+                    lambda rows: text_visible(rows, "Connected"), refresh_server)
+    print("Connected", flush=True)
+    rows = press(server(rows, False), 13, "Containers")
+    kind = next((k for k, _, label in rows if k in (13, 14) and label == "fixture-app"), None)
+    if kind is None:
+        raise RuntimeError(f"Missing container: {rows}")
+    print("Services contains fixture-app", flush=True)
+
+    if scenario != "connection":
+        rows = press(rows, kind, "fixture-app", select=True)
+        rows = wait_for(rows, "Dashboard control",
+                        lambda rows: any(k == 5 and label == "Dashboard" for k, _, label in rows), poll)
+        rows = wait_for(press(rows, 5, "Dashboard"), "fixture data in Dashboard",
+                        lambda rows: text_visible(rows, DETAIL_MARKER), poll)
+        print("Dashboard displays data from the inspect response", flush=True)
+        if scenario == "logs":
+            rows = wait_for(press(rows, 5, "Log"), "fixture log payload",
+                            lambda rows: text_visible(rows, LOG_MARKER), poll)
+            print("Log displays data from the log response", flush=True)
+
+    rows = wait_for(press(server(rows), 5, "Disconnect"), "Disconnected",
+                    lambda rows: text_visible(rows, "Disconnected"), refresh_server)
+    if any(text_visible(rows, marker) for marker in (DETAIL_MARKER, LOG_MARKER)) or any(
+        kind in (13, 14) and label == "fixture-app" for kind, _, label in rows
+    ):
+        raise RuntimeError("Stale container after disconnect")
     if not any(k == 11 for k, _, _ in press(rows, 12)):
         raise RuntimeError("Session configuration was not removed")
+    worker.stdin.write(struct.pack(">qi", 1, -2))
+    worker.stdin.flush()
+    if worker.stdout.read(4) != b"\0" * 4:
+        raise RuntimeError("Session did not close cleanly")
+    rows = send(initial)
+    if not any(k == 11 for k, _, _ in rows) or any(k == 12 for k, _, _ in rows):
+        raise RuntimeError("Configuration leaked into reopened session")
+    print("Disconnected, removed configuration and reopened the same worker", flush=True)
 
 
 def verify(file, digest):
@@ -193,21 +244,27 @@ def run(args, d):
                                   stdout=subprocess.PIPE) as worker:
                 try:
                     signal.alarm(40)
-                    exercise(worker, request(window, jars))
+                    exercise(worker, request(window, jars), args.scenario)
                 finally:
                     signal.alarm(0)
                     worker.kill()
         finally:
             engine.shutdown()
-        if not {"_ping", "version", "containers/json"} <= engine.requests:
-            raise RuntimeError("Missing requests to the fixture")
-        print("Verified Docker plugin tree and session cleanup. Details and logs are outside this test.")
+        expected = {"_ping", "version", "containers/json"}
+        if args.scenario != "connection":
+            expected.add(f"containers/{CONTAINER_ID}/json")
+        if args.scenario == "logs":
+            expected.add(f"containers/{CONTAINER_ID}/logs")
+        if missing := expected - engine.requests:
+            raise RuntimeError(f"Missing requests to the fixture: {sorted(missing)}")
+        print(f"Verified Docker plugin scenario: {args.scenario}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--scenario", choices=("connection", "details", "logs"), default="logs")
     def timeout(*_):
         raise TimeoutError("Window worker timed out")
     signal.signal(signal.SIGALRM, timeout)
