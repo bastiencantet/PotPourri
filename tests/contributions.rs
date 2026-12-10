@@ -148,6 +148,10 @@ fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow:
         resolved.paths().collect::<Vec<_>>(),
         [language.as_path(), common.as_path()]
     );
+    assert!(resolved.unmatched_requirements().is_empty());
+    let partial = WindowDependencies::resolve(&manifest, vec![language.clone()])?;
+    assert_eq!(partial.paths().collect::<Vec<_>>(), [language.as_path()]);
+    assert_eq!(partial.unmatched_requirements(), ["plugin:common"]);
     let mut ambiguous = candidates;
     ambiguous.push(package(
         "second",

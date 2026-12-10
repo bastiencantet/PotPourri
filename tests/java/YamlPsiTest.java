@@ -3,6 +3,7 @@ package potpourri;
 import com.intellij.lang.Language;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiDocumentManager;
+import com.intellij.psi.PsiErrorElement;
 import com.intellij.psi.PsiManager;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -10,6 +11,8 @@ import javax.swing.SwingUtilities;
 import org.jetbrains.yaml.YAMLFileType;
 import org.jetbrains.yaml.YAMLLanguage;
 import org.jetbrains.yaml.psi.YAMLFile;
+import org.jetbrains.yaml.psi.YAMLMapping;
+import org.jetbrains.yaml.psi.YAMLSequence;
 
 public final class YamlPsiTest {
     public static void main(String[] args) throws Exception {
@@ -17,7 +20,7 @@ public final class YamlPsiTest {
         assert yaml == Language.findLanguageByID("yaml") && Language.getRegisteredLanguages().contains(yaml);
         assert yaml == Language.forFileName("config.YML") && yaml == Language.forFileName("config.yaml");
         assert !("yaml".equals(Language.forFileName("config.yaml.bak").getID()));
-        SwingUtilities.invokeAndWait(YamlPsiTest::check);
+        SwingUtilities.invokeAndWait(() -> { check(); structuredValues(); });
         System.out.println("YAML snapshot checks passed");
     }
 
@@ -66,6 +69,55 @@ public final class YamlPsiTest {
         var committed = documents.getPsiFile(next.getDocument());
         assert committed instanceof YAMLFile && committed != unparsed && !unparsed.isValid();
         assert committed == manager.findFile(next.getVirtualFile()) && committed.getText().equals("new: text");
+    }
+
+    private static void structuredValues() {
+        Project project = () -> "Structured YAML";
+        String text = "a: [😄, {'name': demo}]";
+        int sequence = text.indexOf('['), emoji = text.indexOf("😄");
+        int mapping = text.indexOf('{'), nestedKey = text.indexOf("'name'");
+        int nestedColon = text.indexOf(':', nestedKey), nestedValue = text.indexOf("demo");
+        int mappingEnd = text.indexOf('}') + 1, end = text.length();
+        var source = read("nested.yaml", text, new Object[][] {
+            {0, 0, end, "document"},
+            {1, 0, end, "block_node"},
+            {2, 0, end, "block_mapping"},
+            {3, 0, end, "block_mapping_pair"},
+            {4, 0, 1, "flow_node"},
+            {4, 1, 2, ":"},
+            {4, sequence, end, "flow_node"},
+            {7, sequence, end, "flow_sequence"},
+            {8, emoji, emoji + 2, "flow_node"},
+            {8, mapping, mappingEnd, "flow_node"},
+            {10, mapping, mappingEnd, "flow_mapping"},
+            {11, nestedKey, nestedValue + 4, "flow_pair"},
+            {12, nestedKey, nestedKey + 6, "flow_node"},
+            {12, nestedColon, nestedColon + 1, ":"},
+            {12, nestedValue, nestedValue + 4, "flow_node"}
+        });
+        var editor = attach(source, project);
+        var root = (YAMLMapping) ((YAMLFile) source).getDocuments().get(0).getTopLevelValue();
+        var pair = root.getKeyValueByKey("a");
+        assert pair.getParentMapping() == root && pair.getKey().getTextOffset() == 0;
+        var list = (YAMLSequence) pair.getValue();
+        assert list.getItems().size() == 2 && list.getItems().get(1).getItemIndex() == 1;
+        var first = list.getItems().get(0).getValue();
+        assert first.getTextOffset() == emoji && first.getTextLength() == 2;
+        var entry = list.getItems().get(1).getKeysValues().iterator().next();
+        assert entry.getKeyText().equals("name") && entry.getValueText().equals("demo");
+        assert entry.getValue().getTextOffset() == nestedValue;
+
+        var invalid = read("bad.yaml", "bad: ]", new Object[][] {{0, 5, 6, "ERROR"}, {0, 6, 6, "MISSING: scalar"}});
+        var other = attach(invalid, project);
+        assert ((PsiErrorElement) invalid.findElementAt(5)).getErrorDescription().equals("Invalid YAML syntax");
+        assert ((PsiErrorElement) invalid.getLastChild()).getErrorDescription().equals("Missing scalar");
+        entry.setValue(first);
+        assert editor.getDocument().getText().equals(text.replace("demo", "😄"));
+        assert !entry.isValid() && invalid.isValid() && other.getDocument().getText().equals("bad: ]");
+        try {
+            entry.getValue();
+            throw new AssertionError("A replaced value must invalidate the previous snapshot");
+        } catch (IllegalStateException expected) {}
     }
 
     private static EditorSnapshot attach(Snapshot source, Project project) {
