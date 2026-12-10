@@ -50,4 +50,6 @@ script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_J
 # For the read-only API of a prepared disposable K3s guest, append --disposable-guest-port "$PORT".
 ```
 
+Le rejeu avec le JAR extrait du ZIP ARM64 du build 35 a réussi sur l’API simulée et sur le cluster jetable. Le JAR a pour SHA-256 `200cf19bfeea31445f234f72924b6ca9dc683519490d4d2263ad5dac6733cfa9`. La console série du cluster a confirmé `LATER_EVENT_PUBLISHED`, `LIVE_REPLAY_NAMESPACE_REMOVED` et `reboot: Power down`. Le test a attendu que la table contienne le second événement avant de fermer Services.
+
 La progression en direct est vérifiée dans la table. Le journal de l’éditeur ouvert automatiquement est vide dans le banc simulé. Après fermeture de cet onglet et clic sur **Open Logs Tab**, le journal affiche de nouveau l’événement témoin. La mise à jour continue de ce journal reste ouverte.
