@@ -14,6 +14,16 @@
 
 Les tests d’onglets et d’événements utilisent des fixtures locales. Les preuves Docker et Kubernetes utilisent les contrôles des plugins via le protocole de PotPourri. La validation graphique dans Jzedi et les parcours sur une infrastructure jetable restent ouverts.
 
+## Intégration de PotPourri `145f4a6` dans Jzedi
+
+Le tableau de bord Docker franchit `UnscaledGapsKt`, les liens et la copie des présentations d’action. Le dernier essai de cette révision bloque sur `ActionToolbar.DEFAULT_MINIMUM_BUTTON_SIZE` avant d’afficher les résultats d’inspection et les journaux. Le scénario de connexion et de déconnexion reste vert.
+
+Kubernetes lit de nouveau le kubeconfig via l’action « From Default Directory » et construit la grille et l’arbre de sélection. Cette révision bloque sur `DialogWrapper.setOKButtonText`. Le scénario de chargement initial reste vert. L’ajout effectif du contexte exige une interaction confirmée avec le formulaire et une observation du nœud Services.
+
+Les 63 tests Rust, la suite Java et les six tests Python de l’inventaire passent. Le PSI YAML de la fixture couvre les entrées, les collections imbriquées, les positions UTF-16, les valeurs invalidées après une modification et les nœuds d’erreur. La sauvegarde et l’annulation de corrections réalisées par un plugin YAML restent à vérifier dans Jzedi. Le catalogue peut rechercher les déclarations exactes de champs et méthodes dans les JAR vérifiés. Le rapprochement des builds IDEA et WebStorm 252 et 262 reste à compléter à partir des distributions correspondantes.
+
+Jzedi `e07fc47` compile avec le pont `145f4a6`. Le binaire contient le JAR produit par cette compilation et répond à `--help`. Le ZIP local déjà validé reste associé à la révision `dccd2f2`.
+
 ## Reproduction
 
 Compiler le pont et l’exemple `window_inventory`, puis prendre le fichier `java.jar` produit par cette compilation. Le script vérifie l’empreinte de l’archive et des dépendances du catalogue, lance le plugin dans une JVM confinée et ne donne à cette JVM accès qu’à la socket Unix du simulateur.
@@ -37,3 +47,15 @@ Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le 
 Les 63 tests Rust locaux passent, ainsi que les 5 tests Python de l’inventaire et la suite Java de compatibilité. Les vérifications Java incluent le cycle de vie des réglages, le snapshot YAML et deux chargeurs Jackson de la même version. Le scénario des versions concurrentes reste ouvert.
 
 Sur la fenêtre Counter de démonstration, `script/benchmark-window` rapporte pour le profil PotPourri sous Temurin 25 une médiane de 128,81 ms jusqu’à la première réponse, 57,88 Mio de RSS et 78,67 µs par clic, avec un p95 de 128,88 µs. Cinq JVM par profil sont mesurées après un passage d’échauffement. Le benchmark porte sur la JVM de la fixture. La mesure combinée de Jzedi et de 1, 5 ou 10 plugins reste ouverte.
+
+## Dix fenêtres de démonstration
+
+Sur le même Mac, trois lancements à froid de `benchmark_pool` utilisent dix copies de la fenêtre Counter, ouvertes pour des projets distincts. Chaque fenêtre conserve son propre compteur. Le tableau indique la médiane des trois passages pour le worker partagé. Le RSS est celui du seul processus Java.
+
+| Fenêtres ouvertes | JVM | RSS | Latence d’ouverture de la dernière fenêtre |
+|---|---:|---:|---:|
+| 1 | 1 | 59,2 Mio | 894 ms |
+| 5 | 1 | 59,7 Mio | 25 ms |
+| 10 | 1 | 61,3 Mio | 26 ms |
+
+Le worker partagé sort après 60,10 à 60,22 secondes sans fenêtre. La charge, les archives et les projets sont synthétiques. Le RSS de Jzedi sans plugin et la mémoire physique cumulée avec des plugins hétérogènes restent à mesurer.

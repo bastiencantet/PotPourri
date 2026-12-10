@@ -10,19 +10,19 @@
 
 | Mesure | Dernière preuve | Condition de clôture |
 |---|---|---|
-| Distributions | [WebStorm 253](compatibility/2026-12-10/lot-6/webstorm-253.csv), 743 JAR, 98 des 102 classes recherchées localisées | Inventaire et visibilité vérifiés sur les builds IDEA et WebStorm visés, écarts par produit publiés |
+| Distributions | [IDEA Community 252](compatibility/2026-12-10/lot-6/idea-ce-252.md) et [WebStorm 253](compatibility/2026-12-10/lot-6/webstorm-253.csv), respectivement 95 et 98 des 102 classes localisées | Inventaire et visibilité vérifiés sur les builds IDEA et WebStorm visés, écarts par produit publiés |
 | Runtime | 17 JAR au catalogue dont 2 JNA facultatifs. Deux chargeurs testés avec la même version de Jackson | Résolution avant exécution, conflits, mise à jour et retrait validés sur deux versions distinctes |
-| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-7/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-7/windows.csv). [Connexion Docker, onglets et événements](compatibility/2026-12-10/lot-8/services.md). Détails Docker bloqués par le DSL Swing. Kubernetes applique une configuration fictive et laisse le nœud d’attente visible | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
+| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-7/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-7/windows.csv). [Connexion Docker, onglets et événements](compatibility/2026-12-10/lot-8/services.md). Connexion Docker et chargement de la configuration Kubernetes reproduits. Le tableau de bord et le formulaire de contexte progressent dans les parcours complets | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
 | Marketplace | [100 versions suivies](compatibility/2026-12-10/suivi-100.csv), 39 avec essai Java lors du relevé initial | 100 bilans documentés. Publier séparément le nombre de plugins complets, partiels, bloqués et non testés |
-| IDE distribué | Compilation locale 0.1.19, essais en environnement isolé | Installation propre, mise à jour depuis la version précédente et retour arrière sur le paquet signé |
+| IDE distribué | Jzedi `e07fc47` compilé avec PotPourri `145f4a6` et JAR embarqué vérifié. Le paquet local précédent utilise `dccd2f2` | Installation propre, mise à jour depuis la version précédente et retour arrière sur le paquet signé |
 
 ### Travail immédiat en parallèle
 
 | Responsable technique | Travail à prendre | Première preuve à joindre |
 |---|---|---|
-| Runtime Rust et Java | Compléter le DSL Swing nécessaire aux détails et examiner le rechargement des bibliothèques natives | Afficher les détails et journaux du conteneur témoin, fermer puis rouvrir le plugin. Rejouer Connect sur un moteur jetable |
+| Runtime Rust et Java | Compléter les contrôles du tableau de bord après le DSL et examiner le rechargement des bibliothèques natives | Afficher les détails et journaux du conteneur témoin, fermer puis rouvrir le plugin. Rejouer Connect sur un moteur jetable |
 | Interface GPUI et Swing | Relier NamedConfigurable, ShowSettingsUtil, notifications et progression à une vraie fenêtre de réglages | Edit Configuration ouvre le formulaire. Annuler laisse l’état intact. Appliquer survit à la réouverture |
-| Modèle de projet | Relier le fournisseur YAML au document actif, à ses modifications et à la sélection dans Services | Comparer un manifeste à une ressource fictive, corriger une erreur, annuler puis vérifier les plages de texte |
+| Modèle de projet | Valider les corrections PSI YAML dans Jzedi et relier le document à la sélection dans Services | Comparer un manifeste à une ressource fictive, corriger une erreur, annuler puis vérifier les plages de texte |
 | Hôte de fenêtres | Acheminer les événements vers GPUI dès leur arrivée, sans dépendre d’un clic Refresh | Deux projets simultanés, branche dépliée conservée, erreur visible une seule fois, aucune commande rejouée |
 | Banc de tests | Construire les contextes et les résultats attendus du [registre des actions](compatibility/2026-12-10/suivi-actions.csv) | Pour chaque classe, conserver l’essai sur texte, ajouter un cas activé et un cas désactivé avec leur preuve |
 
