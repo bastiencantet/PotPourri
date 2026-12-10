@@ -23,7 +23,7 @@ Le scénario `pod-logs` du plugin 252.28539.170 a sélectionné ce namespace, af
 
 Le module Jackson Dataformat YAML 2.23.0 a été chargé avec Jackson et SnakeYAML dans le chargeur privé pour lire les propriétés du pod réel. La commande `script/install-kotlin-mac --jackson-yaml` vérifie les empreintes des dépendances correspondantes. Le scénario utilise `script/test-kubernetes-plugin-mac … --scenario pod-logs --disposable-guest-port "$port"` avec le port du proxy de cette VM. [Artefact Maven Central](https://repo.maven.apache.org/maven2/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/).
 
-Les actions de création, de modification et de suppression depuis l’interface du plugin restent à valider avec un compte dédié à une ressource jetable.
+La création et la modification depuis l’interface du plugin restent à valider avec un compte dédié à une ressource jetable.
 
 Sources des binaires et images. [Guide K3s hors ligne](https://docs.k3s.io/installation/airgap), [images Ubuntu Noble ARM64](https://cloud-images.ubuntu.com/noble/current/).
 
@@ -63,4 +63,16 @@ script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_J
   --scenario pod-delete
 ```
 
-La suppression depuis le plugin sur le cluster K3s jetable reste à vérifier avec une autorisation limitée au pod témoin.
+## Suppression du seul pod autorisé dans une VM K3s jetable
+
+Le rejeu du build 36 suit le même dialogue sur le cluster K3s de la VM. L’invité crée un rôle qui autorise la suppression du seul pod `fixture-space/fixture-worker`. Il vérifie que le compte peut supprimer ce pod et que la suppression d’un autre pod, la suppression dans le namespace par défaut et la création de pods sont refusées. Une valeur aléatoire ajoutée au namespace permet au banc de vérifier l’identité du cluster avant la première demande. La passerelle de test relaie la commande exacte du faux `kubectl` vers l’unique API loopback, après confirmation. La requête contient l’UID lu avant le test comme précondition.
+
+Le test du JAR extrait du ZIP build 36 confirme l’absence de commande après **Cancel**, une commande après **Delete**, une réponse API 404 après la suppression, le retrait du pod dans la fenêtre et le retour visible de la commande. L’invité confirme l’absence de son pod, supprime le namespace et s’arrête. Le compte reste en lecture seule pour les autres ressources.
+
+```sh
+# In the disposable guest seed, pass --delete-pod followed by the same random 32-digit hex proof.
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario pod-delete --disposable-guest-port "$PORT" --guest-delete-proof "$PROOF"
+```
+
+Le profil d’essai comprend Ktor, les modules Jackson épinglés, SnakeYAML et Jackson Dataformat YAML. Le premier rejeu a signalé l’absence de Jackson Dataformat YAML avant le dialogue. Le deuxième a rencontré un pod évincé par la VM après son passage à Ready. La vérification de suppression exige l’identité et les détails du pod, dont la phase peut changer.

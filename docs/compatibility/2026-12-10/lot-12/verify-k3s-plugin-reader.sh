@@ -3,10 +3,13 @@ set -euo pipefail
 
 exec > >(tee -a /var/log/jzedi-kube-smoke.log /dev/ttyAMA0) 2>&1
 publish_events=false
-if [[ "${1:-}" == "--publish-events" ]]; then
+delete_proof=''
+if [[ "${1:-}" == "--publish-events" && $# == 1 ]]; then
     publish_events=true
+elif [[ "${1:-}" == "--delete-pod" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
+    delete_proof=$2
 elif [[ $# != 0 ]]; then
-    echo "Expected --publish-events or no arguments" >&2
+    echo "Expected --publish-events, --delete-pod with the fixture proof, or no arguments" >&2
     exit 2
 fi
 seed=/mnt/jzedi-seed
@@ -51,6 +54,9 @@ echo 'JZEDI K3S OFFLINE_SANDBOX_IMAGE_IMPORTED'
 
 namespace=fixture-space
 kube create namespace "$namespace"
+if [[ -n "$delete_proof" ]]; then
+    kube annotate namespace "$namespace" "potpourri.local/delete-proof=$delete_proof"
+fi
 kube -n "$namespace" create serviceaccount services-fixture
 kube -n "$namespace" create serviceaccount fixture-reader
 resources=namespaces,pods,pods/log
@@ -59,7 +65,7 @@ kube create clusterrole fixture-reader --verb=get,list,watch --resource="$resour
 kube create clusterrolebinding fixture-reader --clusterrole=fixture-reader --serviceaccount="$namespace:fixture-reader"
 kube -n "$namespace" run fixture-worker --restart=Never --image-pull-policy=Never \
     --image=docker.io/rancher/mirrored-library-busybox:1.37.0 \
-    --overrides='{"spec":{"serviceAccountName":"services-fixture","automountServiceAccountToken":false,"hostNetwork":true,"nodeName":"jzedi-k3s-fixture"}}' \
+    --overrides='{"spec":{"serviceAccountName":"services-fixture","automountServiceAccountToken":false,"hostNetwork":true,"nodeName":"jzedi-k3s-fixture","terminationGracePeriodSeconds":1}}' \
     --command -- /bin/sh -c 'printf "%s\n" fixture-pod-log-line; sleep 180'
 kube -n "$namespace" wait --for=condition=Ready pod/fixture-worker --timeout=60s
 kube -n "$namespace" logs fixture-worker | grep -qx fixture-pod-log-line
@@ -76,6 +82,18 @@ read_kube auth can-i get pods --subresource=log --namespace "$namespace" --quiet
 if read_kube auth can-i delete pods --namespace "$namespace" --quiet; then
     echo 'Fixture reader unexpectedly has permission to delete pods'
     exit 1
+fi
+if [[ -n "$delete_proof" ]]; then
+    kube -n "$namespace" create role fixture-pod-delete --verb=delete --resource=pods --resource-name=fixture-worker
+    kube -n "$namespace" create rolebinding fixture-pod-delete --role=fixture-pod-delete \
+        --serviceaccount="$namespace:fixture-reader"
+    read_kube auth can-i delete pod/fixture-worker --namespace "$namespace" --quiet
+    if read_kube auth can-i delete pod/other-pod --namespace "$namespace" --quiet ||
+       read_kube auth can-i delete pod/fixture-worker --namespace default --quiet ||
+       read_kube auth can-i create pods --namespace "$namespace" --quiet; then
+        echo 'Fixture account unexpectedly has permissions beyond its one pod'
+        exit 1
+    fi
 fi
 echo 'JZEDI K3S READ_AND_DENIAL_VERIFIED'
 read_kube proxy --address=0.0.0.0 --port=18081 --accept-hosts='^127[.]0[.]0[.]1(:[0-9]+)?$' &
@@ -116,16 +134,34 @@ if $publish_events; then
     event fixture-event "fixture event returned by the namespaced API"
     read_kube -n "$namespace" get events fixture-event -o jsonpath='{.message}' | grep -Fxq 'fixture event returned by the namespaced API'
 fi
-echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
-if $publish_events; then
-    sleep 22
-    event fixture-event-later "a later fixture event without manual refresh"
-    read_kube -n "$namespace" get events fixture-event-later -o jsonpath='{.message}' | grep -Fxq 'a later fixture event without manual refresh'
-    echo 'JZEDI K3S LATER_EVENT_PUBLISHED'
-    sleep 55
+if [[ -n "$delete_proof" ]]; then
+    kube -n "$namespace" get pod fixture-worker -o jsonpath='Guest pod phase before replay: {.status.phase}{"\n"}'
+    echo 'JZEDI K3S SINGLE_POD_LOOPBACK_READY'
+    pod=''
+    for attempt in $(seq 1 75); do
+        pod=$(kube -n "$namespace" get pod fixture-worker --ignore-not-found -o name)
+        [[ -z "$pod" ]] && break
+        sleep 1
+    done
+    if [[ -n "$pod" ]]; then
+        kube delete namespace "$namespace" --wait=true --timeout=60s
+        echo 'Fixture pod was still present before cleanup' >&2
+        exit 1
+    fi
+    echo 'JZEDI K3S SINGLE_POD_DELETE_VERIFIED'
+    sleep 12
 else
-    sleep 100
+    echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
+    if $publish_events; then
+        sleep 22
+        event fixture-event-later "a later fixture event without manual refresh"
+        read_kube -n "$namespace" get events fixture-event-later -o jsonpath='{.message}' | grep -Fxq 'a later fixture event without manual refresh'
+        echo 'JZEDI K3S LATER_EVENT_PUBLISHED'
+        sleep 55
+    else
+        sleep 100
+    fi
+    kube -n "$namespace" delete pod fixture-worker --grace-period=2 --wait=true
 fi
-kube -n "$namespace" delete pod fixture-worker --grace-period=2 --wait=true
 kube delete namespace "$namespace" --wait=true --timeout=60s
 echo 'JZEDI K3S LIVE_REPLAY_NAMESPACE_REMOVED'

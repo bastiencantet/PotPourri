@@ -122,8 +122,17 @@ int main(int argc, char **argv) {
                 return 2;
             }
             if (access("pod-deleted", F_OK) == 0) return 2;
-            FILE *marker = fopen("pod-deleted", "w");
-            if (!marker || fclose(marker)) return 3;
+            if (access("live-pod-delete", F_OK) == 0) {
+                FILE *request = fopen("pod-delete-request", "w");
+                if (!request || fclose(request)) return 3;
+                for (int attempt = 0; access("pod-deleted", F_OK) != 0; attempt++) {
+                    if (attempt == 100 || access("pod-delete-failed", F_OK) == 0) return 4;
+                    usleep(100000);
+                }
+            } else {
+                FILE *marker = fopen("pod-deleted", "w");
+                if (!marker || fclose(marker)) return 3;
+            }
             puts("pod \"fixture-worker\" deleted");
             return 0;
         }
@@ -610,6 +619,8 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
         controls = rows(send(worker, pod + 512))
         def has_pod_details(current):
             visible = {label for kind, _, _, label in current if kind in (1, 2, 5, 6)}
+            if scenario == "pod-delete" and guest_port is not None:
+                return f"Name | {POD}" in visible and any(label.startswith("Phase | ") for label in visible)
             return {f"Name | {POD}", "Phase | Running"} <= visible
 
         controls = await_rows(worker, controls, "the fixture name and phase in Pod details", has_pod_details)
@@ -709,6 +720,87 @@ def local_ktor(idea_app, directory):
     return libraries
 
 
+def guest_response(port, method, path, body=None):
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=4)
+    try:
+        headers = {"Content-Type": "application/json"} if body else {}
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        payload = response.read(64 * 1024 + 1)
+        if len(payload) > 64 * 1024:
+            raise RuntimeError("The disposable guest response exceeds the fixture limit")
+        return response.status, json.loads(payload)
+    finally:
+        connection.close()
+
+
+def verify_delete_fixture(port, proof):
+    namespace_path = f"/api/v1/namespaces/{NAMESPACE}"
+    status, namespace = guest_response(port, "GET", namespace_path)
+    identity = namespace.get("metadata", {}).get("annotations", {}).get("potpourri.local/delete-proof")
+    if status != 200 or identity != proof:
+        raise RuntimeError("The loopback API did not match the disposable guest proof")
+    pod_path = f"{namespace_path}/pods/{POD}"
+    status, pod = guest_response(port, "GET", pod_path)
+    metadata = pod.get("metadata", {})
+    if status != 200 or metadata.get("name") != POD or metadata.get("namespace") != NAMESPACE:
+        raise RuntimeError("The disposable guest did not contain the expected fixture pod")
+    uid = metadata.get("uid")
+    if not isinstance(uid, str) or not uid:
+        raise RuntimeError("The disposable guest did not provide the fixture pod UID")
+    return pod_path, uid
+
+
+def replay_guest_delete(args, directory, scratch, java, base, initial, kubectl, config):
+    port = args.disposable_guest_port
+    pod_path, uid = verify_delete_fixture(port, args.guest_delete_proof)
+    (scratch / "live-pod-delete").touch()
+    stop = threading.Event()
+    errors = []
+
+    def execute():
+        request = scratch / "pod-delete-request"
+        while not stop.wait(0.05):
+            if not request.exists():
+                continue
+            try:
+                if not (scratch / "allow-pod-delete").exists():
+                    raise RuntimeError("The delete request arrived before confirmation")
+                body = json.dumps({"apiVersion": "v1", "kind": "DeleteOptions", "gracePeriodSeconds": 1,
+                                   "preconditions": {"uid": uid}})
+                status, _ = guest_response(port, "DELETE", pod_path, body)
+                if status not in (200, 202):
+                    raise RuntimeError(f"The disposable guest rejected the fixture delete with HTTP {status}")
+                for attempt in range(50):
+                    status, _ = guest_response(port, "GET", pod_path)
+                    if status == 404:
+                        (scratch / "pod-deleted").touch()
+                        return
+                    if status != 200:
+                        raise RuntimeError(f"The disposable guest returned HTTP {status} while checking the pod")
+                    if stop.wait(0.1):
+                        return
+                raise RuntimeError("The disposable guest still contains the deleted pod")
+            except Exception as failure:
+                errors.append(failure)
+                (scratch / "pod-delete-failed").touch()
+            return
+
+    thread = threading.Thread(target=execute, daemon=True)
+    thread.start()
+    try:
+        replay(args, directory, scratch, java, base, initial, kubectl, config, port)
+    except Exception as failure:
+        if errors:
+            failure.add_note(str(errors[0]))
+        raise
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+    if errors:
+        raise errors[0]
+
+
 def run(args, directory):
     dependencies = [(args.yaml, YAML)]
     if args.idea_app is not None:
@@ -724,14 +816,23 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
+    guest_proof = getattr(args, "guest_delete_proof", None)
+    if guest_proof is not None and (args.scenario != "pod-delete" or args.disposable_guest_port is None
+            or not re.fullmatch(r"[0-9a-f]{32}", guest_proof)):
+        raise ValueError("The guest proof is only valid for a live fixture pod-delete scenario")
     if args.disposable_guest_port is not None:
-        if args.scenario not in ("pod-logs", "events-reopen", "events-live-table") or not 1024 <= args.disposable_guest_port <= 65535:
-            raise ValueError("The live guest run requires a loopback port and pod-logs, events-reopen, or events-live-table")
+        if args.scenario not in ("pod-logs", "events-reopen", "events-live-table", "pod-delete"):
+            raise ValueError("This scenario requires a simulated API")
+        if args.scenario == "pod-delete" and guest_proof is None:
+            raise ValueError("Deleting a guest pod requires the disposable guest proof")
         (scratch / "proxy-port").write_text(str(args.disposable_guest_port))
         (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
         # The real Kubernetes watch supplies the pod. This mock cannot provide it.
         (scratch / "pods.json").write_text(json.dumps({**POD_LIST, "items": []}))
-        replay(args, directory, scratch, java, base, initial, kubectl, config, args.disposable_guest_port)
+        if args.scenario == "pod-delete":
+            replay_guest_delete(args, directory, scratch, java, base, initial, kubectl, config)
+        else:
+            replay(args, directory, scratch, java, base, initial, kubectl, config, args.disposable_guest_port)
         print(f"Verified Kubernetes {args.scenario} through the disposable guest API")
         return
     if args.scenario == "events-reopen":
@@ -863,6 +964,8 @@ if __name__ == "__main__":
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--guest-delete-proof",
+                        help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 

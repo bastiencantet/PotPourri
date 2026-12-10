@@ -104,7 +104,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCreateNewSecretAction,selection,Ressource synthétique sans données réelles,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCustomizeNotificationsAction,technical,Projet et fenêtre de paramètres,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesDeleteAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.KubernetesDeleteResourceAction,selection,Pod du namespace simulé,validé dans le banc simulé,à tester sur le cluster jetable,commande absente après Cancel puis unique après Delete et pod retiré de Services,lot-12/cluster-jetable.md
+25,com.intellij.kubernetes.view.ui.actions.KubernetesDeleteResourceAction,selection,Pod nommé sur le cluster K3s jetable,validé dans le banc simulé et sur K3s jetable,annulation vérifiée,commande absente après Cancel puis unique après Delete avec retour API 404 et pod retiré de Services,lot-12/cluster-jetable.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesDeploymentDownloadLogAction,selection,Déploiement de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesDescribeResourceAction,selection,Ressource du cluster jetable,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesDownloadLogsTabForResourceAction,selection,Journaux simulés multilignes,à tester,à tester,,
