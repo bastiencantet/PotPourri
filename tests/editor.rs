@@ -500,3 +500,19 @@ fn select_word_expands_acronyms_and_keeps_unicode_offsets() -> Result<()> {
     assert_eq!(edit.primary, 1);
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks literal search and merged duplicate selections in the Java worker"]
+fn occurrence_search_preserves_primary_direction_when_merging() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("FindOccurrences")?;
+    let text = "Test testing test";
+    let edit = Plugin::load(Some(archive.path()))?
+        .execute(0, Snapshot::new("test", "f", text, 0)?, true)?
+        .edit
+        .unwrap();
+    assert_eq!(edit.text, text);
+    assert_eq!(edit.selections, [(4, 0), (13, 17)]);
+    assert_eq!(edit.primary, 0);
+    Ok(())
+}

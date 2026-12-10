@@ -167,3 +167,7 @@ Les versions testées sont disponibles sur Maven Central pour [Guava](https://re
 ### Étendre une sélection
 
 `ActionManager.getInstance().getAction("EditorSelectWord")` retourne une action d’éditeur. Avec `editor.getSettings().setCamelWords(true)`, la première sélection vise une partie de l’identifiant, par exemple HTTP dans myHTTPServer. Les appels suivants peuvent étendre la sélection à l’identifiant, à la ligne puis au document. Le traitement est lexical et ne connaît ni les constructions propres à un langage ni les fragments injectés. Le drapeau de contexte injecté est mémorisé uniquement. Utiliser le mode transactionnel pour récupérer les sélections.
+
+### Rechercher les occurrences
+
+`FindManager.getInstance(project).findString(text, offset, model)` effectue une recherche littérale avant ou arrière, avec options de casse et de mots entiers. Les positions sont en unités UTF-16. Une requête vide ne produit aucun résultat. La recherche par expression régulière est explicitement refusée. La restauration des curseurs fusionne les plages identiques en conservant la direction de la sélection primaire.
