@@ -99,6 +99,18 @@ public final class WindowPool implements AutoCloseable {
         return host == null ? () -> {} : host.trackProgress(project, task, indicator, onClose);
     }
 
+    public static void showComparison(com.intellij.openapi.project.Project project, String title,
+                                      String leftTitle, String leftText, String rightTitle, String rightText) {
+        WindowHost host = pluginCallerLoader() instanceof WindowLoader loader ? loader.host : null;
+        if (host == null || (project != null && project != host.getProject()))
+            throw new IllegalStateException("File comparison requires its own tool window project");
+        Runnable open = () -> {
+            if (!host.isDisposed()) host.showComparison(title, leftTitle, leftText, rightTitle, rightText);
+        };
+        if (SwingUtilities.isEventDispatchThread()) open.run();
+        else com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater(open);
+    }
+
     public static void publishNotification(com.intellij.openapi.project.Project project,
                                            com.intellij.notification.Notification notification) {
         WindowHost host = pluginCallerLoader() instanceof WindowLoader loader ? loader.host : null;

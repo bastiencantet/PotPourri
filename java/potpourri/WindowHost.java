@@ -19,8 +19,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import com.intellij.ui.content.*;
 import com.intellij.ui.content.impl.ContentManagerImpl;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.GridLayout;
 import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.beans.PropertyChangeEvent;
@@ -469,6 +471,37 @@ public final class WindowHost implements ToolWindow {
         active = available && !isDisposed();
         show(callback);
     }
+    private Content comparison;
+
+    void showComparison(String title, String leftTitle, String leftText, String rightTitle, String rightText) {
+        if (comparison != null && manager.getIndexOfContent(comparison) >= 0)
+            manager.removeContent(comparison, true);
+        var pair = new JPanel(new GridLayout(1, 2));
+        pair.add(comparisonSide("Left · " + leftTitle, leftText));
+        pair.add(comparisonSide("Right · " + rightTitle, rightText));
+        var panel = new JPanel(new BorderLayout());
+        panel.add(pair, BorderLayout.CENTER);
+        var close = new JButton("Close comparison");
+        panel.add(close, BorderLayout.SOUTH);
+        var content = manager.getFactory().createContent(panel, title, false);
+        close.addActionListener(event -> {
+            if (manager.removeContent(content, true) && comparison == content) comparison = null;
+            requestUpdate.run();
+        });
+        comparison = content;
+        manager.addContent(content);
+        requestUpdate.run();
+    }
+
+    private static JPanel comparisonSide(String title, String text) {
+        var side = new JPanel(new BorderLayout());
+        var source = new JTextArea(text);
+        source.setEditable(false);
+        side.add(new JLabel(title), BorderLayout.NORTH);
+        side.add(new JScrollPane(source), BorderLayout.CENTER);
+        return side;
+    }
+
     private final ContentManager manager;
     public ContentManager getContentManager() { return manager; }
 

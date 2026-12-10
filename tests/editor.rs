@@ -99,6 +99,53 @@ fn window_first_reply_contains_content_queued_by_the_factory() -> Result<()> {
     Ok(())
 }
 
+#[test]
+#[ignore = "Checks file comparison in the shared Java window worker"]
+fn window_file_comparison_keeps_both_snapshots_in_its_project() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    let plugin = fixture_with_descriptor(
+        "WindowComparison",
+        r#"<idea-plugin><id>test.comparison</id><extensions defaultExtensionNs="com.intellij"><toolWindow id="Comparison" factoryClass="WindowComparison"/></extensions></idea-plugin>"#,
+    )?;
+    let manifest = potpourri::contributions::inspect(plugin.path())?;
+    let spec = &manifest.windows[0];
+    let mut first = Session::open_shared(plugin.path(), spec, "First project")?;
+    let mut second = Session::open_shared(plugin.path(), spec, "Second project")?;
+    assert_eq!(first.process_id(), second.process_id());
+
+    fn button(window: &Session, title: &str) -> usize {
+        window
+            .controls
+            .iter()
+            .find_map(|control| match control {
+                Control::Button {
+                    index,
+                    label,
+                    enabled: true,
+                } if label == title => Some(*index),
+                _ => None,
+            })
+            .expect("Comparison control")
+    }
+
+    first.click(button(&first, "Compare snapshots"))?;
+    let tab = Control::Tab("Compare files".into());
+    assert!(first.controls.contains(&tab));
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("state: draft\n".into()))
+            && first
+                .controls
+                .contains(&Control::Label("state: deployed\n".into()))
+    );
+    second.snapshot()?;
+    assert!(!second.controls.contains(&tab));
+    first.click(button(&first, "Close comparison"))?;
+    assert!(!first.controls.contains(&tab));
+    Ok(())
+}
+
 fn fixture(class: &str) -> Result<tempfile::NamedTempFile> {
     fixture_with_descriptor(
         class,
