@@ -78,3 +78,10 @@ Sur le même Mac, trois lancements à froid de `benchmark_pool` utilisent dix co
 | 10 | 1 | 61,3 Mio | 26 ms |
 
 Le worker partagé sort après 60,10 à 60,22 secondes sans fenêtre. La charge, les archives et les projets sont synthétiques. Le RSS de Jzedi sans plugin et la mémoire physique cumulée avec des plugins hétérogènes restent à mesurer.
+
+
+## Formulaire de connexion Docker
+
+Le banc sélectionne la connexion de session puis exécute **Edit Configuration** avec le plugin Docker épinglé, sur une socket Unix fictive. Le pont du build 34 s’arrête sur `MasterDetailsComponent`. Après les ajouts pour l’arbre de réglages, les sous-formulaires et les tableaux, le rejeu atteint `com.intellij.platform.util.coroutines.sync.OverflowSemaphoreKt`. La modification d’une connexion reste bloquée et l’essai ne contacte aucun moteur Docker.
+
+La fixture Java sélectionne deux entrées indépendantes, vérifie l’annulation de la modification de la seconde, puis applique la nouvelle valeur de cette entrée après avoir resélectionné la première. Elle vérifie aussi la notification du sous-formulaire, la sélection par recherche dans un arbre replié et le remplacement des données d’un tableau. Vérifier ensuite les sémantiques d’annulation du sémaphore du plugin, puis rejouer **Edit Configuration**, **Cancel** et **Apply** sur la configuration du banc.

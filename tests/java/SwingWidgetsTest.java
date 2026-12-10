@@ -29,6 +29,8 @@ public class SwingWidgetsTest {
             checkList();
             checkTextArea();
             checkTree();
+            checkTreeSearch();
+            checkRemoteTable();
             checkSplitter();
             checkLoadingDecorator();
             checkToolbarComponents();
@@ -272,6 +274,39 @@ public class SwingWidgetsTest {
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void checkTreeSearch() {
+        var root = new DefaultMutableTreeNode("Root");
+        var branch = new DefaultMutableTreeNode("Branch");
+        var leaf = new DefaultMutableTreeNode("Hidden");
+        root.add(branch);
+        branch.add(leaf);
+        var tree = new Tree(root);
+        var path = new TreePath(branch.getPath());
+        tree.collapsePath(path);
+        var search = com.intellij.ui.TreeSpeedSearch.installOn(tree, true, value -> value.getLastPathComponent().toString());
+        check(com.intellij.ui.TreeSpeedSearch.installOn(tree, true, Object::toString) == search, "Tree search installs once");
+        var event = new java.awt.event.KeyEvent(tree, java.awt.event.KeyEvent.KEY_TYPED, 2000, 0,
+                java.awt.event.KeyEvent.VK_UNDEFINED, 'i');
+        for (var listener : tree.getKeyListeners()) listener.keyTyped(event);
+        check(event.isConsumed() && tree.isExpanded(path) && tree.getLastSelectedPathComponent() == leaf,
+                "Tree search selects a matching descendant in a collapsed branch");
+    }
+
+    private static void checkRemoteTable() {
+        var table = new com.intellij.ui.table.JBTable();
+        var name = new com.intellij.remoteServer.util.Column<String>("Name") {
+            @Override public Object getColumnValue(String value) { return value; }
+        };
+        @SuppressWarnings("unchecked")
+        var columns = (com.intellij.remoteServer.util.Column<String>[]) new com.intellij.remoteServer.util.Column<?>[]{name};
+        var wrapper = new com.intellij.remoteServer.util.JTableWrapper<>(table, columns);
+        wrapper.setInputRows(List.of("original", "selected"));
+        check(table.getRowCount() == 2 && table.getValueAt(1, 0).equals("selected"), "The table uses its input objects");
+        check(!table.isCellEditable(1, 0), "The row is edited outside the table");
+        wrapper.setInputRows(List.of("replacement"));
+        check(table.getRowCount() == 1 && table.getValueAt(0, 0).equals("replacement"), "Replacing rows invalidates the model");
     }
 
     private static final class Leaf extends DefaultMutableTreeNode {

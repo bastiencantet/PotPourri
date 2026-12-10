@@ -92,6 +92,78 @@ public class SettingsDialogTest {
         }
     }
 
+    private static void masterDetails() throws Exception {
+        var first = new Page(PROJECT);
+        var second = new Page(PROJECT);
+        first.display = "First";
+        second.display = "Second";
+        second.stored = "other";
+        class Group extends com.intellij.openapi.ui.MasterDetailsComponent {
+            @Override public String getDisplayName() { return "Group"; }
+            @Override public void initUi() {
+                addNode(new MyNode(first), myRoot);
+                addNode(new MyNode(second), myRoot);
+            }
+            Object selected() { return getSelectedObject(); }
+        }
+        var group = new Group();
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> {
+            assert group.selected().equals("initial");
+            assert first.created == 1 && second.created == 0;
+            group.selectNodeInTree("Second");
+            assert group.selected().equals("other") && second.created == 1;
+            second.field.setText("discarded");
+            return false;
+        })) {
+            assert !SETTINGS.editConfigurable(PROJECT, group);
+        }
+        assert second.stored.equals("other") && second.cancel == 1 && second.dispose == 1;
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> {
+            assert group.selected().equals("initial");
+            group.selectNodeInTree("Second");
+            assert second.field.getText().equals("other");
+            second.field.setText("confirmed");
+            group.selectNodeInTree("First");
+            return true;
+        })) {
+            assert SETTINGS.editConfigurable(PROJECT, group);
+        }
+        assert first.apply == 0 && second.apply == 1 && second.stored.equals("confirmed");
+    }
+
+    private static void nestedEditor() throws Exception {
+        class Editor extends com.intellij.openapi.options.SettingsEditor<StringBuilder> {
+            final JTextField text = new JTextField();
+            int disposed;
+
+            @Override protected JComponent createEditor() { return text; }
+            @Override protected void resetEditorFrom(StringBuilder settings) {
+                text.setText(settings.toString());
+                fireEditorStateChanged();
+            }
+            @Override protected void applyEditorTo(StringBuilder settings) {
+                settings.replace(0, settings.length(), text.getText());
+            }
+            @Override protected void disposeEditor() { disposed++; }
+            void change(String next) { text.setText(next); fireEditorStateChanged(); }
+        }
+        var editor = new Editor();
+        var model = new StringBuilder("initial");
+        var events = new java.util.concurrent.atomic.AtomicInteger();
+        editor.addSettingsEditorListener(owner -> {
+            assert owner == editor;
+            events.incrementAndGet();
+        });
+        editor.resetFrom(model);
+        assert events.get() == 0 && editor.getComponent() == editor.text;
+        editor.change("accepted");
+        assert events.get() == 1 && model.toString().equals("initial");
+        editor.applyTo(model);
+        editor.dispose();
+        editor.dispose();
+        assert editor.disposed == 1 && model.toString().equals("accepted");
+    }
+
     private static void run() throws Exception {
         assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField(" 12 "), 12);
         assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField("invalid"), 12);
@@ -160,7 +232,7 @@ public class SettingsDialogTest {
 
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            try { run(); declaredPage(); }
+            try { run(); declaredPage(); masterDetails(); nestedEditor(); }
             catch (Exception failure) { throw new AssertionError(failure); }
         });
         System.out.println("Settings dialog lifecycle checks passed");
