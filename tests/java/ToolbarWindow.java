@@ -33,6 +33,11 @@ public final class ToolbarWindow implements ToolWindowFactory {
                 || !"Declared".equals(items[0].getTemplatePresentation().getText())
                 || !"Details".equals(items[0].getTemplatePresentation().getDescription()))
             throw new AssertionError("Invalid descriptor action group");
+        var icon = items[0].getTemplatePresentation().getIcon();
+        if (icon == null || icon.getIconWidth() != 1
+                || com.intellij.openapi.util.IconLoader.findIcon("../icons/test.png", getClass()) != null
+                || com.intellij.openapi.util.IconLoader.findIcon("/icons/missing.png", getClass()) != null)
+            throw new AssertionError("Invalid local icon lookup");
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
                 actions.getAction("fixture.loop");
@@ -122,7 +127,9 @@ public final class ToolbarWindow implements ToolWindowFactory {
         };
         var root = new DefaultActionGroup();
         root.addSeparator();
-        root.add(group);
+        root.addAction(group).setAsSecondary(true);
+        if (root.isPrimary(group)) throw new AssertionError("Lost secondary action flag");
+        root.setAsPrimary(group, true);
         var toolbar = ActionManager.getInstance().createActionToolbar("Fixture", root, true);
         var impl = (com.intellij.openapi.actionSystem.impl.ActionToolbarImpl) toolbar;
         impl.setBorder(new com.intellij.util.ui.JBEmptyBorder(1, 2, 3, 4));

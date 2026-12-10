@@ -109,6 +109,15 @@ fn fixture_with_descriptor(class: &str, descriptor: &str) -> Result<tempfile::Na
     let options = zip::write::FileOptions::default();
     writer.start_file("META-INF/plugin.xml", options)?;
     writer.write_all(descriptor.as_bytes())?;
+    if descriptor.contains("/icons/test.png") {
+        writer.start_file("icons/test.png", options)?;
+        // One RGB pixel for testing classpath icon resolution.
+        writer.write_all(&[
+            137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+            8, 2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 144, 48,
+            9, 0, 0, 1, 4, 0, 157, 106, 236, 185, 53, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+        ])?;
+    }
     for entry in std::fs::read_dir(temp.path())? {
         let entry = entry?;
         writer.start_file(entry.file_name().to_string_lossy(), options)?;
@@ -197,7 +206,7 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
                 <separator/>
                 <group text="Nested"><action class="ToolbarWindow$Item" text="Anonymous"/></group>
             </group>
-            <action id="fixture.item" class="ToolbarWindow$Item" text="Declared" description="Details"/>
+            <action id="fixture.item" class="ToolbarWindow$Item" icon="/icons/test.png" text="Declared" description="Details"/>
             <action id="fixture.unused" class="MissingClass"/>
             <group id="fixture.loop"><reference ref="fixture.loop"/></group>
         </actions><extensions defaultExtensionNs="com.intellij"><toolWindow id="Tools" factoryClass="ToolbarWindow"/></extensions></idea-plugin>"#,
@@ -274,7 +283,7 @@ fn dialog_requires_explicit_confirmation_and_discards_cancelled_writes() -> Resu
             true,
             |preview| {
                 asked += 1;
-                assert_eq!(preview, "Options\n[x] Trim\nUTF-8");
+                assert_eq!(preview, "Options\n[x] Trim\nUTF-8\n[Preview only] Adjust");
                 Ok(choice)
             },
         )?;

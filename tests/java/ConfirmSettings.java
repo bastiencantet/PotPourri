@@ -12,6 +12,12 @@ public final class ConfirmSettings extends AnAction {
                 var panel = new JPanel();
                 panel.add(new JCheckBox("Trim", true));
                 panel.add(new JComboBox<>(new String[]{"UTF-8", "UTF-16"}));
+                var toolbar = new JToolBar();
+                var adjust = new JButton(com.intellij.ui.CommonActionsPanel.Buttons.UP.getIcon());
+                adjust.setToolTipText("Adjust");
+                adjust.addActionListener(event -> { throw new AssertionError("Preview executed an action"); });
+                toolbar.add(adjust);
+                panel.add(toolbar);
                 return panel;
             }
             @Override protected void doOKAction() {

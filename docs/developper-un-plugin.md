@@ -128,7 +128,7 @@ Dans `ToolWindowFactory.init`, `ToolWindowManager.getInstance(window.getProject(
 
 Dans une fabrique de fenêtre, `ActionManager.getInstance().getAction(id)` recherche aussi les actions et groupes du premier `META-INF/plugin.xml` accessible au chargeur de cette fenêtre. L’index est construit à la première recherche. Demander un groupe construit ses enfants, y compris les groupes imbriqués, les séparateurs et les références locales résolues. Les autres actions attendent leur première utilisation. Le constructeur sans argument peut être non public.
 
-Les références externes absentes sont ignorées et les cycles refusés. Les inclusions de descripteurs, les icônes et les traductions ne sont pas résolues par cet index. Un groupe déjà construit conserve ses références si une action est ensuite désinscrite.
+Les références externes absentes sont ignorées et les cycles refusés. Les inclusions de descripteurs et les traductions ne sont pas résolues par cet index. Un groupe déjà construit conserve ses références si une action est ensuite désinscrite.
 
 ### Boutons conditionnels
 
@@ -139,3 +139,9 @@ Une sous-classe de `AnActionButton` peut associer un composant avec `setContextC
 Créer un document avec `EditorFactory.getInstance().createDocument(text)`, puis ouvrir une vue avec `createViewer(document)` ou `createEditor(document)`. Libérer chaque vue avec `releaseEditor`. Les vues partagent le texte et conservent chacune leur sélection et leurs réglages. La vue en lecture seule accepte les mises à jour programmatiques du document. La fabrique accepte uniquement les documents détachés qu’elle produit.
 
 La vue Swing offre un seul curseur et les couleurs du thème Swing. Les options de gouttière et de guides sont mémorisées sans rendu de ces décorations. La passerelle de dialogue peut extraire le texte de la vue. Elle ne fournit pas de second éditeur GPUI interactif.
+
+### Icônes et boutons dans les aperçus
+
+Les actions du descripteur peuvent déclarer une ressource comme `icon="/icons/run.png"`. IconLoader lit les PNG locaux du chargeur de classes, avec une limite de 1 Mio et de 512 pixels par côté. En thème sombre, une variante `_dark.png` est recherchée en premier. Les SVG et les noms symboliques de la plateforme restent hors périmètre.
+
+Dans une demande de confirmation, les boutons Swing sont signalés par la mention `[Preview only]`. Leur présence ne permet pas de les actionner. Seule la décision de confirmer ou annuler est transmise au plugin.
