@@ -26,3 +26,15 @@ Le module Jackson Dataformat YAML 2.23.0 a été chargé avec Jackson et SnakeYA
 Les actions de création, de modification et de suppression depuis l’interface du plugin restent à valider avec un compte dédié à une ressource jetable.
 
 Sources des binaires et images. [Guide K3s hors ligne](https://docs.k3s.io/installation/airgap), [images Ubuntu Noble ARM64](https://cloud-images.ubuntu.com/noble/current/).
+
+
+## Réouverture du journal après publication d’un événement
+
+Dans une VM distincte, le scénario invité `verify-k3s-plugin-reader.sh --publish-events` ajoute le droit de lecture des événements au compte du plugin. Il publie un premier événement, puis un second après l’ouverture du journal dans Services. Le compte du plugin demeure en lecture seule. La création passe par le client administrateur de l’invité et le namespace est supprimé à la fin.
+
+Le premier essai observe le premier événement dans le journal ouvert. Le deuxième événement est confirmé par l’API du cluster et reste absent de la vue après 35 secondes. Dans un second essai, le test attend que le deuxième événement soit accessible en lecture, ferme le journal, le rouvre, vérifie la présence de l’événement puis ferme de nouveau l’onglet. Cette vérification passe avec le pont Java extrait du build 28. L’actualisation en continu reste ouverte.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario events-reopen --disposable-guest-port "$PORT"
+```

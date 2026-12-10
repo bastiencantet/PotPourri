@@ -2,6 +2,13 @@
 set -euo pipefail
 
 exec > >(tee -a /var/log/jzedi-kube-smoke.log /dev/ttyAMA0) 2>&1
+publish_events=false
+if [[ "${1:-}" == "--publish-events" ]]; then
+    publish_events=true
+elif [[ $# != 0 ]]; then
+    echo "Expected --publish-events or no arguments" >&2
+    exit 2
+fi
 seed=/mnt/jzedi-seed
 install -m 755 "$seed/k3s-arm64" /usr/local/bin/k3s
 mkdir -p /var/lib/rancher/k3s/agent/images
@@ -46,7 +53,9 @@ namespace=fixture-space
 kube create namespace "$namespace"
 kube -n "$namespace" create serviceaccount services-fixture
 kube -n "$namespace" create serviceaccount fixture-reader
-kube create clusterrole fixture-reader --verb=get,list,watch --resource=namespaces,pods,pods/log
+resources=namespaces,pods,pods/log
+if $publish_events; then resources+=,events; fi
+kube create clusterrole fixture-reader --verb=get,list,watch --resource="$resources"
 kube create clusterrolebinding fixture-reader --clusterrole=fixture-reader --serviceaccount="$namespace:fixture-reader"
 kube -n "$namespace" run fixture-worker --restart=Never --image-pull-policy=Never \
     --image=docker.io/rancher/mirrored-library-busybox:1.37.0 \
@@ -77,8 +86,46 @@ for attempt in $(seq 1 30); do
     if [[ "$attempt" == 30 ]]; then exit 1; fi
     sleep 1
 done
+event() {
+    local name=$1 message=$2 now uid
+    now=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+    uid=$(kube -n "$namespace" get pod fixture-worker -o jsonpath='{.metadata.uid}')
+    kube create -f - <<EOF
+apiVersion: v1
+kind: Event
+metadata:
+  name: $name
+  namespace: $namespace
+involvedObject:
+  apiVersion: v1
+  kind: Pod
+  name: fixture-worker
+  namespace: $namespace
+  uid: $uid
+reason: FixturePodScheduled
+message: $message
+source:
+  component: fixture-scheduler
+firstTimestamp: "$now"
+lastTimestamp: "$now"
+count: 1
+type: Normal
+EOF
+}
+if $publish_events; then
+    event fixture-event "fixture event returned by the namespaced API"
+    read_kube -n "$namespace" get events fixture-event -o jsonpath='{.message}' | grep -Fxq 'fixture event returned by the namespaced API'
+fi
 echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
-sleep 100
+if $publish_events; then
+    sleep 22
+    event fixture-event-later "a later fixture event without manual refresh"
+    read_kube -n "$namespace" get events fixture-event-later -o jsonpath='{.message}' | grep -Fxq 'a later fixture event without manual refresh'
+    echo 'JZEDI K3S LATER_EVENT_PUBLISHED'
+    sleep 55
+else
+    sleep 100
+fi
 kube -n "$namespace" delete pod fixture-worker --grace-period=2 --wait=true
 kube delete namespace "$namespace" --wait=true --timeout=60s
 echo 'JZEDI K3S LIVE_REPLAY_NAMESPACE_REMOVED'

@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
+import http.client
 import http.server
 import json
 import re
@@ -42,6 +43,7 @@ POD_LIST = {"apiVersion": "v1", "kind": "PodList", "items": [POD_RESOURCE],
 EVENT = "fixture-event"
 EVENT_REASON = "FixturePodScheduled"
 EVENT_MESSAGE = "fixture event returned by the namespaced API"
+EVENT_UPDATE = "a later fixture event without manual refresh"
 EVENT_ENDPOINT = f"/api/v1/namespaces/{NAMESPACE}/events"
 EVENT_LIST = {"apiVersion": "v1", "kind": "EventList", "items": [], "metadata": {"resourceVersion": "1"}}
 CONFIG = {
@@ -289,7 +291,23 @@ def await_rows(worker, controls, description, predicate):
     return controls
 
 
-def exercise(worker, initial, scratch, scenario):
+def wait_for_guest_event(port):
+    deadline = time.monotonic() + 32
+    while time.monotonic() < deadline:
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        try:
+            connection.request("GET", EVENT_ENDPOINT + "/" + EVENT + "-later")
+            response = connection.getresponse()
+            body = response.read(64 * 1024 + 1)
+            if response.status == 200 and len(body) <= 64 * 1024 and json.loads(body).get("message") == EVENT_UPDATE:
+                return
+        finally:
+            connection.close()
+        time.sleep(0.25)
+    raise RuntimeError("The later event never appeared in the read-only guest API")
+
+
+def exercise(worker, initial, scratch, scenario, guest_port=None):
     controls = rows(send(worker, initial))
     root = next(index for kind, index, depth, label in controls if (kind, depth, label) == (13, 0, "Kubernetes"))
     def has_loaded_branch(controls):
@@ -339,7 +357,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
+    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -375,7 +393,7 @@ def exercise(worker, initial, scratch, scenario):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
-    if scenario in ("events", "event-settings"):
+    if scenario in ("events", "events-reopen", "event-settings"):
         def events_branch(current):
             return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
 
@@ -429,12 +447,31 @@ def exercise(worker, initial, scratch, scenario):
         controls = await_rows(worker, controls, "the fixture event",
                               lambda current: any(kind in (1, 2) and EVENT_MESSAGE in label for kind, _, _, label in current))
         print("The fixture Kubernetes event is visible in the cluster events tab", flush=True)
-        close = next((index for kind, index, _, label in controls if kind == 5
-                      and label == f"Close {CONTEXT}: cluster events"), None)
-        if close is None:
-            raise RuntimeError(f"Missing close action for the events tab: {controls}")
-        if any(kind in (1, 2) and EVENT_MESSAGE in label for kind, _, _, label in rows(send(worker, close))):
-            raise RuntimeError("The closed events tab is still visible")
+        close_label = f"Close {CONTEXT}: cluster events"
+
+        def close_events(current, marker):
+            close = next((index for kind, index, _, label in current if kind == 5 and label == close_label), None)
+            if close is None:
+                raise RuntimeError(f"Missing close action for the events tab: {current}")
+            current = rows(send(worker, close))
+            if any(kind in (1, 2) and marker in label for kind, _, _, label in current):
+                raise RuntimeError("The closed events tab is still visible")
+            return current
+
+        if scenario == "events-reopen":
+            if any(kind in (1, 2) and EVENT_UPDATE in label for kind, _, _, label in controls):
+                raise RuntimeError("The second event appeared before the publication checkpoint")
+            wait_for_guest_event(guest_port)
+            controls = close_events(controls, EVENT_MESSAGE)
+            open_log = next(index for kind, index, _, label in controls if kind == 5 and label == "Open Logs Tab")
+            controls = await_rows(
+                worker, rows(send(worker, open_log)), "the later event after reopening",
+                lambda current: any(kind in (1, 2) and EVENT_UPDATE in label for kind, _, _, label in current),
+            )
+            print("The reopened events tab displayed the newly published event", flush=True)
+            close_events(controls, EVENT_UPDATE)
+        else:
+            close_events(controls, EVENT_MESSAGE)
     if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
         def branch(current, name):
             return next((index for kind, index, _, label in current
@@ -544,15 +581,17 @@ def run(args, directory):
     config_dir.mkdir()
     config = config_dir / "config.yaml"
     if args.disposable_guest_port is not None:
-        if args.scenario != "pod-logs" or not 1024 <= args.disposable_guest_port <= 65535:
-            raise ValueError("The live guest run requires a dedicated loopback port and the pod log scenario")
+        if args.scenario not in ("pod-logs", "events-reopen") or not 1024 <= args.disposable_guest_port <= 65535:
+            raise ValueError("The live guest run requires a loopback port and pod-logs or events-reopen")
         (scratch / "proxy-port").write_text(str(args.disposable_guest_port))
         (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
         # The real Kubernetes watch supplies the pod. This mock cannot provide it.
         (scratch / "pods.json").write_text(json.dumps({**POD_LIST, "items": []}))
         replay(args, directory, scratch, java, base, initial, kubectl, config, args.disposable_guest_port)
-        print("Verified Kubernetes pod logs through the disposable guest API")
+        print(f"Verified Kubernetes {args.scenario} through the disposable guest API")
         return
+    if args.scenario == "events-reopen":
+        raise ValueError("The events-reopen scenario requires the disposable guest")
     if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
@@ -603,8 +642,8 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
             worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
         ) as worker:
             try:
-                signal.alarm(40)
-                exercise(worker, initial, scratch, args.scenario)
+                signal.alarm(70 if args.scenario == "events-reopen" else 40)
+                exercise(worker, initial, scratch, args.scenario, api_port)
             except Exception as failure:
                 unexpected = scratch / "unexpected-calls"
                 if unexpected.exists():
@@ -616,7 +655,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("pod-logs", "pod-yaml", "events", "event-settings") and re.search(
+    if args.scenario in ("pod-logs", "pod-yaml", "events", "events-reopen", "event-settings") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -641,7 +680,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
