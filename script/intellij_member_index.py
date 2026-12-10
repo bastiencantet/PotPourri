@@ -10,6 +10,11 @@ CONSTANT_WIDTH = {
 
 def member_declarations(data):
     """Return kind, name, descriptor, and access flags for the declared members."""
+    return class_metadata(data)[1]
+
+
+def class_metadata(data):
+    """Return the direct ancestor names and declared members of the class."""
     if len(data) > MAX_CLASS_SIZE or not data.startswith(b"\xca\xfe\xba\xbe"):
         raise ValueError("Invalid Java class")
     position = 8
@@ -35,6 +40,7 @@ def member_declarations(data):
 
     constants = short()
     utf8 = {}
+    classes = {}
     index = 1
     while index < constants:
         tag = integer(">B", 1)
@@ -42,6 +48,8 @@ def member_declarations(data):
             length = short()
             offset = read(length)
             utf8[index] = (offset, length)
+        elif tag == 7:
+            classes[index] = short()
         else:
             width = CONSTANT_WIDTH.get(tag)
             if width is None:
@@ -57,8 +65,15 @@ def member_declarations(data):
         offset, length = utf8[index]
         return decode(data[offset:offset + length])
 
-    read(6)  # Class flags, this class and superclass.
-    read(short() * 2)
+    def class_name(index):
+        if index not in classes:
+            raise ValueError("Invalid ancestor constant")
+        return string(classes[index]).replace("/", ".")
+
+    read(4)  # Class flags and this class.
+    super_class = short()
+    parents = [class_name(super_class)] if super_class else []
+    parents.extend(class_name(short()) for _ in range(short()))
     result = []
     for kind in ("field", "method"):
         for _ in range(short()):
@@ -67,4 +82,4 @@ def member_declarations(data):
                 read(2)  # Attribute name index.
                 read(integer(">I", 4))
             result.append((kind, name, descriptor, flags))
-    return result
+    return tuple(parents), result

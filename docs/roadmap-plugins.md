@@ -317,7 +317,7 @@ python3 tests/test_inventory_intellij.py
 python3 tests/test_map_intellij_classes.py
 ```
 
-Le mode `--members` vérifie maintenant les signatures JVM effectivement déclarées dans les JAR du manifeste, avec leurs indicateurs d’accès. Le CSV d’entrée contient les colonnes `class,kind,name,descriptor`. Le résultat distingue une déclaration exacte, une classe sans cette déclaration et une classe absente. La résolution des membres hérités, les variantes multi-release et la visibilité entre chargeurs restent ouvertes.
+Le mode `--members` vérifie maintenant les signatures JVM effectivement déclarées dans les JAR du manifeste, avec leurs indicateurs d’accès. Le CSV d’entrée contient les colonnes `class,kind,name,descriptor`. Le résultat distingue une déclaration exacte, une classe sans cette déclaration et une classe absente. Le mode `--member-ancestors` relève les déclarations exactes dans les superclasses et interfaces, avec l’origine et les indicateurs d’accès. Le test vérifie l’interface et la superclasse réparties dans des JAR distincts, un membre privé, un constructeur et une ascendance incomplète. La sélection du membre applicable par la JVM, les variantes multi-release et la visibilité entre chargeurs restent ouvertes.
 
 ```sh
 script/map-intellij-classes "$WEBSTORM_APP/Contents" manifest.json requests.csv --members > members.csv

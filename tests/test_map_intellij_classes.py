@@ -78,6 +78,32 @@ class MappingTest(unittest.TestCase):
             self.assertEqual(rows[("Example", "method", "value", "()V")], ("not_declared", "build.jar", ""))
             self.assertEqual(rows[("Missing", "method", "value", "()V")], ("class_missing", "", ""))
 
+    @unittest.skipUnless(shutil.which("javac"), "Requires a JDK")
+    def test_member_ancestors_cross_jars_without_claiming_vm_visibility(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Example.java").write_text("""
+                interface Contract { default int marker() { return 7; } }
+                class Base { protected Base(int seed) {} private int helper() { return 4; } }
+                class Child extends Base implements Contract { Child() { super(5); } }
+            """)
+            subprocess.run(["javac", "--release", "17", "Example.java"], cwd=root, check=True)
+            jars = []
+            for name in ("Child", "Base", "Contract"):
+                jar = root / (name + ".jar")
+                with zipfile.ZipFile(jar, "w") as archive:
+                    archive.write(root / (name + ".class"), name + ".class")
+                jars.append({"path": jar.name, "sha256": hashlib.sha256(jar.read_bytes()).hexdigest()})
+            manifest = {"schema_version": 1, "product": {"buildNumber": "TEST"}, "jars": jars}
+            requests = [{"class": "Child", "kind": "method", "name": name, "descriptor": descriptor}
+                        for name, descriptor in (("marker", "()I"), ("helper", "()I"),
+                                                 ("<init>", "(I)V"), ("missing", "()I"))]
+            rows = {row[3]: row[5:] for row in tool["ancestor_provider_rows"](root, manifest, requests)}
+            self.assertEqual(rows["marker"], ("ancestor_declaration", "Child.jar", "Contract@Contract.jar:0x0001"))
+            self.assertEqual(rows["helper"], ("ancestor_declaration", "Child.jar", "Base@Base.jar:0x0002"))
+            self.assertEqual(rows["<init>"], ("not_declared", "Child.jar", ""))
+            self.assertEqual(rows["missing"], ("incomplete_ancestry", "Child.jar", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
