@@ -139,7 +139,7 @@ fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow:
         "language",
         r#"<content><module name="lang"/></content><depends>common</depends>"#,
     )?;
-    let common = package("common", "<depends>root</depends>")?;
+    let common = package("common", "")?;
     let unused = package("unused", "")?;
     let manifest = inspect(&root)?;
     let candidates = vec![common.clone(), unused, root.clone(), language.clone()];
@@ -158,5 +158,15 @@ fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow:
         r#"<content><module name="lang"/></content>"#,
     )?);
     assert!(WindowDependencies::resolve(&manifest, ambiguous).is_err());
+    let cycle = package("common", "<depends>root</depends>")?;
+    let result = WindowDependencies::resolve(&manifest, vec![language, cycle]);
+    let Err(error) = result else {
+        panic!("Accepted a circular archive dependency")
+    };
+    assert!(
+        error
+            .to_string()
+            .contains("Circular plugin archive dependencies")
+    );
     Ok(())
 }
