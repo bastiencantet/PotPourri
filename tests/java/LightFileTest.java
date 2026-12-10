@@ -1,15 +1,23 @@
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileTypes.FileType;
+import com.intellij.openapi.vfs.VirtualFileEvent;
+import com.intellij.openapi.vfs.VirtualFileListener;
+import com.intellij.openapi.vfs.VirtualFileManager;
+import com.intellij.openapi.vfs.impl.BulkVirtualFileListenerAdapter;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.testFramework.LightVirtualFile;
 import com.intellij.testFramework.LightVirtualFileBase;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class LightFileTest {
     public static void main(String[] args) throws Exception {
         checkMemoryFile();
         checkWrites();
+        checkChangeNotifications();
         checkMetadataOnlyFile();
         System.out.println("Light virtual file checks passed");
     }
@@ -49,7 +57,7 @@ public class LightFileTest {
         check(typed.getFileType() == type, "Explicit file type");
         typed.setCharset(StandardCharsets.ISO_8859_1);
         var copy = new LightVirtualFile(typed, "thé", 42);
-        check(copy.getFileType() == type && copy.getName().equals(typed.getName()), "Copy retains file metadata");
+        check(copy.getOriginalFile() == typed && copy.getFileType() == type && copy.getName().equals(typed.getName()), "Copy retains file metadata");
         check(copy.getCharset().equals(StandardCharsets.ISO_8859_1), "Copy retains the charset");
         check(copy.getModificationStamp() == 42 && copy.getLength() == 3, "Copy uses its stamp and encoding");
         copy.setCharset(null);
@@ -91,6 +99,31 @@ public class LightFileTest {
         }
         check(light.getContent().toString().equals("y") && file.getModificationStamp() != oldStamp,
                 "Reopened file can commit a stream with an automatic stamp");
+    }
+
+    private static void checkChangeNotifications() {
+        var file = new LightVirtualFile("description.txt", "before");
+        var origin = new Object();
+        var values = new ArrayList<String>();
+        var subscriber = new VirtualFileListener() {
+            @Override public void beforeContentsChange(VirtualFileEvent event) { record(event); }
+            @Override public void contentsChanged(VirtualFileEvent event) { record(event); }
+
+            private void record(VirtualFileEvent event) {
+                check(event.getFile() == file && event.getRequestor() == origin, "The VFS event retains its source");
+                values.add(file.getContent().toString());
+            }
+        };
+        var connection = ApplicationManager.getApplication().getMessageBus().connect();
+        connection.subscribe(VirtualFileManager.VFS_CHANGES, new BulkVirtualFileListenerAdapter(subscriber));
+        try {
+            file.setContent(origin, "after", true);
+            file.setContent(origin, "after", true);
+            file.setContent(origin, "silent", false);
+            check(values.equals(List.of("before", "after")), "Only a requested text change publishes VFS events");
+        } finally {
+            connection.disconnect();
+        }
     }
 
     private static void checkMetadataOnlyFile() throws Exception {

@@ -2,6 +2,7 @@ package potpourri;
 
 import com.intellij.lang.Language;
 import com.intellij.openapi.project.Project;
+import com.intellij.psi.PsiComment;
 import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiErrorElement;
 import com.intellij.psi.PsiManager;
@@ -10,9 +11,11 @@ import java.nio.charset.StandardCharsets;
 import javax.swing.SwingUtilities;
 import org.jetbrains.yaml.YAMLFileType;
 import org.jetbrains.yaml.YAMLLanguage;
+import org.jetbrains.yaml.YAMLTokenTypes;
 import org.jetbrains.yaml.psi.YAMLFile;
 import org.jetbrains.yaml.psi.YAMLMapping;
 import org.jetbrains.yaml.psi.YAMLSequence;
+import org.jetbrains.yaml.psi.YAMLQuotedText;
 
 public final class YamlPsiTest {
     public static void main(String[] args) throws Exception {
@@ -20,7 +23,7 @@ public final class YamlPsiTest {
         assert yaml == Language.findLanguageByID("yaml") && Language.getRegisteredLanguages().contains(yaml);
         assert yaml == Language.forFileName("config.YML") && yaml == Language.forFileName("config.yaml");
         assert !("yaml".equals(Language.forFileName("config.yaml.bak").getID()));
-        SwingUtilities.invokeAndWait(() -> { check(); structuredValues(); });
+        SwingUtilities.invokeAndWait(() -> { check(); structuredValues(); commentsAndScalars(); });
         System.out.println("YAML snapshot checks passed");
     }
 
@@ -118,6 +121,30 @@ public final class YamlPsiTest {
             entry.getValue();
             throw new AssertionError("A replaced value must invalidate the previous snapshot");
         } catch (IllegalStateException expected) {}
+    }
+
+    private static void commentsAndScalars() {
+        String text = "# heading\n'quote': 'two''s'";
+        int start = text.indexOf('\n') + 1, colon = text.indexOf(':'), end = text.length();
+        var source = read("config.yaml", text, new Object[][] {
+                {0, 0, start - 1, "comment"},
+                {0, start, end, "document"}, {2, start, end, "block_node"},
+                {3, start, end, "block_mapping"}, {4, start, end, "block_mapping_pair"},
+                {5, start, colon, "flow_node"}, {6, start, colon, "single_quote_scalar"},
+                {5, colon, colon + 1, ":"},
+                {5, colon + 2, end, "flow_node"}, {9, colon + 2, end, "single_quote_scalar"}});
+        attach(source, () -> "Comment and scalar");
+        var comments = new java.util.ArrayList<String>();
+        assert !com.intellij.psi.util.PsiTreeUtil.processElements(source, PsiComment.class, comment -> {
+            assert comment.getTokenType() == YAMLTokenTypes.COMMENT;
+            assert com.intellij.psi.util.PsiUtilCore.getVirtualFile(comment) == source.getVirtualFile();
+            comments.add(comment.getText());
+            return false;
+        });
+        assert comments.equals(java.util.List.of("# heading"));
+        var mapping = (YAMLMapping)((YAMLFile)source).getDocuments().get(0).getTopLevelValue();
+        assert mapping.getKeyValueByKey("quote").getValue() instanceof YAMLQuotedText quoted
+            && quoted.getTextValue().equals("two's");
     }
 
     private static EditorSnapshot attach(Snapshot source, Project project) {
