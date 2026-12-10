@@ -1,0 +1,84 @@
+"""Recheck the recorded tool windows without network or workspace access."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import csv
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+
+parser = argparse.ArgumentParser(description=__doc__)
+for name in ("repo", "archives", "inventory", "host", "runtime", "java_home"):
+    parser.add_argument(name, type=Path)
+parser.add_argument("--rank", action="append", type=int)
+args = parser.parse_args()
+sys.path.insert(0, str(args.repo / "script"))
+from plugin_window_fixture import command, stage
+
+docs = args.repo / "docs/compatibility/2026-12-10"
+with (docs / "lot-15/rejeu-statique-100.csv").open() as stream:
+    archives = {int(row["rank"]): row for row in csv.DictReader(stream)}
+with (docs / "windows.csv").open() as stream:
+    jobs = [(int(row["rank"]), row["window"]) for row in csv.DictReader(stream)
+            if args.rank is None or int(row["rank"]) in args.rank]
+
+
+def frame(data):
+    length, = struct.unpack_from(">i", data)
+    if length <= 0 or len(data) != length + 4:
+        raise ValueError("Invalid initial window frame")
+    controls = []
+    cursor = 4
+    while cursor < len(data):
+        if data[cursor] == 255 and cursor == len(data) - 1:
+            return controls
+        kind, size = struct.unpack_from(">Bi", data, cursor)
+        cursor += 5
+        end = cursor + size
+        if size < 0 or end > len(data):
+            raise ValueError("Invalid control length")
+        controls.append((kind, data[cursor:end].decode(errors="replace")))
+        if kind == 4 and len(controls) == 1 and end == len(data):
+            return controls
+        cursor = end
+    raise ValueError("Missing window frame terminator")
+
+
+def run(job):
+    rank, name = job
+    row = archives[rank]
+    plugin = args.archives / f"{row['plugin_id']}-{row['update']}.zip"
+    answer = {"rank": rank, "window": name}
+    if not plugin.is_file():
+        return {**answer, "status": "archive unavailable"}
+    if plugin.stat().st_size > 32 * 1024**2:
+        return {**answer, "status": "outside the window archive budget"}
+    inputs = SimpleNamespace(archive=plugin, inventory=args.inventory, host=args.host,
+                             runtime=args.runtime, java_home=args.java_home)
+    try:
+        with tempfile.TemporaryDirectory(prefix="pp-window-recheck-", dir="/private/tmp") as tmp:
+            directory = Path(tmp)
+            scratch, java, base, initial = stage(inputs, directory, row["expected_sha256"], window_name=name)
+            env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+            process = subprocess.run(command(directory, scratch, java, base), cwd=scratch, env=env,
+                                     input=initial, capture_output=True, timeout=16, check=True)
+            controls = frame(process.stdout)
+            answer["labels"] = [label for kind, label in controls if kind in (1, 2, 5, 6, 11, 12, 13, 14)][:14]
+            diagnostics = [label.lstrip("\0") for kind, label in controls if kind in (4, 7, 16)]
+            linkage = ("NoClassDefFoundError", "NoSuchMethodError", "NoSuchFieldError", "ClassNotFoundException")
+            lines = process.stderr.decode(errors="replace").splitlines()
+            diagnostics.extend(line[:380] for line in lines if any(token in line for token in linkage))
+            status = "blocked" if any(kind == 4 for kind, _ in controls) else "partial" if diagnostics else (
+                "displayed" if answer["labels"] else "no actionable content"
+            )
+            return {**answer, "status": status, "diagnostics": diagnostics[:7]}
+    except (OSError, RuntimeError, ValueError, StopIteration, struct.error, subprocess.SubprocessError) as failure:
+        return {**answer, "status": "blocked", "diagnostics": [str(failure) or type(failure).__name__]}
+
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    for result in pool.map(run, jobs):
+        print(json.dumps(result, ensure_ascii=False), flush=True)

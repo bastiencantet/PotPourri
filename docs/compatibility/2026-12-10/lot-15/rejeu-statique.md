@@ -23,3 +23,12 @@ Le lecteur conserve jusqu’à 1 Mio par JAR imbriqué en mémoire et utilise un
 | HTTP Client 252.28539.166 | 293,67 Mio | 81,39 Mio | 5,76 s | 8,94 s |
 
 Cette mesure concerne l’analyse statique sur macOS ARM64. Le périmètre d’installation dans Jzedi reste à valider pour les archives de cette taille.
+
+## Ouverture isolée de dix-huit fenêtres après le rejeu Dart
+
+Le pont PotPourri `6716647` a rejoué les fenêtres du relevé initial pour onze archives épinglées. L’exécution utilise OpenJ9 25 sur macOS ARM64. Les JVM sont isolées par fenêtre, avec des répertoires jetables et sans réseau. Le carnet Translation affiche ses contrôles puis échoue sur le profil d’application. Les dix-sept autres fenêtres s’arrêtent sur un symbole manquant, un accès réflexif interdit par la JVM ou une fenêtre vide. Le [relevé d’exécution](rejeu-fenetres-post-dart.csv) garde le premier diagnostic par fenêtre. Il complète le rejeu des empreintes. L’état d’une fenêtre ne classe pas la totalité du plugin.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --rank 12 --rank 13 --rank 15 --rank 46 --rank 52 --rank 54 --rank 71 --rank 79 --rank 86 --rank 97 --rank 99
+```
