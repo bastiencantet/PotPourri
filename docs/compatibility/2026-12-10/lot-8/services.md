@@ -30,7 +30,7 @@ La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` v
 
 Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test confirme l’ajout et le plugin annonce un modèle `NotConnected` pour ce contexte. Le scénario échoue encore car le nœud d’attente reste affiché dans Services. La prochaine vérification doit suivre le modèle d’API jusqu’au collecteur puis à l’événement de Services.
 
-Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Le dernier scénario complet expire en attendant la valeur issue de la réponse d’inspection. Le test exige à la fois la valeur affichée et la requête reçue. Le journal reste à valider.
+Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Les scénarios `details` et `logs-only` observent les appels d’inspection et de journaux à la socket de test. Chaque scénario expire en attendant le marqueur correspondant dans l’interface. Le test `console_streams_output_without_leaking_to_another_window` confirme la restitution et l’effacement d’une sortie asynchrone dans la bonne fenêtre. Il utilise un plugin de test et laisse ouverte la restitution du journal du plugin Docker.
 
 La suite Java accepte en troisième argument le JAR Jackson Core 2.16.0 d’IDEA 252.28539.166. Deux chargeurs lisent un document dans une même JVM avec Jackson Core 2.16.0 et 2.23.0. Le second reste utilisable après la fermeture du premier. Ce test couvre le chargement de la bibliothèque. L’installation, la désactivation et la mise à jour des archives Marketplace dans Jzedi demandent encore un parcours dédié.
 
@@ -48,7 +48,7 @@ cargo test --locked --test editor service_ -- --include-ignored
 script/test-service-scopes "$runtime" "$host"
 ```
 
-Le scénario par défaut exige la donnée de l’inspection dans le tableau de bord, le contenu du journal dans l’onglet Log et les deux requêtes correspondantes dans le simulateur. Le scénario `details` s’arrête après l’inspection et vérifie aussi la déconnexion.
+Le scénario par défaut exige la donnée de l’inspection dans le tableau de bord, le contenu du journal dans l’onglet Log et les deux requêtes correspondantes dans le simulateur. Les scénarios `details` et `logs-only` vérifient chacun leur donnée puis la déconnexion.
 
 Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le scénario `config` valide la commande, la réponse et la mise à jour de la branche Services. Le profil de la JVM interdit le réseau et autorise uniquement le binaire `kubectl` qui lit la configuration de la fixture.
 

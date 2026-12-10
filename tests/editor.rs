@@ -686,3 +686,51 @@ fn modal_waits_for_confirmation_without_blocking_another_window() -> Result<()> 
     assert_eq!(other.controls[1], Control::Label("Cancelled".into()));
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an asynchronous console in a pooled Java worker"]
+fn console_streams_output_without_leaking_to_another_window() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    use std::time::{Duration, Instant};
+
+    let archive = fixture_with_descriptor(
+        "ConsoleWindow",
+        r#"<idea-plugin><id>test.window.console</id><extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Console" factoryClass="ConsoleWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let spec = &potpourri::contributions::inspect(archive.path())?.windows[0];
+    let mut first = Session::open_shared(archive.path(), spec, "First project")?;
+    let mut other = Session::open_shared(archive.path(), spec, "Other project")?;
+    let marker = Control::Label("output from First project".into());
+    let watch = first.watcher();
+
+    assert_eq!(first.process_id(), other.process_id());
+    first.click(0)?;
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !first.controls.contains(&marker) {
+        anyhow::ensure!(
+            Instant::now() < deadline,
+            "Console update was not delivered"
+        );
+        if watch.changes_pending()? {
+            first.snapshot()?;
+        } else {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+    assert!(!other.watcher().changes_pending()?);
+    other.snapshot()?;
+    assert!(!other.controls.contains(&marker));
+
+    first.click(1)?;
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while first.controls.contains(&marker) {
+        anyhow::ensure!(Instant::now() < deadline, "Console clear was not delivered");
+        if watch.changes_pending()? {
+            first.snapshot()?;
+        } else {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+    Ok(())
+}

@@ -136,12 +136,15 @@ def exercise(worker, initial, scenario):
 
     if scenario != "connection":
         rows = press(rows, kind, "fixture-app", select=True)
-        rows = wait_for(rows, "Dashboard control",
-                        lambda rows: any(k == 5 and label == "Dashboard" for k, _, label in rows), poll)
-        rows = wait_for(press(rows, 5, "Dashboard"), "fixture data in Dashboard",
-                        lambda rows: text_visible(rows, DETAIL_MARKER), poll)
-        print("Dashboard displays data from the inspect response", flush=True)
-        if scenario == "logs":
+        if scenario in ("details", "logs"):
+            rows = wait_for(rows, "Dashboard control",
+                            lambda rows: any(k == 5 and label == "Dashboard" for k, _, label in rows), poll)
+            rows = wait_for(press(rows, 5, "Dashboard"), "fixture data in Dashboard",
+                            lambda rows: text_visible(rows, DETAIL_MARKER), poll)
+            print("Dashboard displays data from the inspect response", flush=True)
+        if scenario in ("logs", "logs-only"):
+            rows = wait_for(rows, "Log control",
+                            lambda rows: any(k == 5 and label == "Log" for k, _, label in rows), poll)
             rows = wait_for(press(rows, 5, "Log"), "fixture log payload",
                             lambda rows: text_visible(rows, LOG_MARKER), poll)
             print("Log displays data from the log response", flush=True)
@@ -187,9 +190,9 @@ def run(args, d):
         finally:
             engine.shutdown()
         expected = {"_ping", "version", "containers/json"}
-        if args.scenario != "connection":
+        if args.scenario in ("details", "logs"):
             expected.add(f"containers/{CONTAINER_ID}/json")
-        if args.scenario == "logs":
+        if args.scenario in ("logs", "logs-only"):
             expected.add(f"containers/{CONTAINER_ID}/logs")
         if missing := expected - engine.requests:
             raise RuntimeError(f"Missing requests to the fixture: {sorted(missing)}")
@@ -200,7 +203,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "details", "logs"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only"), default="logs")
     def timeout(*_):
         raise TimeoutError("Window worker timed out")
     signal.signal(signal.SIGALRM, timeout)
