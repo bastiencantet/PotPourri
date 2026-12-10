@@ -7,37 +7,14 @@ import struct
 import subprocess
 import tempfile
 
-from plugin_window_fixture import command, stage
+from plugin_window_fixture import command, read_window_rows, stage
 
 ARCHIVE = "dd76969715fb8d1d2e1f1fee4e9961c8f9b0d49f835a2c7a7d0c1e71709fae4c"
 
 
 def exercise(worker, initial):
     def send(payload):
-        worker.stdin.write(payload)
-        worker.stdin.flush()
-        header = worker.stdout.read(4)
-        if len(header) != 4:
-            raise RuntimeError("The window worker closed before replying")
-        length, = struct.unpack(">i", header)
-        if not 0 < length < 524288:
-            raise RuntimeError("Invalid window response size")
-        frame = worker.stdout.read(length)
-        buttons = {}
-        index = 0
-        while frame and frame[0] != 255:
-            kind, size = struct.unpack(">Bi", frame[:5])
-            label = frame[5:5 + size].decode()
-            frame = frame[5 + size:]
-            if kind in (4, 7, 16):
-                raise RuntimeError(label)
-            if kind == 5:
-                buttons[label] = index
-            if kind in (5, 6, 8, 11, 12, 13, 14, 18):
-                index += 1
-        if frame != b"\xff":
-            raise RuntimeError("Incomplete window reply")
-        return buttons
+        return {label: index for kind, index, label in read_window_rows(worker, payload) if kind == 5}
 
     buttons = send(initial)
     toggle = "Snooze Notifications"

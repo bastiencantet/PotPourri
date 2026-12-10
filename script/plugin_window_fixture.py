@@ -26,6 +26,39 @@ def request(window, jars):
             + b"".join(text(k) + text(v) for k, v in extensions) + group(jars))
 
 
+def read_window_rows(worker, payload):
+    """Send one window event and read the complete response, including control indices."""
+    worker.stdin.write(payload)
+    worker.stdin.flush()
+    header = worker.stdout.read(4)
+    if len(header) != 4:
+        raise RuntimeError("The window worker closed before replying")
+    length, = struct.unpack(">i", header)
+    if not 0 < length < 524288:
+        raise RuntimeError("Invalid window response size")
+    frame = worker.stdout.read(length)
+    rows = []
+    position = 0
+    index = 0
+    while position < len(frame) and frame[position] != 255:
+        if len(frame) - position < 5:
+            raise RuntimeError("Truncated window control")
+        kind, size = struct.unpack_from(">Bi", frame, position)
+        position += 5
+        if size < 0 or position + size > len(frame):
+            raise RuntimeError("Invalid window label length")
+        label = frame[position:position + size].decode()
+        position += size
+        if kind in (4, 7, 16):
+            raise RuntimeError(label)
+        rows.append((kind, index, label))
+        if kind in (5, 6, 8, 11, 12, 13, 14, 18):
+            index += 1
+    if len(frame) != length or frame[position:] != b"\xff":
+        raise RuntimeError("Incomplete window reply")
+    return rows
+
+
 def verify(file, digest):
     if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Unexpected digest for {file.name}")

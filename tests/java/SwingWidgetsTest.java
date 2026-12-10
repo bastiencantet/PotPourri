@@ -1,3 +1,10 @@
+import com.intellij.openapi.actionSystem.ActionManager;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.DefaultActionGroup;
+import com.intellij.openapi.actionSystem.Presentation;
+import com.intellij.openapi.actionSystem.ex.ComboBoxAction;
+import com.intellij.openapi.actionSystem.ex.CustomComponentAction;
 import com.intellij.ui.components.JBList;
 import com.intellij.ui.components.JBTextArea;
 import com.intellij.ui.treeStructure.Tree;
@@ -23,8 +30,70 @@ public class SwingWidgetsTest {
             checkTextArea();
             checkTree();
             checkSplitter();
+            checkLoadingDecorator();
+            checkToolbarComponents();
         });
         System.out.println("Swing widget checks passed");
+    }
+
+    private static void checkLoadingDecorator() {
+        var parent = com.intellij.openapi.util.Disposer.newDisposable();
+        var content = new javax.swing.JLabel("Original content");
+        var icon = new com.intellij.util.ui.AsyncProcessIcon.Big("Loading");
+        var decorator = new com.intellij.openapi.ui.LoadingDecorator(content, parent, 0, false, icon);
+        check(content.isVisible() && !decorator.isLoading(), "Content starts visible");
+        decorator.setLoadingText("Reading data");
+        decorator.startLoading(false);
+        check(!content.isVisible() && decorator.isLoading() && icon.isVisible(),
+                "Loading switches to the status card");
+        decorator.stopLoading();
+        check(content.isVisible() && !icon.isVisible(), "Stopping restores the content");
+        com.intellij.openapi.util.Disposer.dispose(parent);
+        decorator.startLoading(false);
+        check(icon.isDisposed() && !decorator.isLoading(), "Disposal prevents another loading cycle");
+    }
+
+    private static void checkToolbarComponents() {
+        var invocations = new AtomicInteger();
+        class Status extends AnAction implements CustomComponentAction {
+            int created;
+            int updated;
+
+            @Override public void actionPerformed(AnActionEvent event) {
+                throw new AssertionError("A custom component should not dispatch the enclosing action");
+            }
+
+            @Override public javax.swing.JComponent createCustomComponent(Presentation presentation, String place) {
+                created++;
+                return new javax.swing.JLabel();
+            }
+
+            @Override public void updateCustomComponent(javax.swing.JComponent component, Presentation presentation) {
+                ((javax.swing.JLabel) component).setText("Status " + ++updated);
+            }
+        }
+        var status = new Status();
+        var choices = new ComboBoxAction() {
+            @Override public void update(AnActionEvent event) { event.getPresentation().setText("Options"); }
+            @Override protected DefaultActionGroup createPopupActionGroup(javax.swing.JComponent component) {
+                return new DefaultActionGroup(new AnAction("Choose") {
+                    @Override public void actionPerformed(AnActionEvent event) { invocations.incrementAndGet(); }
+                });
+            }
+        };
+        var actions = new DefaultActionGroup(status, choices);
+        var toolbar = ActionManager.getInstance().createActionToolbar("Test", actions, true);
+        toolbar.updateActionsImmediately();
+        var panel = toolbar.getComponent();
+        var label = (javax.swing.JLabel) panel.getComponent(0);
+        toolbar.updateActionsImmediately();
+        check(panel.getComponent(0) == label && status.created == 1 && label.getText().equals("Status 2"),
+                "Custom component survives updates and receives fresh presentation");
+        ((javax.swing.JButton) panel.getComponent(1)).doClick(0);
+        var item = (javax.swing.JButton) panel.getComponent(2);
+        check(item.getText().equals("Choose"), "Combo action opens its declared options");
+        item.doClick(0);
+        check(invocations.get() == 1, "Combo item dispatched the action once");
     }
 
     private static void checkList() {

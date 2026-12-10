@@ -47,6 +47,10 @@ public class WindowPlatform {
         try {
             var manager = VirtualFileManager.getInstance();
             var file = manager.findFileByNioPath(path);
+            var local = LocalFileSystem.getInstance();
+            assert local.findFileByPath(path.toString()) == file;
+            assert local.findFileByIoFile(path.toFile()) == file;
+            assert local.findFileByPath(path.resolve("missing").toString()) == null;
             assert file == manager.findFileByNioPath(path.resolveSibling(".").resolve(path.getFileName()));
             assert manager.findFileByUrl(file.getUrl()) == file;
             assert manager.findFileByUrl(path.toUri().toString()) == file;
@@ -91,8 +95,25 @@ public class WindowPlatform {
             command.createProcess();
             throw new AssertionError("Unexpected process execution");
         } catch (ProcessNotCreatedException expected) {}
+        var executor = com.intellij.util.concurrency.AppExecutorUtil.getAppExecutorService();
+        assert executor.submit(() -> Thread.currentThread().getContextClassLoader()).get(3, TimeUnit.SECONDS) == loader;
+        var callback = new CountDownLatch(1);
+        executor.execute(() -> app.invokeLater(() -> {
+            assert app.isDispatchThread();
+            assert Thread.currentThread().getContextClassLoader() == loader;
+            callback.countDown();
+        }, ModalityState.any()));
+        assert callback.await(3, TimeUnit.SECONDS);
+        var content = com.intellij.ui.content.ContentFactory.getInstance()
+                .createContent(new javax.swing.JPanel(), "Default title", false);
+        assert content.getTabName().equals("Default title");
+        content.setTabName("Renamed tab");
+        assert content.getTabName().equals("Renamed tab") && content.getDisplayName().equals("Default title");
+        content.setTabName(null);
+        assert content.getTabName().equals("Default title");
         ApplicationManager.release(loader);
         ExtensionPointName.release(loader);
+        assert executor.isShutdown();
         assert !kotlinx.coroutines.CoroutineScopeKt.isActive(extension.scope);
         System.out.println("Window platform checks passed");
     }

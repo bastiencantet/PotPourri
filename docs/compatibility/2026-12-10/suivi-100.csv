@@ -50,7 +50,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 49,24267,Amazon Q,4.13.263,1224555,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 50,14394,OpenAPI Specifications,262.13037.24,1231748,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 51,11938,One Dark Theme,6.2.5,1091393,theme,0,Comparer le rendu des quatre variantes sombres dans Jzedi,partiel,conversion hors ligne,lot-14/one-dark.md
-52,8579,Translation,3.9.4,1230020,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+52,8579,Translation,3.9.4,1230020,declarations,1,Lot 14 · fournir le profil de compatibilité IDE nécessaire à l’initialisation du carnet,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
 53,7499,GitToolBox,600.3.9+263,1224697,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
 54,16890,Endpoints,252.28539.167,1227579,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 55,13114,Copyright,263.8311.30,1224631,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
@@ -93,7 +93,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 92,7896,Markdown Navigator Enhanced,3.0.213.150,331235,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 93,27368,Java,263.8311.190,1231900,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 94,27310,Claude Code [Beta],0.1.14-beta,907737,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-95,7017,plantuml4idea,7.15.0-IJ2023.2,1178009,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+95,7017,plantuml4idea,7.15.0-IJ2023.2,1178009,declarations,1,Lot 14 · vérifier le rendu l’actualisation et l’enregistrement d’un diagramme,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
 96,8182,[Deprecated] Rust,233.15445,466854,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 97,2162,StringManipulation,9.16.0,820000,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 98,1800,Database Navigator,4.1.0.4,1219989,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
