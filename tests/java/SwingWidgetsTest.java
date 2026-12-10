@@ -33,6 +33,7 @@ public class SwingWidgetsTest {
             checkRemoteTable();
             checkDoubleClick();
             checkCopyableLabel();
+            checkIconBadges();
             checkSplitter();
             checkLoadingDecorator();
             checkToolbarComponents();
@@ -336,6 +337,26 @@ public class SwingWidgetsTest {
                 2, 2, 2, false, java.awt.event.MouseEvent.BUTTON1);
         widget.dispatchEvent(afterRemoval);
         check(!afterRemoval.isConsumed() && clicks.get() == 1, "Uninstall detaches the listener");
+    }
+
+    private static void checkIconBadges() {
+        var baseImage = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var base = new javax.swing.ImageIcon(baseImage);
+        var badges = new com.intellij.ui.BadgeIconSupplier(base);
+        var live = badges.getLiveIndicatorIcon();
+        var warning = badges.getWarningIcon();
+        check(live.getIconWidth() == 16 && live.getIconHeight() == 16, "Badge preserves size");
+        var rendered = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var graphics = rendered.createGraphics();
+        try {
+            live.paintIcon(null, graphics, 0, 0);
+            int livePixel = rendered.getRGB(12, 12);
+            check(livePixel != 0 && rendered.getRGB(3, 3) == 0, "Badge paints on the bottom right");
+            warning.paintIcon(null, graphics, 0, 0);
+            check(rendered.getRGB(12, 12) != livePixel, "Live and warning badges have distinct colors");
+        } finally {
+            graphics.dispose();
+        }
     }
 
     private static void checkCopyableLabel() {

@@ -49,7 +49,7 @@ class Engine(http.server.BaseHTTPRequestHandler):
         elif path == "containers/json":
             result = [{"Id": CONTAINER_ID, "Names": ["/fixture-app"], "Image": "fixture-image",
                        "ImageID": "sha256:" + "b" * 64, "State": "running", "Status": "Up",
-                       "Labels": {}, "Ports": [], "Mounts": [], "Created": 12345}]
+                       "Labels": self.server.compose_labels, "Ports": [], "Mounts": [], "Created": 12345}]
             if self.server.filter_fixtures:
                 result.append({**result[0], "Id": STOPPED_ID, "Names": ["/fixture-stopped"],
                                "State": "exited", "Status": "Exited (0) 10 seconds ago"})
@@ -57,7 +57,7 @@ class Engine(http.server.BaseHTTPRequestHandler):
             running = path == f"containers/{CONTAINER_ID}/json"
             result = {"Id": CONTAINER_ID if running else STOPPED_ID,
                       "Name": "/fixture-app" if running else "/fixture-stopped", "Config": {"Image": "fixture-image",
-                      "Labels": {}, "Env": [f"FIXTURE_DETAIL={DETAIL_MARKER}"], "Tty": False}, "Image": "sha256:" + "b" * 64,
+                      "Labels": self.server.compose_labels, "Env": [f"FIXTURE_DETAIL={DETAIL_MARKER}"], "Tty": False}, "Image": "sha256:" + "b" * 64,
                       "State": {"Status": "running" if running else "exited", "Running": running},
                       "HostConfig": {"Binds": ["/fixture/source:/fixture/target:ro"]},
                       "NetworkSettings": {"Networks": {}, "Ports": {
@@ -345,6 +345,35 @@ def exercise(worker, initial, scenario, engine):
     rows = wait_for(press(rows, 5, "Connect"), "Connected",
                     lambda rows: text_visible(rows, "Connected"), refresh_server)
     print("Connected", flush=True)
+    if scenario == "compose-tree":
+        def branch(current, name):
+            return next(((index, label) for kind, index, label in current
+                         if kind == 13 and name in label), None)
+
+        rows = wait_for(server(rows, False), "the API-reported Compose project",
+                        lambda current: branch(current, "fixture-stack") is not None, poll)
+        if branch(rows, "fixture-web") is not None:
+            raise RuntimeError(f"The Compose service appeared before its project was expanded: {rows}")
+        rows = send(branch(rows, "fixture-stack")[0])
+        rows = wait_for(rows, "the Compose project service",
+                        lambda current: branch(current, "fixture-web") is not None, poll)
+        rows = send(branch(rows, "fixture-web")[0])
+        rows = wait_for(rows, "the Compose service container",
+                        lambda current: any(kind in (13, 14) and label == "fixture-app"
+                                            for kind, _, label in current), poll)
+        row = next((kind, label) for kind, _, label in rows if kind in (13, 14) and label == "fixture-app")
+        rows = press(rows, row[0], row[1], select=True)
+        rows = wait_for(rows, "Dashboard control", lambda current: any(
+            kind == 5 and label == "Dashboard" for kind, _, label in current
+        ), poll)
+        rows = wait_for(press(rows, 5, "Dashboard"), "fixture data in Dashboard",
+                        inspected_environment_visible, poll)
+        rows = press(server(rows, True), 5, "Disconnect")
+        wait_for(rows, "disconnection from the simulated engine",
+                 lambda current: any(kind == 5 and label == "Connect" for kind, _, label in current), poll)
+        close_session()
+        print("Verified Compose project, service and container through the read-only fixture engine", flush=True)
+        return
     rows = press(server(rows, False), 13, "Containers")
     kind = next((k for k, _, label in rows if k in (13, 14) and label == "fixture-app"), None)
     if kind is None:
@@ -458,7 +487,22 @@ def run(args, d):
                 raise RuntimeError("The loopback service is not the disposable Docker fixture")
         finally:
             connection.close()
-    scratch, java, base, initial = stage(args, d, ARCHIVE, jna=True)
+    root = None
+    compose = {}
+    if args.scenario == "compose-tree":
+        root = d / "compose-project"
+        root.mkdir()
+        config = root / "compose.yaml"
+        config.write_text("services:\n  fixture-web:\n    image: fixture-image:stable\n")
+        compose = {
+            "com.docker.compose.project": "fixture-stack",
+            "com.docker.compose.service": "fixture-web",
+            "com.docker.compose.version": "2.31.0",
+            "com.docker.compose.container-number": "1",
+            "com.docker.compose.project.working_dir": str(root),
+            "com.docker.compose.project.config_files": str(config),
+        }
+    scratch, java, base, initial = stage(args, d, ARCHIVE, jna=True, project_root=root)
     socket = str(scratch / "fixture.sock")
     worker_command = command(d, scratch, java, base, socket=socket)
     env = {"DOCKER_HOST": "unix://" + socket, "HOME": str(scratch),
@@ -468,6 +512,7 @@ def run(args, d):
         engine.follow_started = threading.Event()
         engine.follow_closed = threading.Event()
         engine.filter_fixtures = args.scenario == "filters"
+        engine.compose_labels = compose
         engine.operation = args.scenario if args.scenario in ("start", "stop", "delete") else None
         engine.guest_port = args.disposable_guest_port
         engine.requests = set()
@@ -499,7 +544,7 @@ def run(args, d):
         if args.scenario == "settings":
             return
         expected = {"_ping", "version", "containers/json"}
-        for endpoint, scenarios in (("json", ("details", "logs")), ("logs", ("logs", "logs-only", "followed-logs"))):
+        for endpoint, scenarios in (("json", ("details", "logs", "compose-tree")), ("logs", ("logs", "logs-only", "followed-logs"))):
             if args.scenario not in scenarios:
                 continue
             if args.disposable_guest_port:
@@ -517,9 +562,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "settings", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "settings", "compose-tree", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
+
     if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "stop", "start", "delete"):
         parser.error("--disposable-guest-port requires --scenario logs, logs-only, start, stop or delete")
     if args.scenario in ("start", "stop", "delete") and not args.disposable_guest_port:
