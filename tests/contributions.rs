@@ -186,6 +186,48 @@ fn optional_content_does_not_export_unavailable_modules_or_parent_requirements()
 }
 
 #[test]
+fn optional_window_uses_only_providers_staged_in_its_dependency_plan() -> anyhow::Result<()> {
+    let directory = tempfile::tempdir()?;
+    let package = |name, descriptor: &[u8]| -> anyhow::Result<_> {
+        let path = directory.path().join(name);
+        std::fs::write(&path, archive(&[("META-INF/plugin.xml", descriptor)]))?;
+        Ok(path)
+    };
+    let root = package("root.zip", br#"<idea-plugin><id>demo.root</id><depends>demo.required</depends>
+        <content>
+            <module name="available" loading="optional"><![CDATA[<idea-plugin><depends>demo.required</depends>
+                <extensions defaultExtensionNs="com.intellij"><toolWindow id="Available" factoryClass="demo.Available"/></extensions>
+            </idea-plugin>]]></module>
+            <module name="unavailable" loading="optional"><![CDATA[<idea-plugin><depends>demo.unrelated</depends>
+                <extensions defaultExtensionNs="com.intellij"><toolWindow id="Unavailable" factoryClass="demo.Unavailable"/></extensions>
+            </idea-plugin>]]></module>
+        </content></idea-plugin>"#)?;
+    let required = package(
+        "required.zip",
+        b"<idea-plugin><id>demo.required</id></idea-plugin>",
+    )?;
+    let unrelated = package(
+        "unrelated.zip",
+        b"<idea-plugin><id>demo.unrelated</id></idea-plugin>",
+    )?;
+    let manifest = inspect(&root)?;
+    assert!(manifest.windows.is_empty());
+    let plan = potpourri::bridge::windows::WindowDependencies::resolve(
+        &manifest,
+        vec![unrelated, required.clone()],
+    )?;
+    assert_eq!(plan.paths().collect::<Vec<_>>(), [required.as_path()]);
+    let planned = plan.inspect(&root)?;
+    assert_eq!(planned.windows.len(), 1);
+    assert_eq!(planned.windows[0].id, "Available");
+    assert_eq!(
+        planned.provides,
+        ["plugin:demo.root".to_owned(), "module:available".to_owned()].into()
+    );
+    Ok(())
+}
+
+#[test]
 fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow::Result<()> {
     use potpourri::bridge::windows::WindowDependencies;
     let dir = tempfile::tempdir()?;
