@@ -10,6 +10,10 @@ import tempfile
 import time
 
 jzedi, potpourri, worker, lab, inventory, java_home, yaml, host, key_promoter, plantuml, checkstyle = map(Path, sys.argv[1:])
+build = os.environ.get('POTPOURRI_PERF_BUILD', '33')
+if not re.fullmatch(r'[0-9]+', build):
+    raise ValueError('POTPOURRI_PERF_BUILD must be a build number')
+
 
 
 def wait_for_pid(directory, kind, process):
@@ -48,7 +52,7 @@ def measure_heap(run, coordination, processes):
                 total = re.search(r"^1STHEAPTOTAL[^:\n]*:\s+([0-9]+)", raw, re.M)
                 used = re.search(r"^1STHEAPINUSE[^:\n]*:\s+([0-9]+)", raw, re.M)
                 if total and used:
-                    diagnostics = lab / f'build33-native-{run}-{kind}.txt'
+                    diagnostics = lab / f'build{build}-native-{run}-{kind}.txt'
                     diagnostics.write_text('\n'.join(line for line in raw.splitlines() if 'MEMUSER' in line) + '\n')
                     print(json.dumps({"run": run, "heap": kind, "committed_bytes": int(total[1]),
                                       "used_bytes": int(used[1])}), flush=True)

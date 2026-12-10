@@ -82,3 +82,20 @@ javac --release 17 -cp "$HOST_JAR" -d "$PROBE_CLASSES" "$BENCH/MeasuredWindowPoo
 jar cf "$PROBE_JAR" -C "$PROBE_CLASSES" .
 python3 -B "$BENCH/close-cycle.py" "$PWD" "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$PROBE_JAR"
 ```
+
+## Rejeu des cinq plugins sur le build 36
+
+Le même banc lance Jzedi `8107388698` sur trois profils vierges. Les cinq workers isolés utilisent le JAR extrait du ZIP build 36, produit par PotPourri `900e39a`. Les cinq scénarios terminent. Le profil de mesure garde les mêmes fenêtres et runtime que le build 33.
+
+| Plugins actifs | RSS médian cumulé | Somme médiane des empreintes physiques | Valeurs extrêmes de la somme physique |
+|---|---:|---:|---:|
+| 0 | 284,69 Mio | 172,7 Mio | 43,8–173,4 Mio |
+| 1 | 450,35 Mio | 273,6 Mio | 272,6–275,7 Mio |
+| 2 | 520,98 Mio | 361,8 Mio | 361,7–362,5 Mio |
+| 3 | 591,67 Mio | 403,9 Mio | 403,3–404,3 Mio |
+| 4 | 668,45 Mio | 453,9 Mio | 453,1–454,8 Mio |
+| 5 | 655,29 Mio | 508,2 Mio | 508,0–510,2 Mio |
+
+Les [empreintes par processus](empreintes-services-build36.csv), le [tas OpenJ9](heap-build36.csv) et les [compteurs du runtime](native-build36.csv) conservent les trois passages. À cinq plugins, la somme physique médiane passe de 509,1 à 508,2 Mio. Les RSS cumulés des trois passages build 36 sont de 640,50, 758,80 et 655,29 Mio. Les cinq JVM sont pilotées par le banc. La mesure de dix plugins hétérogènes et des JVM gérées par l’interface de Jzedi reste ouverte.
+
+Pour nommer les relevés OpenJ9 sans remplacer les fichiers du build 33, préfixer la commande de mesure ci-dessus par `POTPOURRI_PERF_BUILD=36` et fournir le binaire et le JAR du build 36.
