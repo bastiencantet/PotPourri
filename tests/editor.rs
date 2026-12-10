@@ -299,8 +299,12 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
                 <reference ref="fixture.item"/>
                 <separator/>
                 <group text="Nested"><action class="ToolbarWindow$Item" text="Anonymous"/></group>
+                <reference ref="fixture.unused"/>
             </group>
             <action id="fixture.item" class="ToolbarWindow$Item" icon="/icons/test.png" text="Declared" description="Details"/>
+            <action id="fixture.after" class="ToolbarWindow$Item"><add-to-group group-id="fixture.group" anchor="after" relative-to-action="fixture.item"/></action>
+            <action id="fixture.leading" class="ToolbarWindow$Item"><add-to-group group-id="fixture.group" anchor="first"/></action>
+            <action id="fixture.final" class="ToolbarWindow$Item"><add-to-group group-id="fixture.group" anchor="last"/></action>
             <action id="fixture.unused" class="MissingClass"/>
             <group id="fixture.loop"><reference ref="fixture.loop"/></group>
         </actions><extensions defaultExtensionNs="com.intellij"><toolWindow id="Tools" factoryClass="ToolbarWindow"/></extensions></idea-plugin>"#,
@@ -320,18 +324,21 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
             Control::Tab("Tools".into()),
             Control::Label("Ready".into()),
             Control::Separator,
-            button(0, "More", true)
+            button(0, "More", true),
+            button(1, "Run group", true),
         ]
     );
     session.click(0)?;
-    assert_eq!(session.controls.len(), 5);
+    assert_eq!(session.controls.len(), 6);
     assert_eq!(session.controls[4], button(1, "Run child", true));
     session.click(1)?;
     assert_eq!(session.controls[1], Control::Label("Fixture child".into()));
     assert_eq!(session.controls[4], button(1, "Run child", false));
     assert!(session.click(1).is_err());
     session.click(0)?;
-    assert_eq!(session.controls.len(), 4);
+    assert_eq!(session.controls.len(), 5);
+    session.click(1)?;
+    assert_eq!(session.controls[1], Control::Label("Group ran".into()));
     Ok(())
 }
 

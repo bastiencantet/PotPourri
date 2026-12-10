@@ -3,6 +3,7 @@ import com.intellij.execution.services.ServiceViewContributor;
 import com.intellij.execution.services.ServiceViewDescriptor;
 import com.intellij.execution.services.SimpleServiceViewDescriptor;
 import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
@@ -36,7 +37,7 @@ public class ServiceAddTest {
     private static void checkActionContributor() {
         var add = new AddFixtureAction();
         var actions = new DefaultActionGroup(add);
-        var children = actions.getChildren(null);
+        var children = actions.getChildren(ActionManager.getInstance());
         check(children.length == 1 && children[0] == add, "Add action remains a regular group child");
         ServiceViewAddActionContributor owner = (ServiceViewAddActionContributor) children[0];
         check(owner.getContributorClass() == FixtureContributor.class, "Add action advertises the owning contributor");

@@ -48,6 +48,9 @@ public class WindowPlatform {
             var manager = VirtualFileManager.getInstance();
             var file = manager.findFileByNioPath(path);
             assert file == manager.findFileByNioPath(path.resolveSibling(".").resolve(path.getFileName()));
+            assert manager.findFileByUrl(file.getUrl()) == file;
+            assert manager.findFileByUrl(path.toUri().toString()) == file;
+            assert manager.findFileByUrl("file://remote" + path) == null;
             assert file.isValid() && !file.isWritable();
             Files.writeString(path, "example");
             try (var stream = file.getInputStream()) {

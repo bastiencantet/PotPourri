@@ -104,11 +104,24 @@ def exercise(worker, initial, scratch, require_context):
     controls = await_rows(worker, controls, "nested Kubernetes service", has_loaded_branch)
     print("The Kubernetes branch was populated without clicking Refresh", flush=True)
     if require_context:
-        await_rows(
-            worker, controls, "fixture context replacing the placeholder",
-            lambda controls: any(kind in (13, 14) and depth == 1 and CONTEXT in label
-                                 for kind, _, depth, label in controls),
-        )
+        def has_context(controls):
+            return any(kind in (13, 14) and depth == 1 and CONTEXT in label
+                       for kind, _, depth, label in controls)
+
+        if not has_context(controls):
+            placeholder = next(index for kind, index, depth, label in controls
+                               if (kind, depth, label) == (13, 1, "Kubernetes"))
+            controls = rows(send(worker, placeholder + 512))
+            menu = next((index for kind, index, _, label in controls
+                         if kind == 5 and label == "Add Clusters"), None)
+            if menu is not None:
+                controls = rows(send(worker, menu))
+            add_context = next((index for kind, index, _, label in controls
+                                if kind == 5 and label.rstrip("… .") == "From Default Directory"), None)
+            if add_context is None:
+                raise RuntimeError(f"Missing enabled From Default Directory action: {controls}")
+            controls = rows(send(worker, add_context))
+        await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
     if send(worker, -2) != b"":
         raise RuntimeError("Session did not close cleanly")

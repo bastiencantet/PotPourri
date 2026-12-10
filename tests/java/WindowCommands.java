@@ -4,6 +4,8 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.util.Key;
 import com.intellij.platform.ide.progress.TasksKt;
 import com.intellij.platform.util.progress.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import kotlin.coroutines.EmptyCoroutineContext;
@@ -36,6 +38,31 @@ public class WindowCommands {
             return TasksKt.withBackgroundProgress(null, "outer", task, continuation);
         });
         assert result.equals("finished");
+        var visited = new ArrayList<Integer>();
+        BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, continuation) -> {
+            try (var handle = (SequentialProgressReporterHandle) ContextKt.internalCurrentStepAsSequential(100, continuation)) {
+                var reporter = handle.getReporter();
+                for (int end : new int[]{33, 66, 100}) {
+                    Function2<CoroutineScope, kotlin.coroutines.Continuation<Object>, Object> step = (nested, ignored) -> {
+                        assert ContextKt.getProgressReporter(nested).getTitle().equals("Step " + end);
+                        visited.add(end);
+                        return kotlin.Unit.INSTANCE;
+                    };
+                    assert reporter.nextStep(end, "Step " + end, step, continuation) == kotlin.Unit.INSTANCE;
+                }
+            }
+            return kotlin.Unit.INSTANCE;
+        });
+        assert visited.equals(List.of(33, 66, 100));
+        visited.clear();
+        BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, continuation) -> {
+            Function2<Integer, kotlin.coroutines.Continuation<? super kotlin.Unit>, Object> collect = (value, next) -> {
+                visited.add(value);
+                return DelayKt.delay(5, next);
+            };
+            return StepsKt.forEachWithProgress(List.of(1, 2, 3), collect, continuation);
+        });
+        assert visited.equals(List.of(1, 2, 3));
         var done = new CountDownLatch(1);
         var starts = new AtomicInteger();
         var out = new StringBuilder();

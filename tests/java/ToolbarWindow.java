@@ -5,6 +5,7 @@ import com.intellij.ui.content.ContentFactory;
 import com.intellij.ui.AnActionButton;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.Key;
 import javax.swing.*;
 
 public final class ToolbarWindow implements ToolWindowFactory {
@@ -23,17 +24,21 @@ public final class ToolbarWindow implements ToolWindowFactory {
     @Override public void init(ToolWindow window) {
         var actions = ActionManager.getInstance();
         var owner = com.intellij.openapi.extensions.PluginId.getId("test.toolbar");
-        if (actions.getPluginActions(owner).length != 4 || Item.constructed != 0)
+        if (actions.getPluginActions(owner).length != 7 || Item.constructed != 0)
             throw new AssertionError("Unexpected action construction during indexing");
         var group = (ActionGroup) actions.getAction("fixture.group");
         var items = group.getChildren(null);
-        if (items.length != 3 || !(items[1] instanceof Separator) || !(items[2] instanceof ActionGroup)
-                || Item.constructed != 2 || items[0] != actions.getAction("fixture.item")
-                || !"fixture.item".equals(actions.getId(items[0]))
-                || !"Declared".equals(items[0].getTemplatePresentation().getText())
-                || !"Details".equals(items[0].getTemplatePresentation().getDescription()))
+        if (items.length != 7 || !(items[3] instanceof Separator) || !(items[4] instanceof ActionGroup)
+                || Item.constructed != 5 || items[1] != actions.getAction("fixture.item")
+                || !"fixture.leading".equals(actions.getId(items[0]))
+                || !"fixture.after".equals(actions.getId(items[2]))
+                || items[5].getTemplatePresentation().isEnabled()
+                || !items[5].getTemplatePresentation().getText().contains("MissingClass")
+                || !"fixture.final".equals(actions.getId(items[6]))
+                || !"Declared".equals(items[1].getTemplatePresentation().getText())
+                || !"Details".equals(items[1].getTemplatePresentation().getDescription()))
             throw new AssertionError("Invalid descriptor action group");
-        var icon = items[0].getTemplatePresentation().getIcon();
+        var icon = items[1].getTemplatePresentation().getIcon();
         if (icon == null || icon.getIconWidth() != 1
                 || com.intellij.openapi.util.IconLoader.findIcon("../icons/test.png", getClass()) != null
                 || com.intellij.openapi.util.IconLoader.findIcon("/icons/missing.png", getClass()) != null)
@@ -65,6 +70,17 @@ public final class ToolbarWindow implements ToolWindowFactory {
     }
 
     @Override public void createToolWindowContent(Project project, ToolWindow window) {
+        var cloneKey = Key.<String>create("fixture.presentation.clone");
+        var template = new Presentation();
+        template.setText("Original");
+        template.setPerformGroup(true);
+        template.putClientProperty(cloneKey, "value");
+        var copy = template.clone();
+        copy.setText("Copy");
+        copy.putClientProperty(cloneKey, null);
+        if (!"Original".equals(template.getText()) || !"value".equals(template.getClientProperty(cloneKey))
+                || !copy.isPerformGroup() || copy.getClientProperty(cloneKey) != null)
+            throw new AssertionError("Presentation clone changed the template");
         var stack = new JPanel(new org.jdesktop.swingx.VerticalLayout(3));
         var first = new JLabel("First");
         first.setPreferredSize(new java.awt.Dimension(25, 10));
@@ -130,6 +146,17 @@ public final class ToolbarWindow implements ToolWindowFactory {
         root.addAction(group).setAsSecondary(true);
         if (root.isPrimary(group)) throw new AssertionError("Lost secondary action flag");
         root.setAsPrimary(group, true);
+        root.add(new ActionGroup("Run group", true) {
+            @Override public void update(AnActionEvent event) {
+                event.getPresentation().setPerformGroup(true);
+            }
+            @Override public AnAction[] getChildren(AnActionEvent event) {
+                throw new AssertionError("Performable group was expanded");
+            }
+            @Override public void actionPerformed(AnActionEvent event) {
+                label.setText("Group ran");
+            }
+        });
         var toolbar = ActionManager.getInstance().createActionToolbar("Fixture", root, true);
         var impl = (com.intellij.openapi.actionSystem.impl.ActionToolbarImpl) toolbar;
         impl.setBorder(new com.intellij.util.ui.JBEmptyBorder(1, 2, 3, 4));
