@@ -11,6 +11,7 @@ import time
 
 jzedi, potpourri, worker, lab, inventory, java_home, yaml, host, key_promoter, plantuml, checkstyle = map(Path, sys.argv[1:])
 build = os.environ.get('POTPOURRI_PERF_BUILD', '33')
+dart_archive = os.environ.get('POTPOURRI_PERF_DART_ARCHIVE')
 if not re.fullmatch(r'[0-9]+', build):
     raise ValueError('POTPOURRI_PERF_BUILD must be a build number')
 
@@ -42,7 +43,7 @@ def measure(label, pids):
                       'sum_physical_mib': round(sum(x['physical_mib'] for x in points.values()), 2)}), flush=True)
 
 def measure_heap(run, coordination, processes):
-    for kind in ("docker", "kubernetes", "key-promoter", "plantuml", "checkstyle"):
+    for kind in (kind for kind in processes if kind != "jzedi"):
         dump = Path((coordination / (kind + "-heap")).read_text())
         os.kill(processes[kind], signal.SIGQUIT)
         deadline = time.monotonic() + 6
@@ -131,14 +132,24 @@ for run in range(1, 4):
                 tasks.append(check)
                 pids['checkstyle'] = wait_for_pid(scratch, 'checkstyle', check)
                 measure(f'{run}/5', pids)
+                measured = [docker, kube, key, plant, check]
+                if dart_archive:
+                    with (scratch / 'dart.log').open('wb') as dart_log:
+                        dart = subprocess.Popen([sys.executable, '-B', worker, 'dart', potpourri, scratch,
+                            dart_archive, inventory, host, lab / 'lab/runtime', java_home],
+                            stdout=dart_log, stderr=dart_log, start_new_session=True)
+                    tasks.append(dart)
+                    measured.append(dart)
+                    pids['dart'] = wait_for_pid(scratch, 'dart', dart)
+                    measure(f'{run}/6', pids)
                 measure_heap(run, scratch, pids)
                 (scratch / 'release').touch()
-                for process in (docker, kube, key, plant, check):
+                for process in measured:
                     if process.wait(timeout=12):
                         raise RuntimeError('A measured plugin replay failed after the checkpoint')
             except BaseException:
-                for name in ('ide.log', 'docker.log', 'kube.log', 'key.log', 'plantuml.log', 'checkstyle.log'):
-                    print(name, (scratch / name).read_text(errors='replace')[-2200:], file=sys.stderr)
+                for diagnostic in sorted(scratch.glob('*.log')):
+                    print(diagnostic.name, diagnostic.read_text(errors='replace')[-2200:], file=sys.stderr)
                 raise
             finally:
                 (scratch / 'release').touch(exist_ok=True)

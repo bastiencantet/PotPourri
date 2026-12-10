@@ -99,3 +99,21 @@ Le même banc lance Jzedi `8107388698` sur trois profils vierges. Les cinq worke
 Les [empreintes par processus](empreintes-services-build36.csv), le [tas OpenJ9](heap-build36.csv) et les [compteurs du runtime](native-build36.csv) conservent les trois passages. À cinq plugins, la somme physique médiane passe de 509,1 à 508,2 Mio. Les RSS cumulés des trois passages build 36 sont de 640,50, 758,80 et 655,29 Mio. Les cinq JVM sont pilotées par le banc. La mesure de dix plugins hétérogènes et des JVM gérées par l’interface de Jzedi reste ouverte.
 
 Pour nommer les relevés OpenJ9 sans remplacer les fichiers du build 33, préfixer la commande de mesure ci-dessus par `POTPOURRI_PERF_BUILD=36` et fournir le binaire et le JAR du build 36.
+
+## Six plugins actifs avec le build 37
+
+Le banc ajoute Dart Analysis après l’ouverture des cinq autres fenêtres, puis attend que la bascule **Group by Severity** ait été désactivée. Les trois profils vierges lancent l’exécutable de développement de Jzedi issu de `13f9a507ea`. Le pont Java des six workers est extrait du paquet build 37 et provient de PotPourri `6716647`. Les six scénarios terminent leurs vérifications après le relevé.
+
+| Plugins actifs | RSS médian cumulé | Somme médiane des empreintes physiques | Valeurs extrêmes de la somme physique |
+|---|---:|---:|---:|
+| 0 | 271,25 Mio | 172,9 Mio | 42,1–173,3 Mio |
+| 1 | 449,99 Mio | 274,1 Mio | 273,2–276,1 Mio |
+| 2 | 555,18 Mio | 363,0 Mio | 361,7–365,2 Mio |
+| 3 | 615,98 Mio | 404,3 Mio | 403,4–404,9 Mio |
+| 4 | 666,64 Mio | 453,8 Mio | 452,9–454,9 Mio |
+| 5 | 744,72 Mio | 508,9 Mio | 507,8–509,3 Mio |
+| 6 | 797,97 Mio | 545,5 Mio | 545,1–545,7 Mio |
+
+Les [empreintes par processus](empreintes-services-build37.csv) conservent 21 points de mesure. Le [tas OpenJ9](heap-build37.csv) et les [compteurs du runtime](native-build37.csv) conservent 18 échantillons chacun. Les workers sont pilotés par le banc. La mesure de dix plugins hétérogènes et des JVM gérées par l’interface de Jzedi reste ouverte.
+
+Pour activer Dart Analysis, préfixer la commande de mesure par `POTPOURRI_PERF_BUILD=37 POTPOURRI_PERF_DART_ARCHIVE="$DART_ZIP"` et fournir l’exécutable correspondant ainsi que le JAR extrait du build 37.

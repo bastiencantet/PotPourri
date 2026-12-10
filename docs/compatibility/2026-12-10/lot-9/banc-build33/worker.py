@@ -18,7 +18,8 @@ original_command = module["command"]
 marker = {'docker': b'fixture-log-line', 'kubernetes': b'fixture-worker',
           'key-promoter': '☑ Snooze Notifications'.encode(),
           'plantuml': b'Show Border Around Links',
-          'checkstyle': '☐ Display Warnings'.encode()}[kind]
+          'checkstyle': '☐ Display Warnings'.encode(),
+          'dart': '☐ Group by Severity'.encode()}[kind]
 scenario = 'logs' if kind == 'docker' else 'workloads'
 
 
@@ -39,12 +40,16 @@ def measure(worker, *args):
             value = stream.read(size)
             if not self.ready and marker in value:
                 self.ready = True
-                (coordination / kind).write_text(str(worker.pid))
-                deadline = time.monotonic() + 65
-                while not (coordination / 'release').exists():
-                    if time.monotonic() > deadline or worker.poll() is not None:
-                        raise RuntimeError(f'{kind} worker did not stay ready')
-                    time.sleep(0.05)
+                remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
+                try:
+                    (coordination / kind).write_text(str(worker.pid))
+                    deadline = time.monotonic() + 90
+                    while not (coordination / 'release').exists():
+                        if time.monotonic() > deadline or worker.poll() is not None:
+                            raise RuntimeError(f'{kind} worker did not stay ready')
+                        time.sleep(0.05)
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, remaining, interval)
             return value
 
     worker.stdout = Observed()
@@ -60,9 +65,9 @@ args = SimpleNamespace(archive=archive, inventory=inventory, host=host, runtime=
                        yaml=extra[0] if extra else None, disposable_guest_port=None)
 with tempfile.TemporaryDirectory(prefix=f'pp-measure-{kind}-', dir='/private/tmp') as directory:
     directory = Path(directory)
-    if kind in ("key-promoter", "plantuml", "checkstyle"):
+    if kind in ("key-promoter", "plantuml", "checkstyle", "dart"):
         from plugin_window_fixture import stage
-        window_name = {"key-promoter": "Key Promoter X", "plantuml": "PlantUML", "checkstyle": "CheckStyle"}[kind]
+        window_name = {"key-promoter": "Key Promoter X", "plantuml": "PlantUML", "checkstyle": "CheckStyle", "dart": "Dart Analysis"}[kind]
         scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_name)
         env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
         with subprocess.Popen(instrument_command(directory, scratch, java, base), cwd=scratch, env=env,
