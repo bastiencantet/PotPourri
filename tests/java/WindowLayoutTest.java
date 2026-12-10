@@ -57,6 +57,11 @@ public final class WindowLayoutTest implements ToolWindowFactory {
             panel.add(hidden);
             return panel;
         });
+        var model = new com.intellij.util.ui.ListTableModel<>(new com.intellij.util.ui.ColumnInfo<String, String>("Name") {
+            @Override public String valueOf(String item) { return item; }
+        });
+        model.addRow("table payload");
+        var table = new com.intellij.ui.table.TableView<>(model);
         var form = BuilderKt.panel(panel -> {
             Panel.row$default(panel, null, row -> {
                 row.cell(label);
@@ -73,6 +78,7 @@ public final class WindowLayoutTest implements ToolWindowFactory {
                 return Unit.INSTANCE;
             });
             Panel.row$default(panel, null, row -> { row.cell(composite); return Unit.INSTANCE; }, 1, null);
+            Panel.row$default(panel, null, row -> { row.cell(new JScrollPane(table)); return Unit.INSTANCE; }, 1, null);
             return Unit.INSTANCE;
         });
         var results = (JPanel) form.getComponent(1);
@@ -163,9 +169,11 @@ public final class WindowLayoutTest implements ToolWindowFactory {
             .equals(new UnscaledGaps(0, 3, 5, 0));
         SwingUtilities.invokeAndWait(() -> {
             var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
-            assert render(host, -1).equals(List.of("Layout", "Ready", "Run", "Results", "Row first", "Row second", "Composite name rendered value"));
-            assert render(host, 0).equals(List.of("Layout", "Ran", "Run", "Results", "Row first", "Row second", "Composite name rendered value"));
+            assert render(host, -1).equals(List.of("Layout", "Ready", "Run", "Results", "Row first", "Row second", "Composite name rendered value", "Name", "table payload"));
+            assert render(host, 0).equals(List.of("Layout", "Ran", "Run", "Results", "Row first", "Row second", "Composite name rendered value", "Name", "table payload"));
             assert render(host, 2).contains("✓ Row second");
+            assert render(host, 4).contains("✓ table payload");
+            assert com.intellij.ide.util.treeView.FileNameComparator.getInstance().compare("pod-2", "pod-10") < 0;
             checkboxTree();
             optionButton();
         });

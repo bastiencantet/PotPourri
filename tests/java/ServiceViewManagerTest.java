@@ -14,11 +14,30 @@ import org.jetbrains.concurrency.Promise;
 import org.jetbrains.concurrency.Promises;
 
 public final class ServiceViewManagerTest {
+    private static final com.intellij.openapi.actionSystem.DataKey<String> DETAIL =
+        com.intellij.openapi.actionSystem.DataKey.create("fixture.serviceDetail");
+    private static String observedDetail;
+
     public static final class Provider implements ServiceViewContributor<String> {
         @Override public ServiceViewDescriptor getViewDescriptor(Project project) { return () -> () -> "Example"; }
         @Override public List<String> getServices(Project project) { return List.of("item"); }
         @Override public ServiceViewDescriptor getServiceDescriptor(Project project, String value) {
-            return () -> () -> value;
+            return new ServiceViewDescriptor() {
+                public com.intellij.navigation.ItemPresentation getPresentation() { return () -> value; }
+                public void uiDataSnapshot(com.intellij.openapi.actionSystem.DataSink sink) {
+                    sink.set(DETAIL, project.getName() + ":" + value);
+                }
+                public com.intellij.openapi.actionSystem.ActionGroup getToolbarActions() {
+                    return new com.intellij.openapi.actionSystem.DefaultActionGroup(
+                        new com.intellij.openapi.actionSystem.AnAction("Read detail") {
+                            public void update(com.intellij.openapi.actionSystem.AnActionEvent event) {
+                                observedDetail = event.getData(DETAIL);
+                                assert event.getProject() == project;
+                            }
+                            public void actionPerformed(com.intellij.openapi.actionSystem.AnActionEvent event) {}
+                        });
+                }
+            };
         }
     }
 
@@ -42,6 +61,8 @@ public final class ServiceViewManagerTest {
                 host.frame(1, null);
                 assert manager.select("item", Provider.class, true, true).isSucceeded();
                 assert host.isActive() && !second.isActive();
+                host.frame(-3, null);
+                assert "One:item".equals(observedDetail);
                 var isolated = ServiceViewManager.getInstance(other);
                 assert isolated.select("item", Provider.class, true, true).getState() == Promise.State.REJECTED;
             } finally {
