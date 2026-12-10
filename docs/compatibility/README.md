@@ -57,14 +57,14 @@ La commande sans argument relit les versions figées et dépend de leur disponib
 
 | Réponse observée | Nombre |
 |---|---:|
-| Texte différent | 30 |
+| Texte différent | 32 |
 | Sélections seules | 1 |
-| Dialogue annulé | 4 |
+| Dialogue annulé | 7 |
 | Panneau | 1 |
-| Aucun effet observable | 68 |
-| Erreur ou action indisponible | 26 |
+| Aucun effet observable | 72 |
+| Erreur ou action indisponible | 17 |
 
-Au relevé du 10 décembre à 03 h 47, dix déclarations précédemment en erreur ont changé de catégorie. Cinq modifient le texte et cinq ne produisent aucun effet observable. Le presse-papiers de la JVM est vide dans ce relevé.
+Au relevé du 10 décembre à 06 h 27, avec Guava et failureaccess, neuf déclarations précédemment en erreur à 03 h 47 ont changé de catégorie. Deux modifient le texte, trois ouvrent un dialogue annulé et quatre ne produisent aucun effet observable. Le presse-papiers de la JVM est vide dans ce relevé.
 
 Les 130 identifiants correspondent à 128 classes distinctes. Les résultats décrivent les réponses de la passerelle sur cette entrée, sans présumer que toute modification est correcte. Ils ne mesurent ni le rendu dans Jzedi ni la compatibilité des autres plugins.
 

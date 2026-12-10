@@ -59,7 +59,7 @@ Pour comparer les fenêtres dédiées et partagées sur macOS, exécuter `cargo 
 
 Les déclarations IntelliJ `serviceViewContributor` et `remoteServer.type` alimentent une fenêtre Services par archive. Les fournisseurs sont chargés à l’ouverture après consentement. Les groupes se déplient à la demande. Les détails de sélection, les boutons et le rafraîchissement passent par la même session Java. Les enregistrements de serveurs restent en mémoire pendant la session. La passerelle ne récupère aucune connexion depuis un autre IDE.
 
-Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec et Bouncy Castle dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
+Sur macOS, exécuter `script/install-kotlin-mac` pour installer les bibliothèques facultatives Kotlin, Coroutines, SLF4J, Apache Commons Codec, Bouncy Castle, Guava et failureaccess dans le répertoire des runtimes de Jzedi. Le script et la passerelle contrôlent leurs empreintes SHA-256. Pour tester la sélection, la gestion d’un fournisseur absent et la remise à zéro, lancer `cargo test --locked --test services -- --ignored` avec un JDK 17 ou plus récent.
 
 ### Résolution RPC locale
 

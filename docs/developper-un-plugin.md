@@ -157,3 +157,9 @@ Le processus d’action ne lance aucune indexation de projet. `DumbService.isDum
 Le sous-ensemble XML accepte les champs publics et propriétés JavaBeans de type `List<T>` ou `ArrayList<T>` pour les chaînes, nombres simples, booléens, caractères et énumérations. Un objet imbriqué doit avoir le type concret déclaré, le même chargeur de classes que son parent et un constructeur public sans argument pour la restauration. Le XML ne choisit jamais la classe à instancier.
 
 Limites de la passerelle : 2 048 entrées par liste, 4 096 éléments par arbre et 12 niveaux d’objets imbriqués sous la racine. Les graphes cycliques, les dictionnaires et les listes d’objets complexes ne sont pas pris en charge.
+
+### Collections et chaînes Guava
+
+L’installateur macOS ajoute Guava 33.8.0-jre et failureaccess 1.0.3. Les bibliothèques restent facultatives. Si Guava est installé, sa dépendance failureaccess doit être présente. L’installateur et la passerelle contrôlent les deux fichiers avec SHA-256 avant leur utilisation. Relancer l’installateur après une mise à jour si les actions signalent des classes manquantes comme `com.google.common.base.Joiner` ou `com.google.common.collect.ImmutableSet`.
+
+Les versions testées sont disponibles sur Maven Central pour [Guava](https://repo.maven.apache.org/maven2/com/google/guava/guava/33.8.0-jre/) et [failureaccess](https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.3/).
