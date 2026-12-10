@@ -18,3 +18,13 @@ Le JAR extrait du build 39 a démarré le faux proxy et reçu HTTP 403 de l’AP
 script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
   --scenario reconnect-api
 ```
+
+
+## Expiration du démarrage du proxy
+
+Le faux `kubectl` termine une première tentative avec le code 2 et sans annoncer de port. Services affiche l’échec dans la console et le bouton **Connecting…** jusqu’à l’expiration de la tentative. Avec le JAR extrait du build 39, le bouton **Connect Cluster** est revenu après 80,1 secondes. Le banc rétablit ensuite le proxy, puis confirme la connexion, la sélection du namespace et le suivi de l’API jetable dans la même JVM. Chaque tentative provoque un seul appel au faux proxy.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario proxy-timeout
+```

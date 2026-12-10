@@ -86,6 +86,11 @@ static int proxy(int backup) {
     int valid = fscanf(fixture, "%u", &port) == 1 && port > 0 && port <= 65535;
     fclose(fixture);
     if (!valid) return 3;
+    if (!backup && access("deny-proxy", F_OK) == 0) {
+        if (record("failed proxy --port=0\n")) return 3;
+        fputs("fixture-proxy-refused\n", stderr);
+        return 2;
+    }
     if (record(backup ? "backup proxy --port=0\n" : "proxy --port=0\n")) return 3;
     printf("Starting to serve on 127.0.0.1:%u\n", port);
     fflush(stdout);
@@ -428,7 +433,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "two-contexts", "reconnect-api", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -436,6 +441,29 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                         if kind == 5 and label.casefold().startswith("connect")), None)
         if connect is None:
             raise RuntimeError(f"No enabled context connection action: {controls}")
+        if scenario == "proxy-timeout":
+            denied = scratch / "deny-proxy"
+            denied.touch()
+            start = time.monotonic()
+            controls = rows(send(worker, connect))
+            controls = await_rows(worker, controls, "the failed proxy output", lambda current: any(
+                "fixture-proxy-refused" in label for _, _, _, label in current
+            ))
+            if not any(kind == 5 and label == "Connecting…" for kind, _, _, label in controls):
+                raise RuntimeError(f"The cluster did not enter the connecting state: {controls}")
+
+            def retry_button(menu):
+                return next((index for kind, index, _, label in menu
+                             if kind == 5 and label == "Connect Cluster"), None)
+
+            controls = await_rows(worker, controls, "the connection attempt to expire",
+                                  lambda menu: retry_button(menu) is not None, timeout=92)
+            elapsed = time.monotonic() - start
+            if not 70 <= elapsed <= 96:
+                raise RuntimeError(f"The proxy failure expired after {elapsed:.1f}s (expected about 80s)")
+            print(f"The refused proxy attempt expired after {elapsed:.1f}s", flush=True)
+            denied.unlink()
+            connect = retry_button(controls)
         if scenario == "reconnect-api":
             deny = scratch / "deny-api"
             deny.touch()
@@ -844,7 +872,7 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario == "reconnect-api":
+    if args.scenario in ("reconnect-api", "proxy-timeout"):
         (scratch / "allow-plugin-list").touch()
     guest_proof = getattr(args, "guest_delete_proof", None)
     if guest_proof is not None and (args.scenario != "pod-delete" or args.disposable_guest_port is None
@@ -867,7 +895,7 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
+    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
         with ExitStack() as servers:
             def start_server(namespaces, prefix=""):
                 api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
@@ -950,7 +978,8 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
             worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
         ) as worker:
             try:
-                signal.alarm(70 if args.scenario in ("events-reopen", "events-live-table", "reconnect-api") else 40)
+                signal.alarm({"proxy-timeout": 116, "events-reopen": 70, "events-live-table": 70,
+                              "reconnect-api": 70}.get(args.scenario, 40))
                 exercise(worker, initial, scratch, args.scenario, args.disposable_guest_port)
             except Exception as failure:
                 unexpected = scratch / "unexpected-calls"
@@ -963,7 +992,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("two-contexts", "reconnect-api", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
+    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -981,6 +1010,11 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     if api_port is not None:
         expected_calls.add("proxy --port=0")
         allowed_calls.add("get namespace --output=json")
+    if args.scenario == "proxy-timeout":
+        expected_calls.add("failed proxy --port=0")
+        allowed_calls.add("plugin list --name-only=true")
+        if calls.count("failed proxy --port=0") != 1 or calls.count("proxy --port=0") != 1:
+            raise RuntimeError(f"Expected a single refused proxy and a single retry: {calls}")
     if args.scenario == "reconnect-api":
         allowed_calls.add("plugin list --name-only=true")
         if calls.count("proxy --port=0") != 2:
@@ -999,7 +1033,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
     parser.add_argument("--guest-delete-proof",
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--idea-app", type=Path,
