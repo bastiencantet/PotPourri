@@ -4,6 +4,8 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.actionSystem.CommonShortcuts;
+import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.DataKey;
 import com.intellij.openapi.actionSystem.PlatformCoreDataKeys;
@@ -46,8 +48,38 @@ public final class ActionCompatibilityTest {
 
         checkPromoters(candidates, context, toggle, secondary);
         checkToggle(toggle, secondary, state, context, component, icon);
-        javax.swing.SwingUtilities.invokeAndWait(ActionCompatibilityTest::checkWrappedAction);
+        javax.swing.SwingUtilities.invokeAndWait(() -> {
+            checkWrappedAction();
+            checkComponentShortcuts();
+        });
         System.out.println("Action compatibility checks passed");
+    }
+
+    private static void checkComponentShortcuts() {
+        var panel = new JPanel();
+        var input = panel.getInputMap(javax.swing.JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        var shortcut = CommonShortcuts.getNew();
+        var key = ((KeyboardShortcut) shortcut.getShortcuts()[0]).getFirstKeyStroke();
+        var calls = new java.util.ArrayList<String>();
+        var first = new AnAction("First") {
+            @Override public void actionPerformed(AnActionEvent event) { calls.add("First"); }
+        };
+        var second = new AnAction("Second") {
+            @Override public void actionPerformed(AnActionEvent event) { calls.add("Second"); }
+        };
+        Object original = new Object();
+        input.put(key, original);
+        first.registerCustomShortcutSet(shortcut, panel);
+        check(input.get(key) == first && first.getShortcutSet() == shortcut, "Registration installs the shortcut");
+        second.registerCustomShortcutSet(shortcut, panel);
+        first.unregisterCustomShortcutSet(panel);
+        check(input.get(key) == second, "Removing a hidden shortcut preserves the active binding");
+        panel.getActionMap().get(input.get(key)).actionPerformed(
+                new java.awt.event.ActionEvent(panel, java.awt.event.ActionEvent.ACTION_PERFORMED, "key"));
+        check(calls.equals(List.of("Second")), "The active shortcut dispatches its action");
+        second.unregisterCustomShortcutSet(panel);
+        check(input.get(key) == original && panel.getActionMap().get(second) == null,
+                "Unregistering restores the previous Swing binding");
     }
 
     private static void checkWrappedAction() {
