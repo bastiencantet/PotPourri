@@ -1,6 +1,63 @@
 # Jzedi et PotPourri · feuille de route des plugins IntelliJ
 
-## Priorités après le lot 5
+## Plan de livraison du 10 décembre 2026
+
+**Prochaine démonstration attendue** — Installer depuis le Marketplace une archive Docker intacte sur un Mac de test, configurer un serveur, voir ses conteneurs, ouvrir les journaux, se déconnecter et rouvrir Jzedi. Répéter avec le plugin Kubernetes sur un cluster jetable. Les clients natifs de Jzedi servent de comparaison. Seuls les appels et les écrans produits par le plugin comptent pour sa compatibilité.
+
+**Deux objectifs distincts.** Pour livrer la première version stable de la passerelle, les deux parcours ci-dessus, le cycle de vie du store et tous les scénarios annoncés comme pris en charge doivent passer sur le paquet distribué. Pour terminer la campagne des 100 plugins, chaque version doit ensuite avoir un bilan par fonctionnalité et des preuves consultables. Un bilan complet peut encore contenir des incompatibilités. La cible de compatibilité intégrale reste ouverte tant qu’une fonctionnalité requise échoue, reste partielle ou n’a pas pu être essayée.
+
+### Tableau de bord
+
+| Mesure | Dernière preuve | Condition de clôture |
+|---|---|---|
+| Distributions | [WebStorm 253](compatibility/2026-12-10/lot-6/webstorm-253.csv), 743 JAR, 98 des 102 classes recherchées localisées | Inventaire et visibilité vérifiés sur les builds IDEA et WebStorm visés, écarts par produit publiés |
+| Runtime | 14 JAR au catalogue. Deux chargeurs testés avec la même version de Jackson | Résolution avant exécution, conflits, mise à jour et retrait validés sur deux versions distinctes |
+| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-6/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-6/windows.csv). Aucun des deux parcours complet | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
+| Marketplace | [100 versions suivies](compatibility/2026-12-10/suivi-100.csv), 39 avec essai Java lors du relevé initial | 100 bilans documentés. Publier séparément le nombre de plugins complets, partiels, bloqués et non testés |
+| IDE distribué | Compilation locale 0.1.19, essais en environnement isolé | Installation propre, mise à jour depuis la version précédente et retour arrière sur le paquet signé |
+
+### Travail immédiat en parallèle
+
+| Responsable technique | Travail à prendre | Première preuve à joindre |
+|---|---|---|
+| Runtime Rust et Java | Examiner JNA, ses bibliothèques natives, leur architecture, les droits nécessaires et le comportement si elles sont indisponibles | Une opération locale bénigne sur chaque architecture annoncée, un refus explicite et un déchargement propre. Puis rejouer Connect sur un moteur jetable |
+| Interface GPUI et Swing | Relier NamedConfigurable, ShowSettingsUtil, notifications et progression à une vraie fenêtre de réglages | Edit Configuration ouvre le formulaire. Annuler laisse l’état intact. Appliquer survit à la réouverture |
+| Modèle de projet | Relier le fournisseur YAML au document actif, à ses modifications et à la sélection dans Services | Comparer un manifeste à une ressource fictive, corriger une erreur, annuler puis vérifier les plages de texte |
+| Hôte de fenêtres | Acheminer les événements vers GPUI dès leur arrivée, sans dépendre d’un clic Refresh | Deux projets simultanés, branche dépliée conservée, erreur visible une seule fois, aucune commande rejouée |
+| Banc de tests | Construire les contextes et les résultats attendus du [registre des actions](compatibility/2026-12-10/suivi-actions.csv) | Pour chaque classe, conserver l’essai sur texte, ajouter un cas activé et un cas désactivé avec leur preuve |
+
+Les 20 erreurs techniques couvrent quatre appels au PSI YAML, quatre à CounterUsagesCollector, deux à ShowSettingsUtil et dix autres signatures. Vérifier si les appels statistiques sont facultatifs sans envoyer de télémétrie. Pour les 94 refus de sélection, fournir selon l’action un répertoire, un éditeur, un serveur, un conteneur ou une ressource du cluster. Pour les neuf retours sans effet sur le texte, observer aussi l’arbre, les filtres, les dialogues, les événements et les requêtes. Un changement de diagnostic ne clôt aucune ligne.
+
+### Ordre des lots jusqu’à la livraison
+
+Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avancer en parallèle avec eux. Le détail de ces quatre lots suit ce tableau. Les numéros indiquent l’ordre des validations, sans imposer que les équipes s’attendent pour commencer.
+
+| Lot | Dépend de | À livrer et à démontrer |
+|---|---|---|
+| 10 · Cycle de vie complet | 6–9 | Installer, mettre à jour, désactiver, réactiver et supprimer une extension avec dépendance obligatoire et optionnelle. Vérifier deux projets et deux versions incompatibles, les permissions après mise à jour, la libération des chargeurs et la reprise après arrêt brutal. |
+| 11 · Services Docker | 7, 8, 10 | Via le plugin, ajouter et modifier une configuration, connecter, lister images et conteneurs, lire détails et logs, filtrer, démarrer puis arrêter une ressource créée pour le test. Tester moteur indisponible, annulation et reconnexion. Comparer l’état réel avec l’écran, nettoyer la ressource. |
+| 12 · Services Kubernetes | 7, 8, 10 | Via le plugin, choisir un contexte et un namespace, déplier les charges de travail, lire les logs, comparer le YAML et suivre les événements. Sur cluster jetable, créer, modifier puis supprimer uniquement la ressource de test. Vérifier refus, délai dépassé et absence de fuite entre contextes. |
+| 13 · API transversales | 6–8 | Services application/projet/module, stockage de réglages, fichiers virtuels, index et références, inspections et correctifs, complétion, modèles, refactorings, commandes avec annulation, VCS, exécution et débogage. Pour chaque famille, vérifier un plugin témoin et un cas indépendant, puis désactivation à chaud. |
+| 14 · Extensions spécialisées | 10, 13 | Tester thèmes et langues, actions d’éditeur, outils de projet, plugins de langage et frameworks, puis intégrations distantes, vues web et composants natifs. Rapporter séparément les prérequis de compte, licence, OS ou service externe. Tester hors ligne et après reconnexion quand applicable. |
+| 15 · Campagne complète | 10–14 | Rejouer les 100 versions figées et leurs parcours documentés. Conserver un deuxième classement actualisé séparé. Pour toute nouvelle erreur commune, ajouter un test minimal au pont puis rejouer les plugins concernés et les témoins Zed. |
+| 16 · Version candidate | 9–12 et périmètre revendiqué des lots 13–15 | Exécuter les contrôles de livraison ci-dessous sur l’application empaquetée. Bloquer la diffusion en cas de perte de données, mélange des projets, plantage reproductible ou régression d’une capacité annoncée. |
+| 17 · Stable et maintenance | 16 | Distribuer l’application, les empreintes, les notes de version, la matrice et la procédure de retour arrière. Vérifier l’installation depuis le canal public. À chaque mise à jour de Zed, du JDK, du pont ou d’un plugin, recalculer les écarts et rejouer les scénarios affectés avant promotion. |
+
+### Comment terminer la campagne des 100
+
+Le registre conserve les motifs du classement initial. Les 57 archives avec déclarations se répartissent en 39 essayées et 18 sans essai Java lors du premier passage. Pour les 19 sans entrée reconnue, commencer par les modules et points d’extension déclaratifs. Pour les 16 hors budget, mesurer la lecture en flux et les plafonds avant toute augmentation. Traiter séparément le thème, l’erreur de lecture et la longueur incohérente. Les cinq entrées écartées par le filtre tarifaire restent visibles, avec essais seulement quand l’accès nécessaire est disponible.
+
+Chaque ligne du suivi contient la prochaine vérification. Pour la clôturer, reporter la version de Jzedi et du pont, le build de référence, l’environnement, les fonctionnalités attendues, le résultat et un lien vers un rapport reproductible. Joindre un test ou une capture pour chaque résultat visible. Garder les anciennes preuves quand une version change. Un plugin ne devient complet qu’après validation de toutes les fonctions recensées, y compris les échecs attendus et la réouverture. Un refus justifié clôt l’analyse de la limite et reste compté parmi les blocages.
+
+### Contrôles de livraison dans Jzedi
+
+- **Intégrité de l’éditeur.** Tester édition concurrente, plusieurs fichiers, UTF-16, annulation et rétablissement, fermeture pendant une tâche et récupération après arrêt du worker. Refuser une modification calculée sur une ancienne révision.
+- **Rendu et interactions.** Comparer captures de référence et écran Jzedi en clair et sombre, petite et grande fenêtre, clavier seul et souris. Vérifier focus, défilement, infobulles, menus, dialogues, messages d’erreur et accessibilité.
+- **Coût réel.** Sur le même Mac et le même projet, relever démarrage, temps jusqu’à interaction, latence, mémoire physique cumulée et résiduelle, CPU au repos et disque. Mesurer aussi Jzedi sans plugin Java. Publier les écarts et fixer les budgets sur ces mesures avant la première candidate. Aucune JVM de plugin au repos avant la première utilisation.
+- **Distribution.** Vérifier les droits de redistribution, les licences et notices, les empreintes, la signature et la notarisation du paquet macOS. Tester téléchargement interrompu, paquet invalide, installation hors ligne avec cache, migration des réglages et retour à la version précédente sans perte.
+- **Suivi.** Conserver ensemble build, révision du pont, catalogue, rapports, captures et problèmes ouverts. Les contrôles natifs Docker et Kubernetes ainsi que ceux des extensions Zed restent distincts des résultats IntelliJ.
+
+## Détail technique des lots 6 à 9
 
 **Objectif** — Recenser tout ce qu’une version précise d’IntelliJ IDEA ou de WebStorm met à disposition des plugins. Pour chaque dépendance, savoir qui la fournit, dans quelle version, comment la charger et comment vérifier son comportement. Jzedi doit pouvoir expliquer avant installation ce qui fonctionnera, ce qui manque et ce qui reste à tester.
 

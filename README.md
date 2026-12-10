@@ -2,6 +2,8 @@
 
 PotPourri est une bibliothèque Rust pour les éditeurs qui veulent lire des extensions IntelliJ. Extraite de [Jzedi](https://github.com/bastiencantet/Jzedi), elle se construit et se teste sans Zed ni GPUI. Elle ne contient pas la plateforme IntelliJ complète.
 
+[Feuille de route jusqu’à la version stable et suivi des 100 plugins](docs/roadmap-plugins.md)
+
 ## Ce qui fonctionne
 
 - Examiner les descripteurs et bibliothèques d’un ZIP ou JAR sans lancer Java.
