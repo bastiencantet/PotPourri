@@ -151,3 +151,9 @@ Dans une demande de confirmation, les boutons Swing sont signalés par la mentio
 `PsiUtilBase.getLanguageInEditor(editor, project)` utilise l’extension du nom du fichier PSI courant. Les extensions inconnues sont traitées comme du texte brut. Un document modifié sans validation PSI peut renvoyer une valeur nulle. `LanguageCommenters.INSTANCE.forLanguage(language)` fournit les délimiteurs connus, sans détection des langages injectés.
 
 Le processus d’action ne lance aucune indexation de projet. `DumbService.isDumb(project)` renvoie donc faux. Ce résultat ne garantit ni index de symboles ni résolution sémantique.
+
+### Listes et objets de configuration
+
+Le sous-ensemble XML accepte les champs publics et propriétés JavaBeans de type `List<T>` ou `ArrayList<T>` pour les chaînes, nombres simples, booléens, caractères et énumérations. Un objet imbriqué doit avoir le type concret déclaré, le même chargeur de classes que son parent et un constructeur public sans argument pour la restauration. Le XML ne choisit jamais la classe à instancier.
+
+Limites de la passerelle : 2 048 entrées par liste, 4 096 éléments par arbre et 12 niveaux d’objets imbriqués sous la racine. Les graphes cycliques, les dictionnaires et les listes d’objets complexes ne sont pas pris en charge.
