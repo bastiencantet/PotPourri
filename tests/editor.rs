@@ -236,3 +236,16 @@ fn restores_reversed_carets_without_editing_text() -> Result<()> {
     assert_eq!(edit.primary, 0);
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an IntelliJ form layout and checks the rendered rows"]
+fn renders_designer_grid_with_named_colors() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("DesignerPreview")?;
+    let panel = Plugin::load(Some(archive.path()))?.run(0, Snapshot::new("test", "f", "", 0)?)?;
+    assert_eq!(panel.title, "Designer");
+    assert!(
+        matches!(panel.rows.as_slice(), [Row::Label(title),Row::Label(detail)] if title=="Options" && detail=="Details")
+    );
+    Ok(())
+}

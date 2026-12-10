@@ -69,3 +69,9 @@ Cette adaptation concerne les fenêtres interactives. Elle ne reproduit ni la g�
 La liste fournie par `CaretModel.getCaretsAndSelections()` peut être réordonnée. Utiliser `setCaretsAndSelections` pour restaurer les positions et les bornes en une opération. Le test [RestoreCarets](../tests/java/RestoreCarets.java) vérifie une sélection inversée, un emoji et le refus d’une position invalide sans remplacement partiel.
 
 Un changement limité aux sélections demande aussi le mode édition. Jzedi peut alors déplacer les curseurs sans modifier le texte ni démarrer de transaction de texte. Les positions visuelles correspondent aux positions logiques de la copie. Le modèle ne simule ni les plis, ni les retours à la ligne visuels, ni la largeur des tabulations. Le presse-papiers système reste intact.
+
+## Composants générés par le concepteur de formulaires
+
+Le [test DesignerPreview](../tests/java/DesignerPreview.java) construit un panneau Swing avec `GridLayoutManager`, `GridConstraints`, un espaceur et deux libellés. La passerelle traduit les coordonnées, les portées de cellules, les marges, le remplissage et l’ancrage vers `GridBagLayout`. Les dimensions identiques sont approximées par les poids des lignes et colonnes. L’alignement des grilles imbriquées sur leur parent reste indisponible.
+
+`JBColor` résout les couleurs nommées de Swing et les variantes claires ou sombres lors de la construction. Le processus Java utilise la palette Swing locale. Les panneaux de lecture de Jzedi reçoivent les lignes de contenu, sans coordonnées ni couleurs personnalisées. Un formulaire chargé par la JVM peut donc encore demander des interactions non disponibles dans le client.
