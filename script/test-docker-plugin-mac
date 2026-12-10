@@ -117,12 +117,17 @@ class GuestEngine(Engine):
 
     def dispatch(self):
         path = re.sub(r"^/v[0-9.]+/", "/", self.path.split("?", 1)[0]).lstrip("/")
-        if self.command == "POST" and (self.server.operation is None
-                or not re.fullmatch(rf"containers/[0-9a-f]{{64}}/{self.server.operation}", path)
-                or self.headers.get("Content-Length", "0") != "0"
-                or "Transfer-Encoding" in self.headers):
-            self.send_error(403)
-            return
+        if self.command in ("POST", "DELETE"):
+            operation = self.server.operation
+            suffix = "" if operation == "delete" else f"/{operation}"
+            method = "DELETE" if operation == "delete" else "POST"
+            if (operation is None or self.command != method
+                    or not re.fullmatch(rf"containers/[0-9a-f]{{64}}{suffix}", path)
+                    or self.headers.get("Content-Length", "0") != "0"
+                    or "Transfer-Encoding" in self.headers):
+                self.server.failed_requests.add(f"{self.command} {path}")
+                self.send_error(403)
+                return
         connection = http.client.HTTPConnection("127.0.0.1", self.server.guest_port, timeout=5)
         try:
             connection.request(self.command, self.path)
@@ -147,11 +152,12 @@ class GuestEngine(Engine):
         if self.command == "GET":
             self.wfile.write(body)
         requests = self.server.requests if 200 <= response.status < 300 else self.server.failed_requests
-        requests.add(f"POST {path}" if self.command == "POST" else path)
+        requests.add(f"{self.command} {path}" if self.command in ("POST", "DELETE") else path)
 
     do_GET = dispatch
     do_HEAD = dispatch
     do_POST = dispatch
+    do_DELETE = dispatch
 
 
 class FixtureSocketServer(socketserver.ThreadingUnixStreamServer):
@@ -269,13 +275,31 @@ def exercise(worker, initial, scenario, engine):
                         lambda current: listed(current, "fixture-app") and listed(current, "fixture-stopped"), poll)
         print("Stopped Containers hid and restored only the stopped container", flush=True)
 
-    if scenario in ("details", "logs", "logs-only", "followed-logs", "stop", "start"):
+    if scenario in ("details", "logs", "logs-only", "followed-logs", "stop", "start", "delete"):
         rows = press(rows, kind, "fixture-app", select=True)
-        if scenario in ("start", "stop"):
+        if scenario in ("start", "stop", "delete"):
             action = f"{scenario.title()} Container"
-            rows = press(rows, 5, action)
+            def show_confirmation(current):
+                return wait_for(press(current, 5, action), "the delete confirmation",
+                                lambda controls: all(any(k == 5 and label == name for k, _, label in controls)
+                                                     for name in ("Yes", "No")),
+                                poll)
+
+            if scenario == "delete":
+                rows = press(show_confirmation(rows), 5, "No")
+                rows = wait_for(rows, "the original container after cancelling deletion",
+                                lambda current: any(k in (13, 14) and label == "fixture-app"
+                                                    for k, _, label in current)
+                                and any(k == 5 and label == action for k, _, label in current), poll)
+                if any(request.startswith("DELETE ") for request in engine.requests | engine.failed_requests):
+                    raise RuntimeError("Cancel sent a delete request to the disposable guest")
+                print("The confirmation was cancelled without deleting the container", flush=True)
+                rows = press(show_confirmation(rows), 5, "Yes")
+            else:
+                rows = press(rows, 5, action)
+            method = "DELETE" if scenario == "delete" else "POST"
             rows = wait_for(rows, f"a successful {scenario} request to the disposable guest",
-                            lambda current: any(name.startswith("POST containers/") for name in engine.requests),
+                            lambda current: any(name.startswith(f"{method} containers/") for name in engine.requests),
                             poll)
             print(f"{action} sent a successful request to the disposable guest", flush=True)
         if scenario in ("details", "logs"):
@@ -317,7 +341,7 @@ def run(args, d):
             connection.request("GET", "/_potpourri/fixture")
             identity = connection.getresponse()
             expected = (f"potpourri-docker-fixture-{args.scenario}".encode()
-                        if args.scenario in ("start", "stop") else b"potpourri-docker-read-only")
+                        if args.scenario in ("start", "stop", "delete") else b"potpourri-docker-read-only")
             if identity.status != 200 or identity.read(128) != expected:
                 raise RuntimeError("The loopback service is not the disposable Docker fixture")
         finally:
@@ -332,7 +356,7 @@ def run(args, d):
         engine.follow_started = threading.Event()
         engine.follow_closed = threading.Event()
         engine.include_stopped = args.scenario == "filters"
-        engine.operation = args.scenario if args.scenario in ("start", "stop") else None
+        engine.operation = args.scenario if args.scenario in ("start", "stop", "delete") else None
         engine.guest_port = args.disposable_guest_port
         engine.requests = set()
         engine.failed_requests = set()
@@ -379,12 +403,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
-    if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "stop", "start"):
-        parser.error("--disposable-guest-port requires --scenario logs, logs-only, start or stop")
-    if args.scenario in ("start", "stop") and not args.disposable_guest_port:
+    if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "stop", "start", "delete"):
+        parser.error("--disposable-guest-port requires --scenario logs, logs-only, start, stop or delete")
+    if args.scenario in ("start", "stop", "delete") and not args.disposable_guest_port:
         parser.error(f"--scenario {args.scenario} requires the disposable guest")
     def timeout(*_):
         raise TimeoutError("Window worker timed out")

@@ -705,6 +705,55 @@ fn modal_waits_for_confirmation_without_blocking_another_window() -> Result<()> 
 }
 
 #[test]
+#[ignore = "Runs asynchronous confirmations in two pooled Java windows"]
+fn asynchronous_confirmations_keep_their_owner_and_result() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    use std::time::{Duration, Instant};
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture_with_descriptor(
+        "ConfirmationWindow",
+        r#"<idea-plugin><id>test.window.confirmation</id><extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Confirmation" factoryClass="ConfirmationWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let spec = &potpourri::contributions::inspect(archive.path())?.windows[0];
+    let mut first = Session::open_shared(archive.path(), spec, "First project")?;
+    let mut other = Session::open_shared(archive.path(), spec, "Other project")?;
+
+    fn wait(window: &mut Session, expected: Control) -> Result<()> {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !window.controls.contains(&expected) {
+            anyhow::ensure!(Instant::now() < deadline, "Missing control: {expected:?}");
+            std::thread::sleep(Duration::from_millis(20));
+            window.snapshot()?;
+        }
+        Ok(())
+    }
+
+    first.click(0)?;
+    wait(&mut first, Control::Tab("Confirm later".into()))?;
+    other.snapshot()?;
+    assert_eq!(other.controls[1], Control::Label("Ready".into()));
+    first.click(1)?;
+    wait(&mut first, Control::Label("Declined".into()))?;
+
+    first.click(1)?;
+    wait(&mut first, Control::Tab("Confirm later".into()))?;
+    other.snapshot()?;
+    assert_eq!(other.controls[1], Control::Label("Ready".into()));
+    first.click(0)?;
+    wait(&mut first, Control::Label("Accepted".into()))?;
+
+    first.click(1)?;
+    wait(&mut first, Control::Tab("Confirm later".into()))?;
+    drop(first);
+    other.click(0)?;
+    wait(&mut other, Control::Tab("Confirm later".into()))?;
+    other.click(1)?;
+    wait(&mut other, Control::Label("Declined".into()))?;
+    Ok(())
+}
+
+#[test]
 #[ignore = "Runs an asynchronous console in a pooled Java worker"]
 fn console_streams_output_without_leaking_to_another_window() -> Result<()> {
     use potpourri::bridge::windows::{Control, Session};

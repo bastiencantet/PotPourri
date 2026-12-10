@@ -28,7 +28,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 9,com.intellij.docker.action.containers.CopyContainerImageIdAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.CreateTerminalAction$AsContainerUser,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.CreateTerminalAction$AsRoot,selection,Conteneur jetable et projet associé,à tester,à tester,,
-9,com.intellij.docker.action.containers.DeleteContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
+9,com.intellij.docker.action.containers.DeleteContainerAction,selection,Conteneur jetable et projet associé,validé sur Docker Linux jetable,à tester,absence de requête après Non et suppression après Oui,lot-11/moteur-jetable.md
 9,com.intellij.docker.action.containers.ExecInContainerAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.OpenProjectAction$FromLabelPath,selection,Conteneur jetable et projet associé,à tester,à tester,,
 9,com.intellij.docker.action.containers.OpenProjectAction$SelectDirectory,selection,Conteneur jetable et projet associé,à tester,à tester,,

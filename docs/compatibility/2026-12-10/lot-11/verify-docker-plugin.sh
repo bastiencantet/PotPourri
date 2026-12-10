@@ -6,8 +6,9 @@ operation=
 case "${1:-}" in
     --allow-fixture-stop) operation=stop ;;
     --allow-fixture-start) operation=start ;;
+    --allow-fixture-delete) operation=delete ;;
     "") ;;
-    *) echo "Expected --allow-fixture-start, --allow-fixture-stop or no arguments" >&2; exit 2 ;;
+    *) echo "Expected --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
 esac
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
@@ -45,7 +46,7 @@ if [[ -n "$operation" ]]; then
     identity=$(docker inspect --format '{{.Id}}' "$container")
     [[ "$identity" =~ ^[0-9a-f]{64}$ ]]
     proxy_args+=("$identity" "$operation")
-    if [[ "$operation" == start ]]; then
+    if [[ "$operation" != stop ]]; then
         docker stop --time 2 "$container"
         [[ $(docker inspect --format '{{.State.Running}}' "$container") == false ]]
     fi
@@ -64,7 +65,10 @@ if [[ -n "$operation" ]]; then
     expected=false
     if [[ "$operation" == start ]]; then expected=true; fi
     for attempt in $(seq 1 80); do
-        if [[ $(docker inspect --format '{{.State.Running}}' "$container") == "$expected" ]]; then break; fi
+        if [[ "$operation" == delete ]]; then
+            if [[ -z $(docker ps --all --filter "name=^/${container}$" --format '{{.Names}}') ]]; then break; fi
+        elif [[ $(docker inspect --format '{{.State.Running}}' "$container") == "$expected" ]]; then break
+        fi
         if [[ "$attempt" == 80 ]]; then
             echo "JZEDI DOCKER ${operation^^}_NOT_OBSERVED"
             exit 1
@@ -79,6 +83,6 @@ else
     sleep 100
     docker stop --time 2 "$container"
 fi
-docker rm "$container"
+if [[ "$operation" != delete ]]; then docker rm "$container"; fi
 [[ -z $(docker ps --all --filter "name=^/${container}$" --format '{{.Names}}') ]]
 echo 'JZEDI DOCKER LIVE_REPLAY_CONTAINER_REMOVED'

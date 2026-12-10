@@ -33,7 +33,7 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
   --scenario stop --disposable-guest-port "$PORT"
 ```
 
-Le démarrage depuis Services est décrit ci-dessous. La suppression depuis le plugin reste ouverte.
+Le démarrage et la suppression sont décrits ci-dessous.
 
 
 ## Fermeture du flux de journaux
@@ -48,4 +48,16 @@ Le mode invité `--allow-fixture-start` arrête le conteneur témoin avant d’o
 ```sh
 script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --scenario start --disposable-guest-port "$PORT"
+```
+
+
+## Annulation puis confirmation de la suppression
+
+Le mode invité `--allow-fixture-delete` arrête le conteneur témoin et autorise un `DELETE` uniquement pour son identifiant complet. Le relais fixe `force=false` et `v=false`. Le moteur démarre dans la VM et aucun autre conteneur ne participe à l’essai.
+
+**Delete Container** ouvre une confirmation. Le test répond **Non**, exige que le conteneur reste visible et vérifie l’absence de requête de suppression dans les relevés du relais. Le second clic rouvre la confirmation. Le test répond **Oui**, exige une réponse HTTP réussie et le client Docker dans l’invité confirme l’absence du conteneur avant l’arrêt de la VM.
+
+```sh
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario delete --disposable-guest-port "$PORT"
 ```
