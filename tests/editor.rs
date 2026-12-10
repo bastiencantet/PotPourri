@@ -281,3 +281,32 @@ fn dialog_requires_explicit_confirmation_and_discards_cancelled_writes() -> Resu
     assert!(error.to_string().contains("interactive dialog"), "{error}");
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an action inserting text around adjacent selections"]
+fn boundary_inserts_preserve_both_directions() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("BoundaryEdits")?;
+    let input = Snapshot::with_editor("test", "f", None, "ab😀c", &[(0, 2), (5, 2)], 1)?;
+    let result = Plugin::load(Some(archive.path()))?.execute(0, input, true)?;
+    let edit = result.edit.unwrap();
+    assert_eq!(edit.text, "<ab:😀.c>");
+    assert_eq!(edit.selections, [(1, 3), (10, 4)]);
+    assert_eq!(edit.primary, 1);
+    Ok(())
+}
+
+#[test]
+#[ignore = "Runs selection and movement on terminated and unterminated lines"]
+fn selects_line_with_and_without_trailing_newline() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("SelectCurrentLine")?;
+    for text in ["ab\n😀c", "ab\n😀c\n"] {
+        let input = Snapshot::new("test", "f", text, 0)?;
+        let result = Plugin::load(Some(archive.path()))?.execute(0, input, true)?;
+        let edit = result.edit.unwrap();
+        assert_eq!(edit.text, text);
+        assert_eq!(edit.selections, [(3, text.len())]);
+    }
+    Ok(())
+}

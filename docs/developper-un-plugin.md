@@ -87,3 +87,9 @@ Le résumé reprend notamment les libellés, les cases, les boutons radio et les
 ## Bibliothèques Java facultatives sur macOS
 
 Pour une action qui appelle `org.bouncycastle.util.encoders.Hex`, le script `script/install-kotlin-mac` installe notamment `bcprov-jdk18on` 1.87. Dans Jzedi, la commande équivalente est `script/install-potpourri-kotlin`. Ces dépendances restent facultatives. La passerelle copie chaque bibliothèque présente et vérifie son empreinte SHA-256 avant de l’ajouter au chemin de classes du processus. La copie utilise des blocs de 64 Kio et refuse les fichiers dépassant 8 Mio. Cette limite concerne les bibliothèques facultatives fournies par l’hôte.
+
+## Insérer du texte aux bornes d’une sélection
+
+Pour une sélection non vide, une insertion à son début décale les deux bornes. Une insertion à sa fin reste hors de la sélection. Les insertions strictement à l’intérieur étendent la sélection et conservent son sens. Les actions peuvent aussi sélectionner la ligne du curseur avec `selectLineAtCaret()`, séparateur compris s’il existe. Voir [BoundaryEdits](../tests/java/BoundaryEdits.java) et [SelectCurrentLine](../tests/java/SelectCurrentLine.java).
+
+Le processus Java ne possède pas de fenêtre d’édition. Les appels à `scrollToCaret` laissent Jzedi rendre visible la sélection finale avec son défilement natif. Le centrage et les déplacements intermédiaires ne sont pas reproduits.
