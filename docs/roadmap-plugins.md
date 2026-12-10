@@ -45,7 +45,7 @@ Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avanc
 
 ### Reprise après les validations locales du 10 décembre
 
-Le paquet local Jzedi 0.1.19 build 29 embarque Jzedi `ed4ac2ba68` et PotPourri `9093ca1`. Le rejeu hors ligne 28 → 29 → 28 après SIGKILL préserve les réglages et l’intégrité des bases SQLite globale et stable. Le pont embarqué a servi à la validation du filtre Docker, de l’arrêt d’un conteneur jetable et des réglages Kubernetes.
+Le paquet local Jzedi 0.1.19 build 30 embarque Jzedi `49dd6a4b34` et PotPourri `a7685cb`. Le rejeu hors ligne 29 → 30 → 29 après SIGKILL préserve les réglages et l’intégrité des bases SQLite globale et stable. Le pont embarqué passe les bascules PlantUML et Key Promoter X, le filtre Docker et les deux contextes Kubernetes simulés. Les 71 tests Rust, les contrôles Java et les sept tests Python d’inventaire passent.
 
 | Lots | État vérifié | Prochaine preuve |
 |---|---|---|
@@ -57,7 +57,7 @@ Le paquet local Jzedi 0.1.19 build 29 embarque Jzedi `ed4ac2ba68` et PotPourri `
 | 12 | Kubeconfig fictif, connexion sur loopback, sélection du namespace, détails du pod, lecture puis fermeture de ses onglets de journaux, de manifeste YAML et d’événements du namespace dans Services avec le runtime Ktor épinglé | La réouverture du journal affiche le deuxième événement créé sur K3s. Il reste absent dans la vue laissée ouverte pendant 35 s. Le banc vérifie les états séparés de deux contextes et de leurs namespaces sur [une API simulée](compatibility/2026-12-10/lot-12/deux-contextes.md). Vérifier deux connexions simultanées sur des API distinctes, les événements en continu, la comparaison YAML et les autres charges. Le [cluster K3s jetable](compatibility/2026-12-10/lot-12/cluster-jetable.md) a exécuté le cycle complet de la ConfigMap et du pod, y compris les journaux et la suppression du namespace, depuis son client. Le plugin a aussi lu les détails et le journal du pod sur ce cluster avec un compte en lecture seule. Rejouer les opérations de modification depuis le plugin. |
 | 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. Conversion hors ligne des quatre variantes de [One Dark Theme](compatibility/2026-12-10/lot-14/one-dark.md). Ouverture et bascules vérifiées pour [Key Promoter X et PlantUML](compatibility/2026-12-10/lot-14/fenetres-hors-ligne.md). Le carnet Translation s’affiche, mais son initialisation échoue sur le profil IDE | Vérifier le rendu du thème dans Jzedi, couvrir les statistiques de Key Promoter X, le rendu des diagrammes et l’initialisation du carnet, puis poursuivre Dart et CheckStyle et les plugins témoins des autres familles. |
 | 15 | [100 archives épinglées vérifiées par empreinte](compatibility/2026-12-10/lot-15/rejeu-statique.md), trois lectures de classes partielles | Rejouer les parcours des plugins dans les environnements requis. Garder un classement courant distinct. |
-| 16–17 | Paquet local ARM64 build 29 vérifié avec signature ad hoc. Rejeu hors ligne 28 → 29 → 28 après arrêt brutal, avec conservation des réglages et des bases SQLite | Valider l’interface et la signature de distribution. La diffusion externe requiert une nouvelle demande. |
+| 16–17 | Paquet local ARM64 build 30 vérifié avec signature ad hoc. Rejeu hors ligne 29 → 30 → 29 après arrêt brutal, avec conservation des réglages et des bases SQLite | Valider l’interface et la signature de distribution. La diffusion externe requiert une nouvelle demande. |
 
 ### Comment terminer la campagne des 100
 
