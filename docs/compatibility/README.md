@@ -1,5 +1,7 @@
 # Compatibilité des 100 plugins IntelliJ IDEA les plus téléchargés
 
+[Roadmap et campagne Java du 10 décembre 2026](../roadmap-plugins.md)
+
 Relevé du 9 décembre 2026. [Matrice interactive hors ligne](index.html) · [Résultats CSV](plugins.csv) · [Classes absentes](missing-classes.csv) · [Points d’extension](extension-points.csv) · [Guide pour créer un plugin](../developper-un-plugin.md)
 
 ## Ce que le store reconnaît

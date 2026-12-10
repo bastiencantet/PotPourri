@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Compare runtime observations for identical Marketplace builds."""
+import argparse
+import csv
+from collections import Counter
+from pathlib import Path
+import sys
+
+
+def read(directory, filename):
+    with (directory / filename).open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def measurements(directory):
+    plugins = {p["rank"]: p for p in read(directory, "plugins.csv")}
+    values = {}
+    for kind, field, status in [("actions", "class", "status"), ("windows", "window", "isolated"),
+                                ("windows", "window", "shared")]:
+        for row in read(directory, kind + ".csv"):
+            plugin = plugins[row["rank"]]
+            identity = (plugin["id"], plugin["update"], plugin["sha256"], status, row[field])
+            if not identity[2] or identity in values:
+                raise ValueError(f"Missing digest or duplicate measurement: {identity}")
+            message = row["shared_diagnostic" if status == "shared" else "diagnostic"]
+            values[identity] = (row[status], message.split(" (loaded from ")[0])
+    return values
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("candidate", type=Path)
+    args = parser.parse_args()
+    before, after = measurements(args.baseline), measurements(args.candidate)
+    report = csv.writer(sys.stdout, lineterminator="\n")
+    report.writerow(["id", "update", "sha256", "mode", "entry", "change",
+                     "before", "after", "old_diagnostic", "new_diagnostic"])
+    counts = Counter()
+    for key in sorted(before.keys() | after.keys()):
+        old, a = before.get(key, ("", ""))
+        new, b = after.get(key, ("", ""))
+        if not old:
+            change = "added"
+        elif not new:
+            change = "missing"
+        elif old != new:
+            change = "status"
+        elif a != b:
+            change = "diagnostic"
+        else:
+            change = "unchanged"
+        counts[change] += 1
+        if change != "unchanged":
+            report.writerow([*key, change, old, new, a, b])
+    print(dict(counts), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

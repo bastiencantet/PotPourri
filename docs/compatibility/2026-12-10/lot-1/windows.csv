@@ -1,0 +1,28 @@
+rank,window,isolated,diagnostic,shared,shared_diagnostic
+9,Services · Docker,shown,"Counter({13: 3, 0: 1, 8: 1, 9: 1, 10: 1, 11: 1, 17: 1})",shown,"Counter({13: 3, 0: 1, 8: 1, 9: 1, 10: 1, 11: 1, 17: 1})"
+11,Dart Analysis,error,java.lang.ClassNotFoundException: com.intellij.ide.CopyProvider,error,java.lang.ClassNotFoundException: com.intellij.ide.CopyProvider
+12,Pull Requests,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil,error,java.lang.ClassNotFoundException: com.intellij.openapi.actionSystem.ex.ActionUtil
+13,Merge Requests,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt,error,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt
+15,Flutter Inspector,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task$Backgroundable,error,java.lang.ClassNotFoundException: com.intellij.openapi.progress.Task$Backgroundable
+15,Flutter Deep Links,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk
+15,Flutter DevTools,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk
+15,Flutter DevTools Extensions,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,error,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk
+15,Flutter Property Editor,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManagerCore,error,java.lang.ClassNotFoundException: com.intellij.ide.plugins.PluginManagerCore
+15,Flutter Widget Preview,error,java.lang.ClassNotFoundException: com.intellij.execution.process.ColoredProcessHandler,error,java.lang.ClassNotFoundException: com.intellij.execution.process.ColoredProcessHandler
+20,Space Code Reviews,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.impl.content.ToolWindowContentUi,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.impl.content.ToolWindowContentUi
+25,Services · Kubernetes,shown,"Counter({0: 1, 8: 1, 13: 1, 17: 1})",shown,"Counter({0: 1, 8: 1, 13: 1, 17: 1})"
+29,Jupyter Variables,error,java.lang.NoSuchMethodError: com/intellij/openapi/wm/ToolWindow.getAnchor()Lcom/intellij/openapi/wm/ToolWindowAnchor;,error,java.lang.NoSuchMethodError: com/intellij/openapi/wm/ToolWindow.getAnchor()Lcom/intellij/openapi/wm/ToolWindowAnchor;
+46,Plots,error,java.lang.ClassNotFoundException: com.intellij.ui.tabs.impl.JBEditorTabs,error,java.lang.ClassNotFoundException: com.intellij.ui.tabs.impl.JBEditorTabs
+46,SciView,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataView,error,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataView
+52,Translation.Wordbook,error,java.lang.ClassNotFoundException: com.intellij.AbstractBundle,error,java.lang.ClassNotFoundException: com.intellij.AbstractBundle
+54,Endpoints,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsProjectModel,error,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsProjectModel
+68,Key Promoter X,error,java.lang.ClassNotFoundException: com.intellij.ui.components.JBList,error,java.lang.ClassNotFoundException: com.intellij.ui.components.JBList
+71,make,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowEx,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowEx
+72,CheckStyle,error,java.lang.ClassNotFoundException: com.intellij.ui.treeStructure.Tree,error,java.lang.ClassNotFoundException: com.intellij.ui.treeStructure.Tree
+78,Terminal,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowEx,error,java.lang.ClassNotFoundException: com.intellij.openapi.wm.ex.ToolWindowEx
+79,GraphQL,error,java.lang.ClassNotFoundException: com.intellij.openapi.project.IndexNotReadyException,error,java.lang.ClassNotFoundException: com.intellij.openapi.project.IndexNotReadyException
+86,Remote Host,error,java.lang.ClassNotFoundException: com.intellij.ui.ComboboxWithBrowseButton,error,java.lang.ClassNotFoundException: com.intellij.ui.ComboboxWithBrowseButton
+86,File Transfer,error,java.lang.IllegalStateException: No window content,error,java.lang.IllegalStateException: No window content
+95,PlantUML,error,java.lang.ClassNotFoundException: com.intellij.ui.components.JBTextArea,error,java.lang.ClassNotFoundException: com.intellij.ui.components.JBTextArea
+97,String Manipulation,error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @b0ad7305",error,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @3f119d0"
+99,Tabnine Chat,error,java.lang.ClassNotFoundException: com.intellij.util.text.SemVer,error,java.lang.ClassNotFoundException: com.intellij.util.text.SemVer
