@@ -83,3 +83,7 @@ Le [test ConfirmSettings](../tests/java/ConfirmSettings.java) utilise `DialogWra
 En Rust, `Plugin::execute_with_dialogs` reçoit une fonction qui présente le résumé et renvoie la décision explicite de l’utilisateur. Le client Jzedi attend au maximum 120 secondes par réponse. Le délai de calcul de dix secondes exclut cette attente. Chaque action peut demander jusqu’à huit confirmations de 8 192 octets chacune. Sans gestionnaire de dialogue, la méthode `execute` interrompt l’action.
 
 Le résumé reprend notamment les libellés, les cases, les boutons radio et les valeurs sélectionnées. L’utilisateur peut confirmer ces valeurs ou annuler. Il ne peut pas encore choisir d’autres valeurs. Les champs de mot de passe sont refusés. Une annulation empêche l’application de toutes les modifications du document. Elle ne peut pas annuler les effets externes d’un plugin exécuté avec les autorisations du compte.
+
+## Bibliothèques Java facultatives sur macOS
+
+Pour une action qui appelle `org.bouncycastle.util.encoders.Hex`, le script `script/install-kotlin-mac` installe notamment `bcprov-jdk18on` 1.87. Dans Jzedi, la commande équivalente est `script/install-potpourri-kotlin`. Ces dépendances restent facultatives. La passerelle copie chaque bibliothèque présente et vérifie son empreinte SHA-256 avant de l’ajouter au chemin de classes du processus. La copie utilise des blocs de 64 Kio et refuse les fichiers dépassant 8 Mio. Cette limite concerne les bibliothèques facultatives fournies par l’hôte.

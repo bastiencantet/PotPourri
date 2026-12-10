@@ -50,3 +50,18 @@ script/test-audit-marketplace
 ```
 
 La commande sans argument relit les versions figées et dépend de leur disponibilité sur le Marketplace. Ajouter `--refresh` pour actualiser les versions et le classement. Les chiffres de cette page décrivent le relevé daté et doivent être recalculés après actualisation. Ouvrir `index.html` dans un navigateur local pour filtrer les résultats par plugin, classe ou point d’extension.
+
+## Essai dynamique du 10 décembre 2026 à 01 h 47
+
+[Relevé des 130 actions de String Manipulation 9.16.0](string-manipulation-9.16.0.csv). Chaque déclaration a été invoquée dans une JVM OpenJ9 25 isolée sur macOS avec 48 Mio de tas maximal, le texte `alpha\nbeta\nalpha` entièrement sélectionné, sans arbre syntaxique, avec les bibliothèques facultatives installées dans le dossier d’essai. Les demandes de confirmation ont été annulées pour ce relevé. Le premier diagnostic de chaque erreur est conservé.
+
+| Réponse observée | Nombre |
+|---|---:|
+| Texte différent | 25 |
+| Sélections seules | 1 |
+| Dialogue annulé | 4 |
+| Panneau | 1 |
+| Aucun effet observable | 63 |
+| Erreur ou action indisponible | 36 |
+
+Les 130 identifiants correspondent à 128 classes distinctes. Les résultats décrivent les réponses de la passerelle sur cette entrée, sans présumer que toute modification est correcte. Ils ne mesurent ni le rendu dans Jzedi ni la compatibilité des autres plugins.
