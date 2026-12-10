@@ -90,7 +90,6 @@ public final class WindowHost implements ToolWindow {
         this.project = project;
         this.out = out;
         this.manager = new ContentManagerImpl(() -> false, false, project);
-        component.add(manager.getComponent(), java.awt.BorderLayout.CENTER);
     }
     private volatile ToolWindowAnchor anchor = ToolWindowAnchor.LEFT;
     public ToolWindowAnchor getAnchor() { return anchor; }
@@ -99,9 +98,8 @@ public final class WindowHost implements ToolWindow {
         if (callback != null) callback.run();
     }
     public String getId() { return id; }
-    private final JPanel component = new JPanel(new java.awt.BorderLayout());
     private volatile String title = "";
-    public JComponent getComponent() { return component; }
+    public JComponent getComponent() { return manager.getComponent(); }
     public String getTitle() { return title; }
     public void setTitle(String value) { title = java.util.Objects.requireNonNull(value); }
     private volatile Supplier<String> stripeTitle;

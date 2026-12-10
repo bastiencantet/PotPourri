@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Exercise the pinned Marketplace plugin with a fake kubectl and no network."""
+import argparse
+import json
+from pathlib import Path
+import signal
+import struct
+import subprocess
+import tempfile
+import time
+
+from plugin_window_fixture import command, stage
+
+ARCHIVE = "bc5083e2a1f33a7483a074b281aba59cd9d6de68ca1d61944976a1584bd605b5"
+YAML = "ab2ed8195f85fedf2b12ff5edfe25b17b05e24b2ac84b286fd50af9e87fdc4f2"
+CONTEXT = "test-only"
+CONFIG = {
+    "apiVersion": "v1",
+    "kind": "Config",
+    "clusters": [{"name": "local-fixture", "cluster": {"server": "https://127.0.0.1:1"}}],
+    "contexts": [{"name": CONTEXT, "context": {"cluster": "local-fixture", "user": "local"}}],
+    "current-context": CONTEXT,
+    "users": [{"name": "local", "user": {}}],
+}
+FIXTURE = r'''
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+int main(int argc, char **argv) {
+    if (argc != 4 || strcmp(argv[1], "config") || strcmp(argv[2], "view") || strcmp(argv[3], "--raw")) {
+        fputs("Unexpected kubectl request\n", stderr);
+        return 2;
+    }
+    FILE *calls = fopen("calls", "a");
+    if (!calls) return 3;
+    fputs("config view --raw\n", calls);
+    fclose(calls);
+    for (int attempt = 0; access("allow-response", F_OK) != 0; attempt++) {
+        if (attempt == 100) return 4;
+        usleep(100000);
+    }
+    FILE *config = fopen("config/config.yaml", "r");
+    if (!config) return 5;
+    int byte;
+    while ((byte = fgetc(config)) != EOF) putchar(byte);
+    return fclose(config);
+}
+'''
+
+
+def send(worker, event):
+    worker.stdin.write(event if isinstance(event, bytes) else struct.pack(">qi", 1, event))
+    worker.stdin.flush()
+    size, = struct.unpack(">i", worker.stdout.read(4))
+    if not 0 <= size <= 270000:
+        raise RuntimeError(f"Invalid frame size {size}")
+    frame = worker.stdout.read(size)
+    if len(frame) != size:
+        raise RuntimeError("Incomplete worker reply")
+    return frame
+
+
+def rows(frame):
+    controls = []
+    index = 0
+    while frame and frame[0] != 255:
+        kind, size = struct.unpack(">Bi", frame[:5])
+        value = frame[5:5 + size].decode()
+        frame = frame[5 + size:]
+        depth = ord(value[0]) if 8 <= kind <= 17 else 0
+        label = value[2:] if 8 <= kind <= 17 else value
+        if kind in (4, 16):
+            raise RuntimeError(label)
+        controls.append((kind, index, depth, label))
+        if kind in (5, 6, 8, 11, 12, 13, 14):
+            index += 1
+    if frame != b"\xff":
+        raise RuntimeError("Incomplete window reply")
+    return controls
+
+
+def await_rows(worker, controls, description, predicate):
+    deadline = time.monotonic() + 8
+    while not predicate(controls):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Timed out waiting for {description}: {controls}")
+        time.sleep(0.1)
+        if send(worker, -4) == b"\1":
+            controls = rows(send(worker, -3))
+    return controls
+
+
+def exercise(worker, initial, scratch, require_context):
+    controls = rows(send(worker, initial))
+    root = next(index for kind, index, depth, label in controls if (kind, depth, label) == (13, 0, "Kubernetes"))
+    def has_loaded_branch(controls):
+        return any(kind in (13, 14) and depth == 1 for kind, _, depth, _ in controls)
+
+    controls = rows(send(worker, root))
+    if has_loaded_branch(controls):
+        raise RuntimeError("The branch was already populated before the fixture replied")
+    (scratch / "allow-response").touch()
+    controls = await_rows(worker, controls, "nested Kubernetes service", has_loaded_branch)
+    print("The Kubernetes branch was populated without clicking Refresh", flush=True)
+    if require_context:
+        await_rows(
+            worker, controls, "fixture context replacing the placeholder",
+            lambda controls: any(kind in (13, 14) and depth == 1 and CONTEXT in label
+                                 for kind, _, depth, label in controls),
+        )
+        print("Fixture context is visible in Services", flush=True)
+    if send(worker, -2) != b"":
+        raise RuntimeError("Session did not close cleanly")
+
+
+def run(args, directory):
+    scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=[(args.yaml, YAML)])
+    bin_dir = scratch / "bin"
+    bin_dir.mkdir()
+    kubectl = bin_dir / "kubectl"
+    source = directory / "fixture.c"
+    source.write_text(FIXTURE)
+    subprocess.run(["cc", source, "-o", kubectl], check=True)
+
+    config_dir = scratch / "config"
+    config_dir.mkdir()
+    config = config_dir / "config.yaml"
+    config.write_text(json.dumps(CONFIG))
+    env = {"KUBECONFIG": str(config), "HOME": str(scratch), "TMPDIR": str(scratch), "PATH": str(bin_dir)}
+    worker_command = command(directory, scratch, java, base, kubectl=kubectl)
+    with subprocess.Popen(worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+        try:
+            signal.alarm(40)
+            exercise(worker, initial, scratch, args.scenario == "context")
+        finally:
+            signal.alarm(0)
+            worker.kill()
+    calls = (scratch / "calls").read_text().splitlines()
+    if not calls or any(call != "config view --raw" for call in calls):
+        raise RuntimeError(f"Unexpected kubectl calls: {calls}")
+    print(f"Verified Kubernetes scenario: {args.scenario}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--scenario", choices=("config", "context"), default="context")
+
+    def timeout(*_):
+        raise TimeoutError("Window worker timed out")
+
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir="/private/tmp", prefix="pp-kube-") as directory:
+        run(parser.parse_args(), Path(directory))

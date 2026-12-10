@@ -1,0 +1,101 @@
+"""Start a Marketplace window with a verified classpath and an isolated macOS worker."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def text(value):
+    data = str(value).encode()
+    return struct.pack(">i", len(data)) + data
+
+
+def group(items):
+    return struct.pack(">i", len(items)) + b"".join(map(text, items))
+
+
+def request(window, jars):
+    extensions = window["extensions"]
+    return (struct.pack(">qi", 1, -1) + text(window["factory"]) + text("Fixture") + text(window["name"])
+            + group(window["providers"]) + group(window["servers"]) + struct.pack(">i", len(extensions))
+            + b"".join(text(k) + text(v) for k, v in extensions) + group(jars))
+
+
+def verify(file, digest):
+    if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
+        raise ValueError(f"Unexpected digest for {file.name}")
+
+
+def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
+    d = directory
+    scratch = d / "scratch"
+    scratch.mkdir(mode=0o700)
+    j = d / "jdk"
+    shutil.copytree(args.java_home, j, symlinks=True)
+    package = d / "plugin.zip"
+    shutil.copyfile(args.archive, package)
+    verify(package, archive_digest)
+    metadata = json.loads(subprocess.check_output([args.inventory, package]))
+    window = next(item for item in metadata["windows"] if item["factory"] == "potpourri.ServicesWindow")
+    jars = []
+    with zipfile.ZipFile(package) as archive:
+        for entry in archive.infolist():
+            if entry.filename.endswith(".jar") and "lib/" in entry.filename:
+                target = d / f"plugin-{len(jars)}.jar"
+                target.write_bytes(archive.read(entry))
+                jars.append(target)
+    for source, digest in dependencies:
+        target = d / f"dependency-{len(jars)}.jar"
+        shutil.copyfile(source, target)
+        verify(target, digest)
+        jars.append(target)
+    base = [d / "host.jar"]
+    shutil.copyfile(args.host, base[0])
+    for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines():
+        _, name, version, digest, family = line.split("\t")
+        if family == "jna" and not jna:
+            continue
+        target = d / f"{name}-{version}.jar"
+        shutil.copyfile(args.runtime / target.name, target)
+        verify(target, digest)
+        (base if family == "base" else jars).append(target)
+    if len(jars) > 128:
+        raise ValueError("Too many plugin libraries")
+    return scratch, j, base, request(window, jars)
+
+
+def command(d, scratch, j, base, *, socket=None, kubectl=None):
+    if socket and kubectl:
+        raise ValueError("Choose exactly one way to reach the fixture")
+    exceptions = ""
+    if socket:
+        exceptions = f'(allow network-outbound (remote unix-socket (literal "{socket}")))'
+    if kubectl:
+        exceptions = (
+            f'(allow process-fork)\n'
+            f'(allow process-exec (literal "{j}/lib/jspawnhelper") (literal "{kubectl}"))'
+        )
+    profile = f"""(version 1)
+(deny default)
+(import "system.sb")
+(deny network*)
+{exceptions}
+(deny file-read-data (subpath "/Volumes") (subpath "/Users"))
+(allow process-exec (literal "{j}/bin/java"))
+(allow sysctl-read)
+(allow ipc-posix-sem*)
+(allow mach-lookup (global-name "com.apple.system.logger") (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.system.notification_center"))
+(allow file-read-metadata)
+(allow file-read* (subpath "{d}") (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/private/var/db/timezone") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom") (literal "/private/etc/localtime"))
+(allow file-write* (subpath "{scratch}") (literal "/dev/null"))
+"""
+    return ["/usr/bin/sandbox-exec", "-p", profile, j / "bin/java", "-Djna.nosys=true",
+               f"-Djna.tmpdir={scratch}", "-Xmx48m", "-Xquickstart", "-Xshareclasses:none",
+               "-XX:ActiveProcessorCount=2", "-Xms4m", "-Xss512k", "-Djava.awt.headless=true",
+               f"-Dpotpourri.commands={str(kubectl is not None).lower()}", f"-Duser.home={scratch}", f"-Djava.io.tmpdir={scratch}",
+               "-cp", ":".join(map(str, base)), "potpourri.WindowPool"]

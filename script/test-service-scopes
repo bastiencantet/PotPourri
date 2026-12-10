@@ -17,10 +17,10 @@ for fixture in potpourri.WindowSettingsTest SettingsDialogTest potpourri.YamlPsi
     ActionCompatibilityTest SwingWidgetsTest potpourri.PlatformKeysTest potpourri.WindowWidgets ToggleActionTest SwingCompatibility VcsCompatibility; do
     java -ea -Djava.awt.headless=true -cp "$cp:$out" "$fixture"
 done
-java -ea -cp "$cp:$out" ServiceScopes
-java -ea -cp "$cp:$out" potpourri.WindowMetadata
-java -ea -cp "$cp:$out" WindowPlatform
-java -ea -Dpotpourri.commands=true -cp "$cp:$out" WindowCommands
+java -ea -Djava.awt.headless=true -cp "$cp:$out" ServiceScopes
+java -ea -Djava.awt.headless=true -cp "$cp:$out" potpourri.WindowMetadata
+java -ea -Djava.awt.headless=true -cp "$cp:$out" WindowPlatform
+java -ea -Djava.awt.headless=true -Dpotpourri.commands=true -cp "$cp:$out" WindowCommands
 jackson=()
 present=0
 while IFS=$'\t' read -r group artifact version digest family; do

@@ -22,7 +22,7 @@ public class ContentManagerImpl implements ContentManager {
     private final List<UiDataProvider> providers = new ArrayList<>();
     private final ManagerPanel component = new ManagerPanel();
     private final JPanel header = new JPanel();
-    private final JPanel body = new JPanel(new BorderLayout());
+    private final JPanel body;
     private JComponent displayedComponent;
     private JComponent displayedToolbar;
     private Content selected;
@@ -38,8 +38,13 @@ public class ContentManagerImpl implements ContentManager {
         this.ui = Objects.requireNonNull(ui);
         this.canCloseContents = canCloseContents;
         this.project = project;
-        if (ui.isTabbed()) component.add(header, BorderLayout.NORTH);
-        component.add(body, BorderLayout.CENTER);
+        if (ui.isTabbed()) {
+            body = new JPanel(new BorderLayout());
+            component.add(header, BorderLayout.NORTH);
+            component.add(body, BorderLayout.CENTER);
+        } else {
+            body = component;
+        }
     }
 
     private final class ManagerPanel extends JPanel implements UiDataProvider {

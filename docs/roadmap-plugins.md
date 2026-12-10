@@ -12,7 +12,7 @@
 |---|---|---|
 | Distributions | [WebStorm 253](compatibility/2026-12-10/lot-6/webstorm-253.csv), 743 JAR, 98 des 102 classes recherchées localisées | Inventaire et visibilité vérifiés sur les builds IDEA et WebStorm visés, écarts par produit publiés |
 | Runtime | 17 JAR au catalogue dont 2 JNA facultatifs. Deux chargeurs testés avec la même version de Jackson | Résolution avant exécution, conflits, mise à jour et retrait validés sur deux versions distinctes |
-| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-7/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-7/windows.csv). [Connexion Docker, onglets et événements](compatibility/2026-12-10/lot-8/services.md). Détails et journaux bloqués par le DSL Swing | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
+| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-7/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-7/windows.csv). [Connexion Docker, onglets et événements](compatibility/2026-12-10/lot-8/services.md). Détails Docker bloqués par le DSL Swing. Kubernetes applique une configuration fictive et laisse le nœud d’attente visible | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
 | Marketplace | [100 versions suivies](compatibility/2026-12-10/suivi-100.csv), 39 avec essai Java lors du relevé initial | 100 bilans documentés. Publier séparément le nombre de plugins complets, partiels, bloqués et non testés |
 | IDE distribué | Compilation locale 0.1.19, essais en environnement isolé | Installation propre, mise à jour depuis la version précédente et retour arrière sur le paquet signé |
 

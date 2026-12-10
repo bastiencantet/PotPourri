@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Exercise the pinned Marketplace plugin against a private, read-only Docker fixture."""
 import argparse
-import hashlib
 import http.server
 import json
 from pathlib import Path
-import shutil
 import signal
 import socketserver
 import struct
@@ -13,9 +11,9 @@ import subprocess
 import tempfile
 import threading
 import time
-import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
+from plugin_window_fixture import command, stage
+
 CONTAINER_ID = "a" * 64
 DETAIL_MARKER = "fixture-detail-value"
 LOG_MARKER = "fixture-log-line"
@@ -71,22 +69,6 @@ class Engine(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     do_HEAD = do_GET
-
-
-def text(value):
-    data = str(value).encode()
-    return struct.pack(">i", len(data)) + data
-
-
-def group(items):
-    return struct.pack(">i", len(items)) + b"".join(map(text, items))
-
-
-def request(window, jars):
-    extensions = window["extensions"]
-    return (struct.pack(">qi", 1, -1) + text(window["factory"]) + text("Fixture") + text(window["name"])
-            + group(window["providers"]) + group(window["servers"]) + struct.pack(">i", len(extensions))
-            + b"".join(text(k) + text(v) for k, v in extensions) + group(jars))
 
 
 def exercise(worker, initial, scenario):
@@ -182,69 +164,21 @@ def exercise(worker, initial, scenario):
     print("Disconnected, removed configuration and reopened the same worker", flush=True)
 
 
-def verify(file, digest):
-    if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
-        raise ValueError(f"Unexpected digest for {file.name}")
-
-
 def run(args, d):
-    scratch = d / "scratch"
-    scratch.mkdir(mode=0o700)
-    j = d / "jdk"
-    shutil.copytree(args.java_home, j, symlinks=True)
-    package = d / "plugin.zip"
-    shutil.copyfile(args.archive, package)
-    verify(package, ARCHIVE)
-    metadata = json.loads(subprocess.check_output([args.inventory, package]))
-    window = next(item for item in metadata["windows"] if item["factory"] == "potpourri.ServicesWindow")
-    jars = []
-    with zipfile.ZipFile(package) as archive:
-        for entry in archive.infolist():
-            if entry.filename.endswith(".jar") and "lib/" in entry.filename:
-                target = d / f"plugin-{len(jars)}.jar"
-                target.write_bytes(archive.read(entry))
-                jars.append(target)
-    base = [d / "host.jar"]
-    shutil.copyfile(args.host, base[0])
-    for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines():
-        _, name, version, digest, family = line.split("\t")
-        target = d / f"{name}-{version}.jar"
-        shutil.copyfile(args.runtime / target.name, target)
-        verify(target, digest)
-        (base if family == "base" else jars).append(target)
-    if len(jars) > 128:
-        raise ValueError("Too many plugin libraries")
-    profile = f"""(version 1)
-(deny default)
-(import "system.sb")
-(deny network*)
-(allow network-outbound (remote unix-socket (literal "{scratch}/fixture.sock")))
-(deny file-read-data (subpath "/Volumes") (subpath "/Users"))
-(allow process-exec (literal "{j}/bin/java"))
-(allow sysctl-read)
-(allow ipc-posix-sem*)
-(allow mach-lookup (global-name "com.apple.system.logger") (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.system.notification_center"))
-(allow file-read-metadata)
-(allow file-read* (subpath "{d}") (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/private/var/db/timezone") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom") (literal "/private/etc/localtime"))
-(allow file-write* (subpath "{scratch}") (literal "/dev/null"))
-"""
+    scratch, java, base, initial = stage(args, d, ARCHIVE, jna=True)
     socket = str(scratch / "fixture.sock")
-    command = ["/usr/bin/sandbox-exec", "-p", profile, j / "bin/java", "-Djna.nosys=true",
-               f"-Djna.tmpdir={scratch}", "-Xmx48m", "-Xquickstart", "-Xshareclasses:none",
-               "-XX:ActiveProcessorCount=2", "-Xms4m", "-Xss512k", "-Djava.awt.headless=true",
-               "-Dpotpourri.commands=false", f"-Duser.home={scratch}", f"-Djava.io.tmpdir={scratch}",
-               "-cp", ":".join(map(str, base)), "potpourri.WindowPool"]
+    worker_command = command(d, scratch, java, base, socket=socket)
     env = {"DOCKER_HOST": "unix://" + socket, "HOME": str(scratch),
            "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
     with socketserver.UnixStreamServer(socket, Engine) as engine:
         engine.requests = set()
         threading.Thread(target=engine.serve_forever, daemon=True).start()
         try:
-            with subprocess.Popen(command, cwd=scratch, env=env, stdin=subprocess.PIPE,
+            with subprocess.Popen(worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE) as worker:
                 try:
                     signal.alarm(40)
-                    exercise(worker, request(window, jars), args.scenario)
+                    exercise(worker, initial, args.scenario)
                 finally:
                     signal.alarm(0)
                     worker.kill()

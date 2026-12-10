@@ -69,7 +69,7 @@ Les fournisseurs déclarés par `com.intellij.platform.rpc.backend.remoteApiProv
 
 Le plugin Docker 262.13037.25 demande Java 25. Dans Services, cliquer sur **+**, déplier le groupe Docker et sélectionner le serveur. Le bouton **−** retire la configuration de la session. Le test isolé vérifie la création du serveur en mémoire et le chargement du fournisseur SSH. Il ne valide ni une connexion SSH ni les opérations sur les conteneurs.
 
-Le plugin Kubernetes 252.28539.170 a chargé un contexte fictif dans un test isolé avec le module YAML d’IntelliJ. Le plugin a exécuté un double local de `kubectl config view --raw` puis appliqué la configuration. Le deuxième niveau de l’arborescence reste vide. Ce test n’établit aucune connexion à un cluster.
+Le plugin Kubernetes 252.28539.170 a chargé un contexte fictif dans un test isolé avec le module YAML d’IntelliJ. Le plugin a exécuté un double local de `kubectl config view --raw` puis appliqué la configuration. La branche d’attente apparaît sans clic Refresh. Le contexte et les namespaces restent à afficher. Le banc interdit le réseau.
 
 Jzedi recherche les dépendances obligatoires des fenêtres dans les archives installées et dans le dossier `potpourri/dependencies` de son répertoire de données. Le résolveur suit les identifiants de plugins et de modules, ignore les dépendances facultatives et refuse les fournisseurs ambigus. Il conserve une copie des archives sélectionnées avant de demander confirmation. Les dépendances absentes peuvent encore produire une erreur au chargement Java. Pour vérifier la sélection sans exécuter de plugin, utiliser `cargo run --example inspect_dependencies -- plugin.zip fournisseur.jar`.
 
