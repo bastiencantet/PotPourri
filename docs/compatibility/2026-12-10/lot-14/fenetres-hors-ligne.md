@@ -23,10 +23,10 @@ Le test PlantUML exige l’écran d’accueil, ouvre le menu des réglages et v�
 script/test-plantuml-plugin-mac "$PLANTUML_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```
 
-Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le constat qu’aucune analyse n’a encore été lancée. Il désactive et réactive le filtre **Display Warnings** dans la même fenêtre. **Check Current File** s’affiche désactivé sans fichier sélectionné. Une fixture vérifie le fournisseur de sélection et la fermeture d’un aperçu de texte dans deux projets. L’analyse d’un vrai fichier reste à rejouer. La tâche modale de détection est couverte par une fixture générique de progression. Le parcours CheckStyle avec un fichier de règles reste à vérifier dans un projet jetable. Le journal du banc signale `ChangeListManager` pendant l’actualisation de la barre d’outils.
+Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le constat qu’aucune analyse n’a encore été lancée. Il désactive et réactive le filtre **Display Warnings** dans la même fenêtre. **Check Current File** s’affiche désactivé sans fichier sélectionné. Une fixture vérifie le fournisseur de sélection et la fermeture d’un aperçu de texte dans deux projets. L’analyse d’un vrai fichier reste à rejouer. La détection des règles utilise une tâche modale. Avec une racine projet fournie, le plugin trouve `config/checkstyle/checkstyle.xml`, garde la règle lors du deuxième passage, la retire lorsque le fichier disparaît puis confirme son absence. Le banc exige les quatre messages du plugin. La fixture de la JVM partagée vérifie deux racines de même nom, chacune avec un fichier différent. L’analyse du code source reste ouverte. Le journal du banc signale `ChangeListManager` pendant l’actualisation de la barre d’outils.
 
 ```sh
-script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --verify-no-file-selection --detect-rules
 ```
 
 Le test Dart exige l’ouverture de la table et de sa barre d’outils, puis bascule deux fois **Group by Severity** et **Autoscroll to Source**. La fixture Java couvre aussi le tri initial d’une table, la sélection d’une ligne triée et la navigation avec le contexte différé. Le plugin est lancé sans SDK dans ce test. Les diagnostics d’un projet Dart, le filtrage de résultats réels, la navigation dans les fichiers du projet et le redémarrage du serveur d’analyse restent à rejouer.

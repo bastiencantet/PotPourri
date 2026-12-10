@@ -19,9 +19,11 @@ def group(items):
     return struct.pack(">i", len(items)) + b"".join(map(text, items))
 
 
-def request(window, jars):
+def request(window, jars, project_root=None):
     extensions = window["extensions"]
-    return (struct.pack(">qi", 1, -1) + text(window["factory"]) + text("Fixture") + text(window["name"])
+    event = -1 if project_root is None else -5
+    root = b"" if project_root is None else text(project_root)
+    return (struct.pack(">qi", 1, event) + text(window["factory"]) + text("Fixture") + root + text(window["name"])
             + group(window["providers"]) + group(window["servers"]) + struct.pack(">i", len(extensions))
             + b"".join(text(k) + text(v) for k, v in extensions) + group(jars))
 
@@ -64,7 +66,7 @@ def verify(file, digest):
         raise ValueError(f"Unexpected digest for {file.name}")
 
 
-def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window_name=None):
+def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window_name=None, project_root=None):
     d = directory
     scratch = d / "scratch"
     scratch.mkdir(mode=0o700)
@@ -107,7 +109,7 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window
         (base if family in ("base", "reflect") else jars).append(target)
     if len(jars) > 128:
         raise ValueError("Too many plugin libraries")
-    return scratch, j, base, request(window, jars)
+    return scratch, j, base, request(window, jars, project_root)
 
 
 def command(d, scratch, j, base, *, socket=None, kubectl=None, api_port=None, additional_ports=()):

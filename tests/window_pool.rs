@@ -8,6 +8,43 @@ use std::io::Write;
 use zip::{ZipWriter, write::FileOptions};
 
 #[test]
+#[ignore = "Checks project roots in the shared JVM with the bundled demo"]
+fn project_roots_stay_with_their_own_windows() -> Result<()> {
+    use potpourri::bridge::windows::{WindowDependencies, WindowMode};
+
+    let mut archive = tempfile::NamedTempFile::new()?;
+    archive.write_all(include_bytes!(concat!(env!("OUT_DIR"), "/demo.jar")))?;
+    let spec = inspect(archive.path())?.windows.remove(0);
+    let first_root = tempfile::tempdir()?;
+    let second_root = tempfile::tempdir()?;
+    let open = |root: &std::path::Path, marker: &[u8]| -> Result<Session> {
+        std::fs::create_dir(root.join("config"))?;
+        std::fs::write(root.join("config/scope.txt"), marker)?;
+        Session::open_with_project_root(
+            archive.path(),
+            &spec,
+            "Same project name",
+            Some(root),
+            WindowMode::Shared,
+            WindowDependencies::default(),
+        )
+    };
+    let first = open(first_root.path(), b"First project only")?;
+    let mut second = open(second_root.path(), b"Second project only")?;
+    assert_eq!(first.process_id(), second.process_id());
+    let first_marker = Control::Label("First project only".into());
+    let second_marker = Control::Label("Second project only".into());
+    assert!(first.controls.contains(&first_marker));
+    assert!(second.controls.contains(&second_marker));
+    assert!(!first.controls.contains(&second_marker));
+    assert!(!second.controls.contains(&first_marker));
+    drop(first);
+    second.snapshot()?;
+    assert!(second.controls.contains(&second_marker));
+    Ok(())
+}
+
+#[test]
 #[ignore = "Runs the bundled Java fixture"]
 fn missing_factory_leaves_the_existing_window_usable() -> Result<()> {
     let mut file = tempfile::NamedTempFile::new()?;
