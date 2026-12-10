@@ -65,3 +65,9 @@ La commande sans argument relit les versions figées et dépend de leur disponib
 | Erreur ou action indisponible | 36 |
 
 Les 130 identifiants correspondent à 128 classes distinctes. Les résultats décrivent les réponses de la passerelle sur cette entrée, sans présumer que toute modification est correcte. Ils ne mesurent ni le rendu dans Jzedi ni la compatibilité des autres plugins.
+
+## CamelCase 3.0.14
+
+L’action principale de [CamelCase](https://plugins.jetbrains.com/plugin/7160-camelcase) a été testée dans une JVM isolée sur macOS avec les seules bibliothèques de l’archive et la passerelle. [Archive testée](https://plugins.jetbrains.com/files/7160/1197529/camelcaseplugin-3.0.14.zip), SHA-256 `191b2864823fb07e4a9452c82ba57056c042a309e9e3359187eb9f06f808c0b3`.
+
+Les six essais vérifient le texte et les deux extrémités de la sélection. Ils couvrent les conversions de `helloWorld` en `hello_world`, de `HelloWorld` en `helloWorld`, de `hello_world` en `hello world` en sélection normale, inversée ou entourée de texte, et de `foo_bar` en `foo bar` avec le curseur seul au décalage 3. La fenêtre de réglages et la persistance de la configuration restent à vérifier.

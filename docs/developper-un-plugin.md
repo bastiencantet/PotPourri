@@ -101,3 +101,9 @@ Le [test SettingsRoundTrip](../tests/java/SettingsRoundTrip.java) illustre la s�
 Le sous-ensemble de JDOM couvre les éléments et attributs de ces paramètres. Les documents sont limités à 1 048 576 caractères Java, 32 niveaux et 4 096 éléments à la lecture. Ni les objets imbriqués ni les annotations de sérialisation générales ne sont pris en charge.
 
 Lors d’une action ponctuelle, les appels à `Application.invokeLater` depuis le fil de cette action rejoignent la file Swing. La passerelle attend la fin de ces rappels et de leurs descendants avant de renvoyer le document. Une exception annule le résultat. La limite est de 1 024 rappels, dans le budget de calcul de l’action. Les tâches arbitraires créées sur d’autres fils ne sont pas suivies. Voir [DeferredEdits](../tests/java/DeferredEdits.java).
+
+### Services et commandes imbriquées
+
+Dans une même session, deux appels à `project.getService(MyService.class)` sur le même projet partagent une instance. Chaque autre projet et l’application ont leur propre instance. Un constructeur sans argument peut être non public. Il faut prévoir séparément la persistance des réglages entre processus.
+
+Dans une commande lancée via `CommandProcessor.executeCommand`, les commandes synchrones imbriquées conservent le contexte de la commande extérieure. La passerelle renvoie les changements de l’action en une seule édition. Ce mécanisme ne fournit pas un historique d’annulation IntelliJ indépendant.

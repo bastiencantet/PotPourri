@@ -342,3 +342,28 @@ fn waits_for_deferred_edits_in_dispatch_order() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks service identity and nested command lifetimes through a Java editor action"]
+fn text_component_action_scopes_services_and_commands() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("CommandContext")?;
+    let run = |writable| {
+        Plugin::load(Some(archive.path()))?.execute(
+            0,
+            Snapshot::new("test", "f", "text", 0)?,
+            writable,
+        )
+    };
+    assert!(
+        run(false)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("requires a writable")
+    );
+    let edit = run(true)?.edit.unwrap();
+    assert_eq!(edit.text, "outer nested text");
+    assert_eq!(edit.selections, [(13, 13)]);
+    Ok(())
+}
