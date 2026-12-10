@@ -22,4 +22,17 @@ Trois nouveaux profils ont lancé Jzedi `e384bd16fe` avec PotPourri `91e5a76`. L
 | Jzedi, Docker et Kubernetes | 515,63 Mio | 361,9 Mio | 361,3–383,6 Mio |
 | Jzedi, Docker, Kubernetes et Key Promoter X | 547,89 Mio | 403,8 Mio | 403,5–425,5 Mio |
 
-Le [relevé détaillé](empreintes-services-build28.csv) comporte 12 points. Les mesures portent sur des JVM pilotées par le banc. Les valeurs au démarrage montrent l’effet du moment où la fenêtre graphique finit de se charger. Les mesures à cinq et dix plugins et l’échantillonnage du tas restent à effectuer.
+Le [relevé détaillé](empreintes-services-build28.csv) comporte 12 points. Les mesures portent sur des JVM pilotées par le banc. Les valeurs au démarrage montrent l’effet du moment où la fenêtre graphique finit de se charger. Les mesures à cinq et dix plugins restent à effectuer.
+
+
+## Tas OpenJ9 avec le build 29
+
+Le banc a refait trois passages avec Jzedi `ed4ac2ba68` et PotPourri `9093ca1`. Une fois les trois parcours témoins actifs, chaque JVM reçoit `SIGQUIT`. OpenJ9 produit un diagnostic Java local dans le profil jetable grâce à `-Xdump:java:events=user,file=...`. Les champs `1STHEAPINUSE` et `1STHEAPTOTAL` fournissent les octets du tas utilisé et engagé. Les neuf valeurs brutes sont conservées dans le [relevé du tas](heap-build29.csv).
+
+| Plugin actif | Tas utilisé médian | Tas engagé médian |
+|---|---:|---:|
+| Docker | 28,65 Mio | 35,31 Mio |
+| Kubernetes | 16,98 Mio | 19,12 Mio |
+| Key Promoter X | 5,96 Mio | 9,12 Mio |
+
+Les relevés sont des instantanés au point d’interaction prévu. L’attribution de la mémoire native et les cycles de fermeture restent à mesurer.
