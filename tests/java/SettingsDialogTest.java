@@ -1,0 +1,113 @@
+import com.intellij.openapi.options.ConfigurationException;
+import com.intellij.openapi.options.ShowSettingsUtil;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.NamedConfigurable;
+import java.awt.BorderLayout;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.*;
+
+public class SettingsDialogTest {
+    private static final Project PROJECT = () -> "Example";
+    private static final ShowSettingsUtil SETTINGS = ShowSettingsUtil.getInstance();
+
+    public static final class Page extends NamedConfigurable<String> {
+        final JTextField field = new JTextField();
+        String stored = "initial";
+        String display = "Example settings";
+        int reset, cancel, apply, dispose, created;
+
+        public Page(Project project) {
+            super(true, null);
+            assert project == PROJECT;
+        }
+
+        public JComponent createOptionsPanel() { created++; return field; }
+        public String getDisplayName() { return display; }
+        public void setDisplayName(String value) { display = value; }
+        public String getEditableObject() { return stored; }
+        public String getBannerSlogan() { return "Test"; }
+        public void reset() { reset++; field.setText(stored); }
+        public void cancel() { cancel++; }
+        public boolean isModified() { return isModified(field, stored); }
+        public void apply() throws ConfigurationException {
+            checkName(field.getText());
+            apply++;
+            stored = field.getText();
+        }
+        public void disposeUIResources() { dispose++; resetOptionsPanel(); }
+    }
+
+    private static void run() throws Exception {
+        assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField(" 12 "), 12);
+        assert !com.intellij.openapi.options.Configurable.isFieldModified(new JTextField("invalid"), 12);
+        assert com.intellij.openapi.options.Configurable.isFieldModified(new JTextField(" 14 "), 12);
+        Page page = new Page(PROJECT);
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> {
+            assert project == PROJECT && configurable == page;
+            assert page.field.getText().equals("edited");
+            assert form == page.createComponent() && page.created == 1;
+            return true;
+        })) {
+            assert SETTINGS.editConfigurable(PROJECT, page, () -> page.field.setText("edited"));
+        }
+        assert page.stored.equals("edited") && page.reset == 1 && page.apply == 1 && page.dispose == 1;
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> false)) {
+            assert !SETTINGS.editConfigurable(PROJECT, page, p -> p.field.setText("discarded"));
+        }
+        assert page.stored.equals("edited") && page.cancel == 1 && page.dispose == 2;
+        try (var host = ShowSettingsUtil.withHost((project, configurable, form) -> true)) {
+            assert SETTINGS.editConfigurable(PROJECT, page);
+            assert page.apply == 1 && page.dispose == 3;
+            SETTINGS.showSettingsDialog(PROJECT, Page.class, p -> {
+                assert p.reset == 1;
+                p.field.setText("selected");
+            });
+        }
+        AtomicReference<ShowSettingsUtil.Session> window = new AtomicReference<>();
+        try (var host = ShowSettingsUtil.withWindowHost(window::set)) {
+            assert !SETTINGS.editConfigurable(PROJECT, page);
+        }
+        var session = window.get();
+        assert session.title().equals(page.display) && !session.isClosed();
+        var header = (JPanel)((BorderLayout)session.form().getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        var name = (JTextField)((BorderLayout)header.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+        name.setText("Updated");
+        assert page.display.equals("Updated");
+        page.setDisplayName("Replaced");
+        page.updateName();
+        assert name.getText().equals("Replaced");
+        page.field.setText("");
+        try {
+            session.apply();
+            throw new AssertionError("Invalid form was accepted");
+        } catch (ConfigurationException expected) {
+            assert !session.isClosed() && page.dispose == 3 && page.stored.equals("edited");
+        }
+        page.field.setText("accepted");
+        session.apply();
+        session.cancel();
+        assert session.isClosed() && page.dispose == 4 && page.apply == 2 && page.stored.equals("accepted");
+        try (var host = ShowSettingsUtil.withWindowHost(window::set)) {
+            SETTINGS.showSettingsDialog(PROJECT, page);
+        }
+        page.field.setText("discarded");
+        window.get().cancel();
+        window.get().cancel();
+        assert page.cancel == 2 && page.dispose == 5 && page.stored.equals("accepted");
+        try {
+            SETTINGS.editConfigurable(PROJECT, page);
+            throw new AssertionError("Missing dialog host was accepted");
+        } catch (IllegalStateException expected) {
+            assert expected.getMessage().contains("Dialog unavailable");
+            assert page.cancel == 3 && page.dispose == 6;
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try { run(); }
+            catch (Exception failure) { throw new AssertionError(failure); }
+        });
+        System.out.println("Settings dialog lifecycle checks passed");
+    }
+}

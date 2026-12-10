@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+runtime=${1:?Pass the directory containing the two JNA JARs}
+java=${2:-java}
+catalog="$(dirname "$0")/../src/bridge/runtime.tsv"
+scratch=$(mktemp -d)
+trap 'rm -r -- "$scratch"' EXIT
+mkdir -m 700 "$scratch/jna"
+jars=()
+while IFS=$'\t' read -r group artifact version digest family; do
+    [[ "$family" == jna ]] || continue
+    file="$scratch/$artifact-$version.jar"
+    cp "$runtime/$artifact-$version.jar" "$file"
+    if [[ "$(shasum -a 256 "$file" | cut -d ' ' -f 1)" != "$digest" ]]; then
+        echo "JNA checksum mismatch for $artifact" >&2
+        exit 1
+    fi
+    jars+=("$file")
+done < "$catalog"
+[[ ${#jars[@]} == 2 ]] || { echo "Incomplete JNA catalog" >&2; exit 1; }
+
+cat > "$scratch/NativeCheck.java" <<'JAVA'
+import com.sun.jna.Native;
+import com.sun.jna.Platform;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public final class NativeCheck {
+    public static void main(String[] args) throws Exception {
+        if (!Platform.isMac() || Native.POINTER_SIZE != 8) throw new AssertionError("Expected 64-bit macOS");
+        if (!Boolean.getBoolean("jna.nosys")) throw new AssertionError("Unexpected system lookup");
+        if (!Files.isDirectory(Path.of(System.getProperty("jna.tmpdir")))) throw new AssertionError("Missing temp directory");
+        Class.forName("com.sun.jna.platform.mac.SystemB", false, NativeCheck.class.getClassLoader());
+        System.out.printf("JNA %s on %s, pointer size %d bytes%n", Native.VERSION, Platform.ARCH, Native.POINTER_SIZE);
+    }
+}
+JAVA
+unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS IBM_JAVA_OPTIONS OPENJ9_JAVA_OPTIONS
+cp="$scratch:${jars[0]}:${jars[1]}"
+javac --release 17 -proc:none -cp "$cp" -d "$scratch" "$scratch/NativeCheck.java"
+"$java" -Djna.nosys=true "-Djna.tmpdir=$scratch/jna" -cp "$cp" NativeCheck

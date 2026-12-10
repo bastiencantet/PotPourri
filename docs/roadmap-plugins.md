@@ -11,8 +11,8 @@
 | Mesure | Dernière preuve | Condition de clôture |
 |---|---|---|
 | Distributions | [WebStorm 253](compatibility/2026-12-10/lot-6/webstorm-253.csv), 743 JAR, 98 des 102 classes recherchées localisées | Inventaire et visibilité vérifiés sur les builds IDEA et WebStorm visés, écarts par produit publiés |
-| Runtime | 14 JAR au catalogue. Deux chargeurs testés avec la même version de Jackson | Résolution avant exécution, conflits, mise à jour et retrait validés sur deux versions distinctes |
-| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-6/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-6/windows.csv). Aucun des deux parcours complet | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
+| Runtime | 17 JAR au catalogue dont 2 JNA facultatifs. Deux chargeurs testés avec la même version de Jackson | Résolution avant exécution, conflits, mise à jour et retrait validés sur deux versions distinctes |
+| Docker et Kubernetes | [123 actions](compatibility/2026-12-10/lot-7/actions.csv) et [2 arbres](compatibility/2026-12-10/lot-7/windows.csv). Connexion Docker simulée vérifiée, détails et journaux ouverts | Résultat attendu vérifié pour chaque action dans un contexte valide, erreurs et annulation incluses |
 | Marketplace | [100 versions suivies](compatibility/2026-12-10/suivi-100.csv), 39 avec essai Java lors du relevé initial | 100 bilans documentés. Publier séparément le nombre de plugins complets, partiels, bloqués et non testés |
 | IDE distribué | Compilation locale 0.1.19, essais en environnement isolé | Installation propre, mise à jour depuis la version précédente et retour arrière sur le paquet signé |
 
@@ -20,13 +20,13 @@
 
 | Responsable technique | Travail à prendre | Première preuve à joindre |
 |---|---|---|
-| Runtime Rust et Java | Examiner JNA, ses bibliothèques natives, leur architecture, les droits nécessaires et le comportement si elles sont indisponibles | Une opération locale bénigne sur chaque architecture annoncée, un refus explicite et un déchargement propre. Puis rejouer Connect sur un moteur jetable |
+| Runtime Rust et Java | Traiter le panneau ContentManagerImpl, le flux d’événements et le rechargement des bibliothèques natives | Afficher les détails et journaux du conteneur témoin, fermer puis rouvrir le plugin. Rejouer Connect sur un moteur jetable |
 | Interface GPUI et Swing | Relier NamedConfigurable, ShowSettingsUtil, notifications et progression à une vraie fenêtre de réglages | Edit Configuration ouvre le formulaire. Annuler laisse l’état intact. Appliquer survit à la réouverture |
 | Modèle de projet | Relier le fournisseur YAML au document actif, à ses modifications et à la sélection dans Services | Comparer un manifeste à une ressource fictive, corriger une erreur, annuler puis vérifier les plages de texte |
 | Hôte de fenêtres | Acheminer les événements vers GPUI dès leur arrivée, sans dépendre d’un clic Refresh | Deux projets simultanés, branche dépliée conservée, erreur visible une seule fois, aucune commande rejouée |
 | Banc de tests | Construire les contextes et les résultats attendus du [registre des actions](compatibility/2026-12-10/suivi-actions.csv) | Pour chaque classe, conserver l’essai sur texte, ajouter un cas activé et un cas désactivé avec leur preuve |
 
-Les 20 erreurs techniques couvrent quatre appels au PSI YAML, quatre à CounterUsagesCollector, deux à ShowSettingsUtil et dix autres signatures. Vérifier si les appels statistiques sont facultatifs sans envoyer de télémétrie. Pour les 94 refus de sélection, fournir selon l’action un répertoire, un éditeur, un serveur, un conteneur ou une ressource du cluster. Pour les neuf retours sans effet sur le texte, observer aussi l’arbre, les filtres, les dialogues, les événements et les requêtes. Un changement de diagnostic ne clôt aucune ligne.
+Au lot 6, les 20 erreurs techniques couvraient quatre appels au PSI YAML, quatre à CounterUsagesCollector, deux à ShowSettingsUtil et dix autres signatures. Vérifier si les appels statistiques sont facultatifs sans envoyer de télémétrie. Pour les 94 refus de sélection, fournir selon l’action un répertoire, un éditeur, un serveur, un conteneur ou une ressource du cluster. Pour les neuf retours sans effet sur le texte, observer aussi l’arbre, les filtres, les dialogues, les événements et les requêtes. Un changement de diagnostic ne clôt aucune ligne.
 
 ### Ordre des lots jusqu’à la livraison
 
@@ -301,3 +301,24 @@ Le [catalogue](../src/bridge/runtime.tsv) alimente désormais l’installateur m
 Sur le vrai plugin Docker en environnement isolé, Connect dépasse ObjectMapper, puis BooleanUtils après ajout de Commons Lang. Le premier échec asynchrone associé au chargeur apparaît au rafraîchissement suivant dans la fenêtre concernée. Le blocage observé est désormais `com.sun.jna.LastErrorException`. Avant de proposer JNA, valider son composant natif, son architecture et ses conditions d’exécution dans un banc dédié. Edit Configuration attend toujours ShowSettingsUtil. Aucune connexion au moteur du Mac ni au cluster.
 
 Les [123 actions](compatibility/2026-12-10/lot-6/actions.csv) conservent leurs diagnostics du lot 5, dont 20 erreurs techniques. Les deux [fenêtres](compatibility/2026-12-10/lot-6/windows.csv) produisent leurs arbres en JVM partagée et isolée. Le clic Connect constitue un essai séparé. Le chargement à la demande par analyse des besoins et la validation graphique restent à faire.
+
+## Lot 7 · premier parcours de connexion Docker, 10 décembre 2026
+
+Le [test Docker sur Mac](../script/test-docker-plugin-mac) utilise l’archive Marketplace 262.13037.25 épinglée par empreinte. Il copie OpenJ9 et les bibliothèques vérifiées dans un dossier temporaire. Le worker isolé peut joindre uniquement la socket Unix du moteur simulé. Le plugin demande la version, les conteneurs et leurs détails. Le test vérifie l’état Connected, le nœud fixture-app sous Containers, la commande Disconnect, l’état Disconnected, la disparition du nœud et le retrait de la configuration de session.
+
+Cette preuve concerne l’arbre transmis par le pont. Le test ne valide ni le rendu GPUI, ni les journaux, ni un moteur de travail. Le flux d’événements simulé renvoie 503. Le plugin signale encore l’absence de ContentManagerImpl pendant le parcours. Edit Configuration attend MasterDetailsComponent. Le pont sait ouvrir un formulaire simple, appliquer, corriger une erreur et annuler. Il refuse l’application quand des champs ne sont pas représentables. La reprise synchrone d’un appel qui attend le résultat du dialogue reste à traiter.
+
+### Rejouer le test
+
+Sur macOS Apple Silicon, fournir l’archive ZIP épinglée, l’exécutable window_inventory construit par Cargo, le host.jar du pont, le dossier des 17 JAR du catalogue et le dossier Home d’OpenJ9 25. Le test ne télécharge rien. Son processus dédié utilise JNA indépendamment du réglage de l’IDE.
+
+```sh
+cargo build --locked --example window_inventory
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+```
+
+JNA 5.19.1 reste facultative. L’installateur standard l’exclut. L’option `--jna-only` installe ses deux JAR. La variable `POTPOURRI_ENABLE_JNA=1` au lancement active leur mise à disposition pour les plugins de ce processus. JNA permet d’exécuter du code natif. Réserver cette option aux archives de confiance. La présence d’une JVM séparée ne constitue pas un bac à sable. Le test dédié a vérifié la taille des pointeurs avec OpenJ9 et Temurin 25 sur ARM64. Le binaire Intel n’a pas été exécuté.
+
+### Résultats comparables
+
+Les [123 actions](compatibility/2026-12-10/lot-7/actions.csv) ont été rejouées sur le même texte, hors ligne et sans JNA. On relève 95 refus de sélection, 19 erreurs techniques et 9 retours sans effet sur le texte. SyncComposeFileWithServiceView atteint le contrôle de sélection. Les [deux fenêtres](compatibility/2026-12-10/lot-7/windows.csv) produisent leurs arbres. Le PSI YAML expose les documents et valeurs de premier niveau à partir des nœuds transmis par l’éditeur. Il reste à réanalyser après modification, valider les actions sur de vrais manifestes et tester un cluster jetable.

@@ -12,6 +12,25 @@ public final class CoroutineBridgeTest {
         var original = Thread.currentThread().getContextClassLoader();
         Project first = () -> "Example";
         Project other = () -> "Example";
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                Object result = com.intellij.platform.ide.progress.TasksKt.runWithModalProgressBlocking(
+                    first, "Progress", (scope, continuation) -> {
+                        assert !SwingUtilities.isEventDispatchThread();
+                        var answer = new CompletableFuture<String>();
+                        SwingUtilities.invokeLater(() -> answer.complete("resumed"));
+                        return com.intellij.util.io.CoroutinesKt.await(answer, continuation);
+                    });
+                assert result.equals("resumed");
+                try {
+                    com.intellij.platform.ide.progress.TasksKt.runWithModalProgressBlocking(
+                        first, "Progress", (scope, continuation) -> { throw new IllegalArgumentException("fixture"); });
+                    throw new AssertionError("Lost modal failure");
+                } catch (IllegalArgumentException expected) {
+                    assert "fixture".equals(expected.getMessage());
+                }
+            } catch (Throwable failure) { throw new AssertionError(failure); }
+        });
         var key = Key.<String>create("fixture");
         var edt = CoroutinesKt.getEDT(Dispatchers.INSTANCE);
         assert ((CoroutineDispatcher)edt).isDispatchNeeded(edt);
