@@ -51,11 +51,15 @@ fn services_respect_namespaces_and_order_named_extensions() {
       <extensionPoints><extensionPoint qualifiedName="org.sample.item"/></extensionPoints>
       <extensions defaultExtensionNs="com.intellij">
         <remoteServer.type implementation="sample.Engine"/>
+        <applicationService serviceInterface="sample.EngineApi" serviceImplementation="sample.EngineImpl" testServiceImplementation="ignored.Test"/>
+        <projectService serviceInterface="sample.EngineApi" serviceImplementation="sample.LocalImpl"/>
+        <projectService serviceInterface="sample.EngineApi" serviceImplementation="sample.LocalImpl"/>
         <serviceViewContributor implementation="sample.List"/>
         <serviceViewContributor implementation="sample.List"/>
       </extensions>
       <extensions defaultExtensionNs="org.sample">
         <serviceViewContributor implementation="unrelated.Class"/>
+        <applicationService serviceInterface="unrelated.Api" serviceImplementation="ignored.Type"/>
         <item implementation="sample.Second" order="last"/>
         <item implementation="sample.First" order="first"/>
       </extensions>
@@ -74,6 +78,14 @@ fn services_respect_namespaces_and_order_named_extensions() {
         vec![
             ("org.sample.item".into(), "sample.First".into()),
             ("org.sample.item".into(), "sample.Second".into()),
+            (
+                "@applicationService:sample.EngineApi".into(),
+                "sample.EngineImpl".into()
+            ),
+            (
+                "@projectService:sample.EngineApi".into(),
+                "sample.LocalImpl".into()
+            ),
         ]
     );
 }

@@ -99,7 +99,10 @@ fn rpc_resolves_only_registered_backends_in_the_current_session() -> Result<()> 
     use std::process::Command;
     let host = std::path::Path::new(concat!(env!("OUT_DIR"), "/java.jar"));
     let jar = zip::ZipArchive::new(std::fs::File::open(host)?)?;
-    assert!(!jar.file_names().any(|name| name.starts_with("kotlin/")));
+    assert!(
+        !jar.file_names()
+            .any(|name| name.starts_with("kotlin/") || name.starts_with("kotlinx/"))
+    );
     let dir = tempfile::tempdir()?;
     assert!(
         Command::new("javac")
