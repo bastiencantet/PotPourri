@@ -7,7 +7,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 6,13710,Chinese (Simplified) Language Pack / 中文语言包,232.322,575323,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 7,26104,"Junie, the AI coding agent by JetBrains",263.2144.30,1223531,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 8,6954,Kotlin,263.8311.190-IJ,1231879,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
-9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les filtres et les opérations sur une ressource jetable après validation de la reconnexion,partiel,macOS ARM64 OpenJ9 25 socket Docker simulée,lot-8/services.md
+9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les filtres et les opérations sur une ressource jetable après validation des détails et des journaux,partiel,macOS ARM64 OpenJ9 25 VM Docker Linux 27.5.1 en lecture seule,lot-11/moteur-jetable.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 11,6351,Dart,512.0.0,1234456,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 12,13115,GitHub,263.8311.30,1224622,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
@@ -23,7 +23,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 22,164,IdeaVim,2.49.1,1225302,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 23,26071,MCP Server,263.8311.121,1230369,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 24,8195,Toml,263.7307.112,1207391,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la comparaison YAML et les nouveaux événements après validation de la liste du namespace,partiel,macOS ARM64 OpenJ9 25 API loopback et kubectl simulé,lot-8/services.md
+25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la comparaison YAML et les nouveaux événements après validation des journaux du pod,partiel,macOS ARM64 OpenJ9 25 cluster K3s jetable en lecture seule et API simulée,lot-12/cluster-jetable.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
@@ -66,7 +66,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 65,6981,Ini,263.7307.112,1207332,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 66,7219,Symfony Plugin,2026.2.316,1228508,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
 67,26511,SSH Remote Run,263.7307.115,1207749,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-68,9792,Key Promoter X,2026.1.2,1098878,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+68,9792,Key Promoter X,2026.1.2,1098878,declarations,1,Lot 14 · vérifier la réception des raccourcis et les statistiques après validation du bouton de mise en veille,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
 69,7287,Karma,263.7307.110,1207493,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 70,27164,Maven,263.7307.200,1212309,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 71,9333,Makefile Language,263.7307.101,1207125,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
+seed=/mnt/jzedi-seed
+runtime=/run/jzedi-docker
+mkdir -p "$runtime" /var/lib/jzedi-docker /usr/local/lib/jzedi-docker "$runtime/client"
+tar -xzf "$seed/docker.tgz" -C /usr/local/lib/jzedi-docker
+export PATH="/usr/local/lib/jzedi-docker/docker:/usr/sbin:/usr/bin:/sbin:/bin"
+printf '{}\n' > "$runtime/daemon.json"
+socket=unix://$runtime/docker.sock
+docker() { command docker --config "$runtime/client" --host "$socket" "$@"; }
+dockerd --host "$socket" --data-root /var/lib/jzedi-docker --exec-root "$runtime/exec" \
+    --pidfile "$runtime/pid" --config-file "$runtime/daemon.json" --bridge none \
+    --iptables=false --ip6tables=false --ip-masq=false --ip-forward=false --storage-driver=vfs \
+    >/var/log/jzedi-dockerd.log 2>&1 &
+server=$!
+trap 'kill "${server}" 2>/dev/null || true' EXIT
+for attempt in $(seq 1 40); do
+    if docker version --format '{{.Server.Version}}' 2>/dev/null | grep -qx '27.5.1'; then break; fi
+    if ! kill -0 "$server" || [[ "$attempt" == 40 ]]; then
+        tail -30 /var/log/jzedi-dockerd.log
+        exit 1
+    fi
+    sleep 1
+done
+docker version --format '{{.Server.Version}}' | grep -qx '27.5.1'
+echo 'JZEDI DOCKER ENGINE_READY'
+
+docker load -i "$seed/fixture.tar"
+container=fixture-app
+docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETAIL=fixture-detail-value \
+    rancher/mirrored-library-busybox:1.37.0 /bin/sh -c 'printf "%s\n" fixture-log-line; sleep 180'
+[[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
+docker logs "$container" | grep -qx fixture-log-line
+python3 "$seed/dockerapi.py" "$runtime/docker.sock" &
+proxy=$!
+trap 'kill "$proxy" 2>/dev/null || true; kill "$server" 2>/dev/null || true' EXIT
+for attempt in $(seq 1 15); do
+    if curl --noproxy '*' -fsS http://127.0.0.1:18081/_ping | grep -qx OK; then break; fi
+    if [[ "$attempt" == 15 ]]; then exit 1; fi
+    sleep 1
+done
+[[ $(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18081/containers/fixture-app/stop) == 403 ]]
+echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
+sleep 100
+docker stop --time 2 "$container"
+docker rm "$container"
+[[ -z $(docker ps --all --filter "name=^/${container}$" --format '{{.Names}}') ]]
+echo 'JZEDI DOCKER LIVE_REPLAY_CONTAINER_REMOVED'

@@ -6,4 +6,17 @@ La fixture BusyBox chargée hors ligne a été créée pour cette exécution. Le
 
 L’empreinte locale du moteur statique est `e6b53725a73763ab3f988c73f8772eaed429754c1a579db5ff11f21990fd1817`. L’image BusyBox provient de l’archive K3s ARM64 1.34.3+k3s1 vérifiée avec son manifeste SHA-256. [Distribution des binaires Docker](https://docs.docker.com/engine/install/binaries/).
 
-Le [scénario du plugin dans Services](../lot-8/services.md) couvre les détails, les journaux et la déconnexion sur la socket simulée du banc. Le rejeu des opérations mutantes depuis l’interface du plugin vers le moteur jetable reste ouvert.
+## Rejeu du plugin sur le moteur jetable
+
+Un second invité éphémère a démarré Docker Engine 27.5.1 avec la même image. Le conteneur `fixture-app` tourne sans réseau et écrit `fixture-log-line`. Le serveur HTTP de l’invité refuse les écritures. Il autorise uniquement les lectures nécessaires au scénario et borne la lecture des réponses. Le lancement QEMU conserve `restrict=on` et ajoute une redirection de `127.0.0.1:$PORT` vers le serveur de l’invité. Le worker macOS n’a accès qu’à sa socket Unix privée. Le relais du test vérifie l’identité de l’invité et transmet ces requêtes au port loopback.
+
+Le rejeu passe aussi avec le pont Java extrait du binaire Jzedi `e3bfbcc879` (PotPourri `b2d01d1`). Le journal série de cette VM confirme la suppression du conteneur et l’arrêt de l’invité. Le rejeu utilise l’archive Docker `7724-1231788.zip` vérifiée par empreinte. Il exige l’apparition du conteneur dans Services et des réponses HTTP réussies d’inspection et de lecture du journal pour un identifiant de conteneur du moteur. Il lit `FIXTURE_DETAIL=fixture-detail-value` dans le tableau de bord et `fixture-log-line` dans l’onglet Log, puis vérifie la déconnexion, la disparition du conteneur de l’arbre et la réouverture de la fenêtre dans la même JVM. Les requêtes d’événements Docker en continu et les mutations du moteur restent hors de ce scénario.
+
+Le média cloud-init monte le volume `CIDATA` en lecture seule sur `/mnt/jzedi-seed`. Il contient le moteur (`docker.tgz`), la fixture BusyBox (`fixture.tar`), [le relais en lecture seule](dockerapi.py) et [le scénario lancé dans l’invité](verify-docker-plugin.sh), copié sous `verify-docker.sh`. Le script de l’invité vérifie le refus de `POST`, arrête et supprime le conteneur à la fin de la fenêtre de test. L’invité éphémère s’éteint ensuite via cloud-init.
+
+```sh
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario logs --disposable-guest-port "$PORT"
+```
+
+Le [scénario avec réponses simulées](../lot-8/services.md) couvre aussi les ports et les montages affichés dans les détails. Les filtres et les opérations déclenchées depuis l’interface du plugin restent à tester.

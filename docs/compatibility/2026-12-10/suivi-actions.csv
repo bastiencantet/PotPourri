@@ -1,9 +1,9 @@
 rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,evidence
 9,com.intellij.docker.action.AddDockerConnectionAction,technical,Configuration de serveur de test,à tester,à tester,,
 9,com.intellij.docker.action.DeleteConnectionAction,selection,Configuration de serveur de test,à tester,à tester,,
-9,com.intellij.docker.action.DockerConnectAction,selection,Configuration de serveur de test,socket simulée validée,à tester,lot-8/services.md,
+9,com.intellij.docker.action.DockerConnectAction,selection,Configuration de serveur de test,validé sur Docker Linux jetable en lecture seule,à tester,fixture-app affiché après connexion,lot-11/moteur-jetable.md
 9,com.intellij.docker.action.DockerDeploymentEditConfigurationAction,selection,Déploiement de test,à tester,à tester,,
-9,com.intellij.docker.action.DockerDisconnectAction,selection,Configuration de serveur de test,socket simulée validée,à tester,lot-8/services.md,
+9,com.intellij.docker.action.DockerDisconnectAction,selection,Configuration de serveur de test,validé sur Docker Linux jetable en lecture seule,à tester,fixture-app retiré et fenêtre rouverte dans la même JVM,lot-11/moteur-jetable.md
 9,com.intellij.docker.action.DockerFilterActionGroup$FilterDevcontainersAction,no-effect,Arbre avec éléments visibles et filtrables,à tester,à tester,,
 9,com.intellij.docker.action.DockerFilterActionGroup$FilterStoppedContainersAction,no-effect,Arbre avec éléments visibles et filtrables,à tester,à tester,,
 9,com.intellij.docker.action.DockerFilterActionGroup$FilterUntaggedImagesAction,no-effect,Arbre avec éléments visibles et filtrables,à tester,à tester,,
