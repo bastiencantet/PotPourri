@@ -3,6 +3,8 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import struct
@@ -10,11 +12,14 @@ import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
+import zipfile
 
 parser = argparse.ArgumentParser(description=__doc__)
 for name in ("repo", "archives", "inventory", "host", "runtime", "java_home"):
     parser.add_argument(name, type=Path)
 parser.add_argument("--rank", action="append", type=int)
+parser.add_argument("--provider-rank", action="append", type=int, default=[],
+                    help="Add the checked libraries of a pinned provider to the diagnostic classpath")
 args = parser.parse_args()
 sys.path.insert(0, str(args.repo / "script"))
 from plugin_window_fixture import command, stage
@@ -48,6 +53,33 @@ def frame(data):
     raise ValueError("Missing window frame terminator")
 
 
+def provider_libraries(directory):
+    dependencies = []
+    remaining = 128 * 1024**2
+    for rank in dict.fromkeys(args.provider_rank):
+        row = archives.get(rank)
+        if row is None:
+            raise ValueError(f"No pinned provider at rank {rank}")
+        source = args.archives / f"{row['plugin_id']}-{row['update']}.zip"
+        if source.stat().st_size > 32 * 1024**2:
+            raise ValueError(f"Provider rank {rank} exceeds the archive budget")
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != row["expected_sha256"]:
+            raise ValueError(f"Unexpected digest for {source.name}")
+        with zipfile.ZipFile(BytesIO(data)) as archive:
+            for entry in archive.infolist():
+                if not entry.filename.endswith(".jar") or "lib/" not in entry.filename:
+                    continue
+                remaining -= entry.file_size
+                if remaining < 0 or len(dependencies) == 128:
+                    raise ValueError("Pinned libraries exceed the replay budget")
+                jar = archive.read(entry)
+                target = directory / f"provider-{len(dependencies)}.jar"
+                target.write_bytes(jar)
+                dependencies.append((target, hashlib.sha256(jar).hexdigest()))
+    return dependencies
+
+
 def run(job):
     rank, name = job
     row = archives[rank]
@@ -62,7 +94,8 @@ def run(job):
     try:
         with tempfile.TemporaryDirectory(prefix="pp-window-recheck-", dir="/private/tmp") as tmp:
             directory = Path(tmp)
-            scratch, java, base, initial = stage(inputs, directory, row["expected_sha256"], window_name=name)
+            scratch, java, base, initial = stage(inputs, directory, row["expected_sha256"], window_name=name,
+                                                dependencies=provider_libraries(directory))
             env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
             process = subprocess.run(command(directory, scratch, java, base), cwd=scratch, env=env,
                                      input=initial, capture_output=True, timeout=16, check=True)
@@ -76,7 +109,7 @@ def run(job):
                 "displayed" if answer["labels"] else "no actionable content"
             )
             return {**answer, "status": status, "diagnostics": diagnostics[:7]}
-    except (OSError, RuntimeError, ValueError, StopIteration, struct.error, subprocess.SubprocessError) as failure:
+    except (OSError, RuntimeError, ValueError, StopIteration, struct.error, subprocess.SubprocessError, zipfile.BadZipFile) as failure:
         return {**answer, "status": "blocked", "diagnostics": [str(failure) or type(failure).__name__]}
 
 

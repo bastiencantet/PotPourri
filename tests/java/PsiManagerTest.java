@@ -2,6 +2,9 @@ package potpourri;
 
 import com.intellij.lang.Language;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.roots.OrderRootType;
+import com.intellij.openapi.roots.ProjectRootManager;
+import com.intellij.openapi.roots.libraries.LibraryTablesRegistrar;
 import com.intellij.openapi.util.ModificationTracker;
 import com.intellij.openapi.util.UserDataHolderBase;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -19,6 +22,7 @@ public final class PsiManagerTest {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(PsiManagerTest::checkSnapshotLookup);
         checkCachedValues();
+        checkProjectLibraries();
     }
 
     private static void checkSnapshotLookup() {
@@ -103,6 +107,50 @@ public final class PsiManagerTest {
             check(!cached.hasUpToDateValue(), "A deleted file invalidates the cached value");
         } finally {
             Files.deleteIfExists(path);
+        }
+    }
+
+    private static void checkProjectLibraries() throws Exception {
+        Project first = () -> "Example";
+        Project second = () -> "Example";
+        var registrar = LibraryTablesRegistrar.getInstance();
+        var table = registrar.getLibraryTable(first);
+        var otherTable = registrar.getLibraryTable(second);
+        var roots = ProjectRootManager.getInstance(first);
+        var otherRoots = ProjectRootManager.getInstance(second);
+        var initial = roots.getModificationCount();
+        var otherInitial = otherRoots.getModificationCount();
+
+        var path = Files.createTempDirectory("pp-library-fixture-");
+        try {
+            var directory = VirtualFileManager.getInstance().findFileByNioPath(path);
+            var library = table.createLibrary("Project library");
+            check(roots.getModificationCount() != initial, "A new library modifies project roots");
+            var cache = CachedValuesManager.getManager(first).createCachedValue(
+                    () -> CachedValueProvider.Result.create(library.getFiles(OrderRootType.CLASSES), roots),
+                    false);
+            var update = library.getModifiableModel();
+            var stale = library.getModifiableModel();
+            update.addRoot(directory, OrderRootType.CLASSES);
+            check(cache.getValue().length == 0 && cache.hasUpToDateValue(), "Staged roots remain invisible");
+            update.commit();
+            check(!cache.hasUpToDateValue() && cache.getValue()[0] == directory, "Commit publishes and invalidates");
+            stale.addRoot(directory, OrderRootType.SOURCES);
+            try {
+                stale.commit();
+                throw new AssertionError("A stale library edit was accepted");
+            } catch (IllegalStateException expected) {
+                stale.dispose();
+            }
+            check(library.getUrls(OrderRootType.SOURCES).length == 0, "A failed edit changes no roots");
+            check(otherTable.getLibraries().length == 0 && otherRoots.getModificationCount() == otherInitial,
+                    "Project libraries and changes stay in their own project");
+            otherTable.removeLibrary(library);
+            check(table.getLibraryByName("Project library") == library, "Another project cannot remove the library");
+            table.removeLibrary(library);
+            check(table.getLibraries().length == 0 && !cache.hasUpToDateValue(), "Removing a library invalidates roots");
+        } finally {
+            Files.delete(path);
         }
     }
 
