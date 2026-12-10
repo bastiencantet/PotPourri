@@ -1,0 +1,81 @@
+"""Keep a confined plugin replay at a positively observed protocol frame for measurement."""
+from pathlib import Path
+import runpy
+import subprocess
+import signal
+import sys
+import tempfile
+import time
+from types import SimpleNamespace
+
+kind, repo, coordination, *files = sys.argv[1:]
+repo, coordination = Path(repo), Path(coordination)
+sys.path.insert(0, str(repo / 'script'))
+script = repo / f'script/test-{kind}-plugin-mac'
+module = runpy.run_path(str(script))
+exercise = module['exercise']
+original_command = module["command"]
+marker = {'docker': b'fixture-log-line', 'kubernetes': b'fixture-worker',
+          'key-promoter': '☑ Snooze Notifications'.encode(),
+          'plantuml': b'Show Border Around Links',
+          'checkstyle': '☐ Display Warnings'.encode()}[kind]
+scenario = 'logs' if kind == 'docker' else 'workloads'
+
+
+def instrument_command(directory, scratch, java, base, **kwargs):
+    arguments = original_command(directory, scratch, java, base, **kwargs)
+    heap = scratch / "heap.txt"
+    (coordination / (kind + "-heap")).write_text(str(heap))
+    arguments[4:4] = ["-Xdump:none", f"-Xdump:java:events=user,file={heap}"]
+    return arguments
+
+
+def measure(worker, *args):
+    stream = worker.stdout
+    class Observed:
+        ready = False
+
+        def read(self, size):
+            value = stream.read(size)
+            if not self.ready and marker in value:
+                self.ready = True
+                (coordination / kind).write_text(str(worker.pid))
+                deadline = time.monotonic() + 65
+                while not (coordination / 'release').exists():
+                    if time.monotonic() > deadline or worker.poll() is not None:
+                        raise RuntimeError(f'{kind} worker did not stay ready')
+                    time.sleep(0.05)
+            return value
+
+    worker.stdout = Observed()
+    try:
+        return exercise(worker, *args)
+    finally:
+        worker.stdout = stream
+
+signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError(kind)))
+archive, inventory, host, runtime, java_home, *extra = map(Path, files)
+args = SimpleNamespace(archive=archive, inventory=inventory, host=host, runtime=runtime,
+                       java_home=java_home, scenario=scenario, idea_app=None,
+                       yaml=extra[0] if extra else None, disposable_guest_port=None)
+with tempfile.TemporaryDirectory(prefix=f'pp-measure-{kind}-', dir='/private/tmp') as directory:
+    directory = Path(directory)
+    if kind in ("key-promoter", "plantuml", "checkstyle"):
+        from plugin_window_fixture import stage
+        window_name = {"key-promoter": "Key Promoter X", "plantuml": "PlantUML", "checkstyle": "CheckStyle"}[kind]
+        scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_name)
+        env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+        with subprocess.Popen(instrument_command(directory, scratch, java, base), cwd=scratch, env=env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+            try:
+                signal.alarm(75)
+                measure(worker, initial)
+            finally:
+                signal.alarm(0)
+                if worker.poll() is None:
+                    worker.kill()
+    else:
+        run = module["run"]
+        run.__globals__["exercise"] = measure
+        run.__globals__["command"] = instrument_command
+        run(args, directory)

@@ -1,0 +1,148 @@
+"""Measure Jzedi with actively connected, separately confined Services fixture workers."""
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+jzedi, potpourri, worker, lab, inventory, java_home, yaml, host, key_promoter, plantuml, checkstyle = map(Path, sys.argv[1:])
+
+
+def wait_for_pid(directory, kind, process):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline and process.poll() is None:
+        ready = directory / kind
+        if ready.exists() and (pid := ready.read_text().strip()).isdigit():
+            return int(pid)
+        time.sleep(0.05)
+    raise RuntimeError(f'{kind} did not reach the replay checkpoint')
+
+
+def measure(label, pids):
+    points = {}
+    for kind, pid in pids.items():
+        rss = int(subprocess.check_output(['/bin/ps', '-o', 'rss=', '-p', str(pid)])) / 1024
+        summary = subprocess.run(['/usr/bin/vmmap', '-summary', str(pid)],
+                                 capture_output=True, text=True, timeout=12, check=True).stdout
+        match = re.search(r'^Physical footprint:\s+([0-9.]+)([KMG])\b', summary, re.M)
+        if match is None:
+            raise ValueError(f'No physical footprint for {kind}')
+        footprint = float(match[1]) * {'K': 1 / 1024, 'M': 1, 'G': 1024}[match[2]]
+        points[kind] = {'rss_mib': round(rss, 2), 'physical_mib': footprint}
+    print(json.dumps({'stage': label, 'processes': points,
+                      'total_rss_mib': round(sum(x['rss_mib'] for x in points.values()), 2),
+                      'sum_physical_mib': round(sum(x['physical_mib'] for x in points.values()), 2)}), flush=True)
+
+def measure_heap(run, coordination, processes):
+    for kind in ("docker", "kubernetes", "key-promoter", "plantuml", "checkstyle"):
+        dump = Path((coordination / (kind + "-heap")).read_text())
+        os.kill(processes[kind], signal.SIGQUIT)
+        deadline = time.monotonic() + 6
+        while time.monotonic() < deadline:
+            if dump.is_file():
+                raw = dump.read_text(errors="replace")
+                total = re.search(r"^1STHEAPTOTAL[^:\n]*:\s+([0-9]+)", raw, re.M)
+                used = re.search(r"^1STHEAPINUSE[^:\n]*:\s+([0-9]+)", raw, re.M)
+                if total and used:
+                    diagnostics = lab / f'build33-native-{run}-{kind}.txt'
+                    diagnostics.write_text('\n'.join(line for line in raw.splitlines() if 'MEMUSER' in line) + '\n')
+                    print(json.dumps({"run": run, "heap": kind, "committed_bytes": int(total[1]),
+                                      "used_bytes": int(used[1])}), flush=True)
+                    break
+            time.sleep(0.1)
+        else:
+            raise RuntimeError(f"No OpenJ9 heap figures for {kind}")
+
+
+for run in range(1, 4):
+    with tempfile.TemporaryDirectory(prefix='jzedi-services-measure-', dir='/private/tmp') as temporary:
+        scratch = Path(temporary)
+        home = scratch / 'home'
+        data = scratch / 'data'
+        project = scratch / 'project'
+        for path in (home, data, project):
+            path.mkdir()
+        fixture = project / 'note.txt'
+        fixture.write_text('Jzedi isolated Services performance fixture\n')
+        profile = f'''(version 1)
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write* (subpath {json.dumps(str(scratch))}) (literal "/dev/null"))
+(deny file-read* (subpath {json.dumps(str(Path.home() / 'Library/Application Support/Jzedi'))})
+                 (subpath {json.dumps(str(Path.home() / '.kube'))})
+                 (subpath {json.dumps(str(Path.home() / '.docker'))}))
+'''
+        env = {'HOME': str(home), 'CFFIXED_USER_HOME': str(home), 'TMPDIR': str(scratch),
+               'PATH': '/usr/bin:/bin', 'USER': os.environ['USER']}
+        pids = {}
+        tasks = []
+        with (scratch / 'ide.log').open('wb') as ide_log, (scratch / 'docker.log').open('wb') as docker_log, (scratch / 'kube.log').open('wb') as kube_log, (scratch / 'key.log').open('wb') as key_log, (scratch / 'plantuml.log').open('wb') as plantuml_log, (scratch / 'checkstyle.log').open('wb') as checkstyle_log:
+            ide = subprocess.Popen(['/usr/bin/sandbox-exec', '-p', profile, jzedi, '--user-data-dir', data, fixture],
+                                   cwd=jzedi.parents[2], env=env, stdout=ide_log, stderr=ide_log, start_new_session=True)
+            tasks.append(ide)
+            try:
+                deadline = time.monotonic() + 20
+                while time.monotonic() < deadline and ide.poll() is None:
+                    if (data / 'db/0-global/db.sqlite').exists() and any(
+                            b'starting zed version' in item.read_bytes() for item in home.rglob('*.log')):
+                        break
+                    time.sleep(0.05)
+                else:
+                    raise RuntimeError('IDE did not reach startup')
+                time.sleep(1)
+                pids['jzedi'] = ide.pid
+                measure(f'{run}/0', pids)
+                docker = subprocess.Popen([sys.executable, '-B', worker, 'docker', potpourri, scratch,
+                    lab / 'data/7724-1231788.zip', inventory, host,
+                    lab / 'jackson-catalogue.Q3AhKm', java_home], stdout=docker_log, stderr=docker_log, start_new_session=True)
+                tasks.append(docker)
+                pids['docker'] = wait_for_pid(scratch, 'docker', docker)
+                measure(f'{run}/1', pids)
+                kube = subprocess.Popen([sys.executable, '-B', worker, 'kubernetes', potpourri, scratch,
+                    lab / 'data/10485-1227288.zip', inventory, host,
+                    lab / 'lab/runtime-ktor', java_home, yaml], stdout=kube_log, stderr=kube_log, start_new_session=True)
+                tasks.append(kube)
+                pids['kubernetes'] = wait_for_pid(scratch, 'kubernetes', kube)
+                measure(f'{run}/2', pids)
+                key = subprocess.Popen([sys.executable, '-B', worker, 'key-promoter', potpourri, scratch,
+                    key_promoter, inventory, host, lab / 'lab/runtime', java_home],
+                    stdout=key_log, stderr=key_log, start_new_session=True)
+                tasks.append(key)
+                pids['key-promoter'] = wait_for_pid(scratch, 'key-promoter', key)
+                measure(f'{run}/3', pids)
+                plant = subprocess.Popen([sys.executable, '-B', worker, 'plantuml', potpourri, scratch,
+                    plantuml, inventory, host, lab / 'lab/runtime', java_home],
+                    stdout=plantuml_log, stderr=plantuml_log, start_new_session=True)
+                tasks.append(plant)
+                pids['plantuml'] = wait_for_pid(scratch, 'plantuml', plant)
+                measure(f'{run}/4', pids)
+                check = subprocess.Popen([sys.executable, '-B', worker, 'checkstyle', potpourri, scratch,
+                    checkstyle, inventory, host, lab / 'lab/runtime', java_home],
+                    stdout=checkstyle_log, stderr=checkstyle_log, start_new_session=True)
+                tasks.append(check)
+                pids['checkstyle'] = wait_for_pid(scratch, 'checkstyle', check)
+                measure(f'{run}/5', pids)
+                measure_heap(run, scratch, pids)
+                (scratch / 'release').touch()
+                for process in (docker, kube, key, plant, check):
+                    if process.wait(timeout=12):
+                        raise RuntimeError('A measured plugin replay failed after the checkpoint')
+            except BaseException:
+                for name in ('ide.log', 'docker.log', 'kube.log', 'key.log', 'plantuml.log', 'checkstyle.log'):
+                    print(name, (scratch / name).read_text(errors='replace')[-2200:], file=sys.stderr)
+                raise
+            finally:
+                (scratch / 'release').touch(exist_ok=True)
+                for process in tasks:
+                    if process.poll() is None:
+                        os.killpg(process.pid, signal.SIGTERM)
+                        try:
+                            process.wait(timeout=4)
+                        except subprocess.TimeoutExpired:
+                            os.killpg(process.pid, signal.SIGKILL)
+                            process.wait()

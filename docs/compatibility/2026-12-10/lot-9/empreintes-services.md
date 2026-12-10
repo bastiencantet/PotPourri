@@ -51,3 +51,34 @@ Le banc ajoute PlantUML, avec le menu de réglages ouvert, après le journal de 
 | 4 | 683,83 Mio | 454,7 Mio | 452,7–477,7 Mio |
 
 Les [15 relevés de processus](empreintes-services-build31.csv) couvrent les étapes de démarrage et d’ouverture. Les [12 relevés du tas](heap-build31.csv) sont pris au dernier point, avec les quatre fenêtres actives. Les médianes de tas utilisé sont de 28,90 Mio pour Docker, 17,02 Mio pour Kubernetes, 6,46 Mio pour Key Promoter X et 8,23 Mio pour PlantUML.
+
+
+## Cinq plugins actifs et fermetures avec le build 33
+
+Le banc lance Jzedi `1ddcec595d` sur trois profils vierges. Les cinq JVM confinées utilisent le pont extrait du paquet build 33, issu de PotPourri `50bd919`. Les mêmes quatre parcours servent de repères. Le cinquième worker ouvre l’onglet Scan de CheckStyle et désactive **Display Warnings** avant le relevé. Tous les parcours reprennent après le relevé et terminent leurs vérifications. Le test CheckStyle porte sur la fenêtre et le filtre, et l’analyse de fichiers reste ouverte.
+
+| Plugins actifs | RSS médian cumulé | Somme médiane des empreintes physiques | Valeurs extrêmes de la somme physique |
+|---|---:|---:|---:|
+| 0 | 282,55 Mio | 171,6 Mio | 44,0–171,7 Mio |
+| 1 | 449,99 Mio | 272,0 Mio | 271,9–275,0 Mio |
+| 2 | 587,73 Mio | 360,8 Mio | 360,6–360,9 Mio |
+| 3 | 633,81 Mio | 404,5 Mio | 403,3–405,5 Mio |
+| 4 | 709,49 Mio | 453,4 Mio | 452,9–454,3 Mio |
+| 5 | 753,94 Mio | 509,1 Mio | 507,0–509,7 Mio |
+
+Le [relevé détaillé](empreintes-services-build33.csv) compte dix-huit points. Le [relevé du tas](heap-build33.csv) donne des médianes de 29,80 Mio pour Docker, 16,39 Mio pour Kubernetes, 6,34 Mio pour Key Promoter X, 8,73 Mio pour PlantUML et 9,48 Mio pour CheckStyle. Les [compteurs OpenJ9](native-build33.csv) donnent les octets comptabilisés par le runtime pour le tas réservé, les classes, les threads et le JIT. Ces catégories peuvent comprendre de la mémoire virtuelle réservée. Les valeurs d’empreinte physique proviennent de `vmmap`.
+
+Sur dix ouvertures et fermetures CheckStyle dans la même JVM, le filtre revient chaque fois à son état de départ. L’empreinte 250 ms après la fermeture passe de 54,8 à 68,3 Mio. Dans un second passage avec une sonde Java qui garde des références faibles et demande une collecte après chaque fermeture, les dix chargeurs observés sont collectés. Le [relevé des fermetures](fermetures-checkstyle-build33.csv) conserve les deux passages. L’évolution de l’empreinte reste à attribuer par catégorie et à reproduire avec d’autres plugins.
+
+Le [banc macOS](banc-build33/) utilise le même résolveur de dépendances épinglées que les tests des plugins. Docker et Kubernetes vont uniquement vers leur socket ou port de test. `LAB` contient `data/7724-1231788.zip`, `data/10485-1227288.zip`, `lab/runtime`, `lab/runtime-ktor` et `jackson-catalogue.Q3AhKm` préparés pour les essais précédents. `HOST_JAR` est le pont extrait du binaire utilisé. Lancer depuis PotPourri avec OpenJ9 25 et les trois archives d’extensions épinglées.
+
+```sh
+BENCH=docs/compatibility/2026-12-10/lot-9/banc-build33
+python3 -B "$BENCH/measure.py" "$JZEDI" "$PWD" "$BENCH/worker.py" "$LAB" "$WINDOW_INVENTORY" \
+  "$OPENJ9_HOME" "$YAML_ZIP" "$HOST_JAR" "$KEY_PROMOTER_ZIP" "$PLANTUML_ZIP" "$CHECKSTYLE_ZIP"
+python3 -B "$BENCH/close-cycle.py" "$PWD" "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+mkdir -p "$PROBE_CLASSES"
+javac --release 17 -cp "$HOST_JAR" -d "$PROBE_CLASSES" "$BENCH/MeasuredWindowPool.java"
+jar cf "$PROBE_JAR" -C "$PROBE_CLASSES" .
+python3 -B "$BENCH/close-cycle.py" "$PWD" "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$PROBE_JAR"
+```
