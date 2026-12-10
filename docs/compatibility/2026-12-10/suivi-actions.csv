@@ -98,7 +98,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.KubernetesAllNamespacesAction,selection,Cluster de test avec deux namespaces,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesApplyAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCompareWithClusterAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,no-effect,Configuration fictive multi-contextes,validé sur la fixture,à tester,connexion au proxy local,lot-8/services.md
+25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,no-effect,Proxy et API simulés avec contexte de test,validé sur le JAR empaqueté build 39,refus HTTP 403 et sortie du proxy vérifiés,retour de Connect Cluster puis connexion et namespace témoin,lot-12/deux-contextes.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerOpenConsoleAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerRunShellAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCreateNewSecretAction,selection,Ressource synthétique sans données réelles,à tester,à tester,,
@@ -122,3 +122,4 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAddContextAction,technical,Configuration fictive multi-contextes,contexte affiché après confirmation sur le kubeconfig fictif,à tester,lot-8/services.md,
 25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAttachContextAction,technical,Configuration fictive multi-contextes,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesPasteContextContentAction,technical,Configuration fictive multi-contextes,à tester,à tester,,
+72,org.infernus.idea.checkstyle.actions.DetectConventionalConfigurationLocation,hors relevé initial,Projet jetable avec règles conventionnelles,validé sur le JAR empaqueté build 39,absence de règles vérifiée,"règle détectée, conservée puis retirée dans la même JVM",lot-14/fenetres-hors-ligne.md

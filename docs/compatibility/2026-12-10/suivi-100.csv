@@ -7,13 +7,13 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 6,13710,Chinese (Simplified) Language Pack / 中文语言包,232.322,575323,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 7,26104,"Junie, the AI coding agent by JetBrains",263.2144.30,1223531,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 8,6954,Kotlin,263.8311.190-IJ,1231879,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
-9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier les filtres et les opérations sur une ressource jetable après validation des détails et des journaux,partiel,macOS ARM64 OpenJ9 25 VM Docker Linux 27.5.1 en lecture seule,lot-11/moteur-jetable.md
+9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · vérifier Compose et une ressource Dev Container dans le banc jetable,partiel,macOS ARM64 OpenJ9 25 avec socket simulée et VM Docker Linux 27.5.1,lot-11/filtres.md | lot-11/moteur-jetable.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 11,6351,Dart,512.0.0,1234456,declarations,1,Lot 13 · lancer une analyse SDK dans un projet Dart jetable puis vérifier les diagnostics et la navigation,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
 12,13115,GitHub,263.8311.30,1224622,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 13,22857,GitLab,263.8311.30,1224738,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 14,6317,Lombok,263.8311.30,1224753,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
-15,9212,Flutter,99.0.0,1234459,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+15,9212,Flutter,99.0.0,1234459,declarations,1,Lot 14 · tester un SDK Flutter et une application jetables puis ouvrir Widget Preview,partiel,macOS ARM64 OpenJ9 25 hors ligne avec les JAR Dart épinglés,lot-14/fenetres-hors-ligne.md
 16,10080,Rainbow Brackets,2026.2.3,1221798,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
 17,14823,Full Line Code Completion,263.8311.190,1231893,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 18,1347,Scala,2026.3.26,1211277,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
@@ -23,7 +23,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 22,164,IdeaVim,2.49.1,1225302,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 23,26071,MCP Server,263.8311.121,1230369,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 24,8195,Toml,263.7307.112,1207391,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la comparaison YAML et la création et modification après validation des journaux des événements et de la suppression,partiel,macOS ARM64 OpenJ9 25 API simulée et cluster K3s jetable avec rôle limité,lot-12/cluster-jetable.md
+25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la comparaison YAML et la création et modification depuis le plugin sur un cluster jetable,partiel,macOS ARM64 OpenJ9 25 avec API simulée et cluster K3s jetable à accès limité,lot-12/deux-contextes.md | lot-12/cluster-jetable.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
@@ -70,7 +70,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 69,7287,Karma,263.7307.110,1207493,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 70,27164,Maven,263.7307.200,1212309,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 71,9333,Makefile Language,263.7307.101,1207125,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-72,1065,CheckStyle-IDEA,26.21.0,1232325,declarations,1,Vérifier une analyse de fichier et les actions VCS,partiel,macOS arm64 et OpenJ9 isolé,lot-14/fenetres-hors-ligne.md
+72,1065,CheckStyle-IDEA,26.21.0,1232325,declarations,1,Lot 14 · analyser un vrai fichier source jetable et vérifier les actions VCS,partiel,macOS ARM64 OpenJ9 25 dans un projet jetable hors ligne,lot-14/fenetres-hors-ligne.md
 73,6610,PHP,263.8311.111,1229345,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 74,20011,Vite,263.8311.214,1233873,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 75,7007,Live Edit,263.7307.101,1207115,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
