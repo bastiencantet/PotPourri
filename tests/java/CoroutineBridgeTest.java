@@ -57,6 +57,15 @@ public final class CoroutineBridgeTest {
             return com.intellij.util.io.CoroutinesKt.await(future, continuation);
         });
         assert second.equals("done");
+        String write = BuildersKt.runBlocking(new PluginLoaderContext(loader), (scope, continuation) ->
+            CoroutinesKt.edtWriteAction(() -> {
+                assert SwingUtilities.isEventDispatchThread();
+                assert Thread.currentThread().getContextClassLoader() == loader;
+                assert ApplicationManager.getApplication().isWriteAccessAllowed();
+                return "updated";
+            }, continuation));
+        assert write.equals("updated");
+
         assert Thread.currentThread().getContextClassLoader() == original;
         SwingUtilities.invokeAndWait(() -> {
             assert Thread.currentThread().getContextClassLoader() != loader;

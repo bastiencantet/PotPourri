@@ -98,7 +98,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.KubernetesAllNamespacesAction,selection,Cluster de test avec deux namespaces,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesApplyAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCompareWithClusterAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,no-effect,Configuration fictive multi-contextes,à tester,à tester,,
+25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,no-effect,Configuration fictive multi-contextes,validé sur la fixture,à tester,connexion au proxy local,lot-8/services.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerOpenConsoleAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerRunShellAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesCreateNewSecretAction,selection,Ressource synthétique sans données réelles,à tester,à tester,,
@@ -110,7 +110,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.KubernetesDownloadLogsTabForResourceAction,selection,Journaux simulés multilignes,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesEditSecretAction,selection,Ressource synthétique sans données réelles,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesFindUsagesAction,selection,Éditeur YAML et ressource de test,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.KubernetesNamespacesAction,selection,Cluster de test avec deux namespaces,à tester,à tester,,
+25,com.intellij.kubernetes.view.ui.actions.KubernetesNamespacesAction,selection,Cluster de test avec deux namespaces,validé sur la fixture,à tester,sélection de fixture-space dans Services,lot-8/services.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesPodForwardPortsAction,selection,Pod et redirection locale de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesPodForwardPortsRestartAction,selection,Pod et redirection locale de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesRefreshModelAction,selection,Ressource du cluster jetable,à tester,à tester,,

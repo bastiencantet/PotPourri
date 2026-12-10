@@ -23,7 +23,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 22,164,IdeaVim,2.49.1,1225302,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 23,26071,MCP Server,263.8311.121,1230369,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 24,8195,Toml,263.7307.112,1207391,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · connecter le contexte jetable puis vérifier namespaces et charges,partiel,macOS ARM64 OpenJ9 25 kubectl simulé,lot-8/services.md
+25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier les charges de travail et les journaux après sélection du namespace,partiel,macOS ARM64 OpenJ9 25 API loopback et kubectl simulé,lot-8/services.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,

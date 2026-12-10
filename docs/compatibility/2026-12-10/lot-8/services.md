@@ -26,9 +26,9 @@ Jzedi `e07fc47` compile avec le pont `145f4a6`. Le binaire contient le JAR produ
 
 ## Dialogues et mises à jour de Services
 
-La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet et la sélection de services dans le bon projet. Le pont autorise un dialogue bloquant à la fois par EDT. La saisie simple est intégrée à Jzedi. La fixture confirme un champ Unicode et le test Kubernetes vérifie le filtrage par nom. L’essai visuel du formulaire dans Jzedi reste ouvert.
+La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet, la sélection de services et l’écriture suspendue sur l’EDT avec le chargeur du projet. Le pont autorise un dialogue bloquant à la fois par EDT. La saisie simple est intégrée à Jzedi. La fixture confirme un champ Unicode et le test Kubernetes vérifie le filtrage par nom. L’essai visuel du formulaire dans Jzedi reste ouvert.
 
-Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test filtre par nom, confirme l’ajout et observe le nœud `test-only` dans Services sans cliquer sur Refresh. Le même scénario passe avec Ktor CIO 3.2.3 et ses dépendances épinglées depuis Maven Central, sur OpenJ9 et sans réseau. Il reste à connecter le contexte à une ressource jetable et à vérifier namespaces, charges de travail et journaux.
+Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test filtre par nom, confirme l’ajout et observe le nœud `test-only` dans Services sans cliquer sur Refresh. Le même scénario passe avec Ktor CIO 3.2.3 et ses dépendances épinglées depuis Maven Central. Le scénario `namespace` lance un faux proxy, connecte le contexte au serveur HTTP local, observe la requête de surveillance, lit la réponse `get namespace --output=json` et vérifie que la sélection de `fixture-space` change le libellé de Services. Les charges de travail, journaux et opérations sur un cluster jetable restent ouverts.
 
 Sur OpenJ9 25, le scénario `logs` observe l’environnement `FIXTURE_DETAIL = fixture-detail-value` dans Dashboard et la ligne `fixture-log-line` dans Log. Les deux valeurs viennent des réponses du simulateur, qui confirme les requêtes d’inspection et de journaux. Le scénario vérifie ensuite la déconnexion, la suppression de la configuration de session et la réouverture dans la même JVM. Les sections ports et volumes sont visibles. Leurs valeurs et les opérations sur le cycle de vie du conteneur restent à vérifier.
 
@@ -44,6 +44,7 @@ script/test-docker-plugin-mac "$archive" "$inventory" "$host" "$runtime" "$openj
 script/test-docker-plugin-mac "$archive" "$inventory" "$host" "$runtime" "$openj9_home"
 script/test-kubernetes-plugin-mac "$kube_archive" "$inventory" "$host" "$runtime" "$openj9_home" "$yaml_jar" --scenario config
 script/test-kubernetes-plugin-mac "$kube_archive" "$inventory" "$host" "$runtime" "$openj9_home" "$yaml_jar"
+script/test-kubernetes-plugin-mac "$kube_archive" "$inventory" "$host" "$runtime" "$openj9_home" "$yaml_jar" --scenario namespace
 cargo test --locked --test editor service_ -- --include-ignored
 script/test-service-scopes "$runtime" "$host"
 ```
@@ -52,11 +53,11 @@ Le tableau de bord utilise les bibliothèques facultatives installées par `scri
 
 Le scénario par défaut exige la donnée de l’inspection dans le tableau de bord, le contenu du journal dans l’onglet Log et les deux requêtes correspondantes dans le simulateur. Les scénarios `details` et `logs-only` vérifient chacun leur donnée puis la déconnexion.
 
-Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le répertoire de runtime du banc doit contenir le groupe Ktor optionnel épinglé par `script/install-kotlin-mac --ktor-only`. Le scénario `config` valide la commande, la réponse et la mise à jour de la branche Services. Le profil de la JVM interdit le réseau et autorise uniquement le binaire `kubectl` qui lit la configuration de la fixture.
+Le scénario Kubernetes par défaut exige l’apparition du contexte fictif. Le répertoire de runtime du banc doit contenir le groupe Ktor optionnel épinglé par `script/install-kotlin-mac --ktor-only`. Le scénario `config` valide la commande, la réponse et la mise à jour de la branche Services. Le profil de la JVM autorise uniquement le faux `kubectl` et, pour `namespace`, le port IPv4 local choisi pour le serveur de test. L’unique requête POST acceptée est la vérification d’autorisation `SelfSubjectAccessReview`. Le sélecteur d’actions utilise les libellés, les états activés et une confirmation du pont. Les comportements graphiques propres aux popups IntelliJ ne sont pas couverts par ce scénario.
 
 ## Non-régression et mesures
 
-Les 63 tests Rust locaux passent, ainsi que les 5 tests Python de l’inventaire et la suite Java de compatibilité. Les vérifications Java incluent le cycle de vie des réglages, le snapshot YAML et deux chargeurs Jackson de la même version. Le scénario des versions concurrentes reste ouvert.
+Les 67 tests Rust locaux passent, ainsi que les tests Python de l’inventaire et la suite Java de compatibilité. Les vérifications Java incluent le cycle de vie des réglages, le snapshot YAML et deux chargeurs Jackson de la même version. Le scénario des versions concurrentes reste ouvert.
 
 Sur la fenêtre Counter de démonstration, `script/benchmark-window` rapporte pour le profil PotPourri sous Temurin 25 une médiane de 128,81 ms jusqu’à la première réponse, 57,88 Mio de RSS et 78,67 µs par clic, avec un p95 de 128,88 µs. Cinq JVM par profil sont mesurées après un passage d’échauffement. Le benchmark porte sur la JVM de la fixture. La mesure combinée de Jzedi et de 1, 5 ou 10 plugins reste ouverte.
 

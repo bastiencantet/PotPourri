@@ -74,9 +74,11 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
     return scratch, j, base, request(window, jars)
 
 
-def command(d, scratch, j, base, *, socket=None, kubectl=None):
-    if socket and kubectl:
+def command(d, scratch, j, base, *, socket=None, kubectl=None, api_port=None):
+    if socket and (kubectl or api_port):
         raise ValueError("Choose exactly one way to reach the fixture")
+    if api_port is not None and not 0 < api_port <= 65535:
+        raise ValueError("Invalid fixture port")
     exceptions = ""
     if socket:
         exceptions = f'(allow network-outbound (remote unix-socket (literal "{socket}")))'
@@ -85,6 +87,9 @@ def command(d, scratch, j, base, *, socket=None, kubectl=None):
             f'(allow process-fork)\n'
             f'(allow process-exec (literal "{j}/lib/jspawnhelper") (literal "{kubectl}"))'
         )
+    if api_port is not None:
+        exceptions += f'\n(allow network-outbound (remote ip "localhost:{api_port}"))'
+
     profile = f"""(version 1)
 (deny default)
 (import "system.sb")
@@ -99,8 +104,9 @@ def command(d, scratch, j, base, *, socket=None, kubectl=None):
 (allow file-read* (subpath "{d}") (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/private/var/db/timezone") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom") (literal "/private/etc/localtime"))
 (allow file-write* (subpath "{scratch}") (literal "/dev/null"))
 """
+    network_options = ["-Djava.net.preferIPv4Stack=true"] if api_port is not None else []
     return ["/usr/bin/sandbox-exec", "-p", profile, j / "bin/java", "-Djna.nosys=true",
                f"-Djna.tmpdir={scratch}", "-Xmx48m", "-Xquickstart", "-Xshareclasses:none",
                "-XX:ActiveProcessorCount=2", "-Xms4m", "-Xss512k", "-Djava.awt.headless=true",
                f"-Dpotpourri.commands={str(kubectl is not None).lower()}", f"-Duser.home={scratch}", f"-Djava.io.tmpdir={scratch}",
-               "-cp", ":".join(map(str, base)), "potpourri.WindowPool"]
+               *network_options, "-cp", ":".join(map(str, base)), "potpourri.WindowPool"]

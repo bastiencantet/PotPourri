@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Exercise the pinned Marketplace plugin with a fake kubectl and no network."""
+"""Exercise the pinned Kubernetes plugin with a fake kubectl and an isolated fixture API."""
 import argparse
 import hashlib
+import http.server
 import json
 from pathlib import Path
 import signal
@@ -9,6 +10,8 @@ import struct
 import subprocess
 import tempfile
 import time
+import threading
+from urllib.parse import parse_qs, urlsplit
 import zipfile
 
 from plugin_window_fixture import ROOT, command, stage, text
@@ -16,6 +19,12 @@ from plugin_window_fixture import ROOT, command, stage, text
 ARCHIVE = "bc5083e2a1f33a7483a074b281aba59cd9d6de68ca1d61944976a1584bd605b5"
 YAML = "ab2ed8195f85fedf2b12ff5edfe25b17b05e24b2ac84b286fd50af9e87fdc4f2"
 CONTEXT = "test-only"
+NAMESPACE = "fixture-space"
+NAMESPACE_RESOURCE = {"apiVersion": "v1", "kind": "Namespace",
+                      "metadata": {"name": NAMESPACE, "uid": "fixture-ns", "resourceVersion": "1"},
+                      "status": {"phase": "Active"}}
+NAMESPACE_LIST = {"apiVersion": "v1", "kind": "NamespaceList", "items": [NAMESPACE_RESOURCE],
+                  "metadata": {"resourceVersion": "1"}}
 CONFIG = {
     "apiVersion": "v1",
     "kind": "Config",
@@ -29,26 +38,134 @@ FIXTURE = r'''
 #include <string.h>
 #include <unistd.h>
 
-int main(int argc, char **argv) {
-    if (argc != 4 || strcmp(argv[1], "config") || strcmp(argv[2], "view") || strcmp(argv[3], "--raw")) {
-        fputs("Unexpected kubectl request\n", stderr);
-        return 2;
-    }
+static int record(const char *command) {
     FILE *calls = fopen("calls", "a");
     if (!calls) return 3;
-    fputs("config view --raw\n", calls);
-    fclose(calls);
-    for (int attempt = 0; access("allow-response", F_OK) != 0; attempt++) {
-        if (attempt == 100) return 4;
-        usleep(100000);
-    }
-    FILE *config = fopen("config/config.yaml", "r");
-    if (!config) return 5;
-    int byte;
-    while ((byte = fgetc(config)) != EOF) putchar(byte);
-    return fclose(config);
+    int result = fputs(command, calls) == EOF;
+    return fclose(calls) || result ? 3 : 0;
 }
+
+static int copy_response(const char *fixture) {
+    FILE *response = fopen(fixture, "r");
+    if (!response) return 3;
+    int byte;
+    while ((byte = fgetc(response)) != EOF) putchar(byte);
+    int failed = ferror(response);
+    return fclose(response) || failed ? 3 : 0;
+}
+
+static int proxy(void) {
+    FILE *fixture = fopen("proxy-port", "r");
+    if (!fixture) return 2;
+    unsigned int port;
+    int valid = fscanf(fixture, "%u", &port) == 1 && port > 0 && port <= 65535;
+    fclose(fixture);
+    if (!valid) return 3;
+    if (record("proxy --port=0\n")) return 3;
+    printf("Starting to serve on 127.0.0.1:%u\n", port);
+    fflush(stdout);
+    pid_t parent = getppid();
+    for (int tick = 0; tick < 40 && getppid() == parent; tick++) sleep(1);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc == 4 && !strcmp(argv[1], "config") && !strcmp(argv[2], "view") && !strcmp(argv[3], "--raw")) {
+        if (record("config view --raw\n")) return 3;
+        for (int attempt = 0; access("allow-response", F_OK) != 0; attempt++) {
+            if (attempt == 100) return 4;
+            usleep(100000);
+        }
+        return copy_response("config/config.yaml");
+    }
+    char cwd[4096];
+    if (argc >= 7 && getcwd(cwd, sizeof(cwd)) && !strcmp(argv[1], "--kubeconfig") &&
+        !strncmp(argv[2], cwd, strlen(cwd)) && argv[2][strlen(cwd)] == '/' &&
+        !strstr(argv[2], "/../") && !strcmp(argv[3], "--context") && !strcmp(argv[4], "test-only")) {
+        if (argc == 7 && !strcmp(argv[5], "proxy") && !strcmp(argv[6], "--port=0")) return proxy();
+        if (argc == 8 && !strcmp(argv[5], "get") && !strcmp(argv[6], "namespace") &&
+            !strcmp(argv[7], "--output=json")) {
+            if (record("get namespace --output=json\n")) return 3;
+            return copy_response("namespaces.json");
+        }
+    }
+    FILE *unexpected = fopen("unexpected-calls", "a");
+    if (unexpected) {
+        for (int i = 1; i < argc; i++) fprintf(unexpected, "%s%s", i == 1 ? "" : "\t", argv[i]);
+        fputc('\n', unexpected);
+        fclose(unexpected);
+    }
+    return 2;
+}
+
 '''
+
+
+class ApiFixture(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *_):
+        pass
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        if path != "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews":
+            self.send_error(405)
+            return
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 < size <= 8192:
+            self.send_error(400)
+            return
+        review = json.loads(self.rfile.read(size))
+        if review.get("kind") != "SelfSubjectAccessReview":
+            self.send_error(400)
+            return
+        self.server.requests.add(path)
+        attributes = review.get("spec", {}).get("resourceAttributes", {})
+        allowed = attributes.get("verb") in ("get", "list", "watch")
+        self.reply({**review, "status": {"allowed": allowed}}, status=201)
+
+    def do_GET(self):
+        request = urlsplit(self.path)
+        path = request.path.rstrip("/")
+        self.server.requests.add(path)
+        versions = {"groupVersion": "apps/v1", "version": "v1"}
+        if path == "/version":
+            result = {"major": "1", "minor": "30", "gitVersion": "v1.30.0"}
+        elif path == "/api":
+            result = {"kind": "APIVersions", "versions": ["v1"], "serverAddressByClientCIDRs": []}
+        elif path == "/apis":
+            result = {"kind": "APIGroupList", "groups": [{"name": "apps",
+                       "versions": [versions], "preferredVersion": versions}]}
+        elif path == "/api/v1":
+            result = {"kind": "APIResourceList", "groupVersion": "v1", "resources": [
+                {"name": "namespaces", "kind": "Namespace", "namespaced": False,
+                 "verbs": ["get", "list"]},
+            ]}
+        elif path == "/apis/apps/v1":
+            result = {"kind": "APIResourceList", "groupVersion": "apps/v1", "resources": []}
+        elif path == "/api/v1/namespaces" and parse_qs(request.query).get("watch") == ["true"]:
+            self.server.requests.add(path + "?watch=true")
+            self.reply({"type": "ADDED", "object": NAMESPACE_RESOURCE}, newline=True)
+            return
+        elif path == "/api/v1/namespaces":
+            result = NAMESPACE_LIST
+        elif path == f"/api/v1/namespaces/{NAMESPACE}":
+            result = NAMESPACE_RESOURCE
+        elif path in ("/healthz", "/livez", "/readyz"):
+            result = {"status": "ok"}
+        else:
+            result = {"kind": "Status", "apiVersion": "v1", "status": "Failure",
+                      "reason": "NotFound", "code": 404}
+        self.reply(result)
+
+    def reply(self, result, status=200, newline=False):
+        body = json.dumps(result).encode() + (b"\n" if newline else b"")
+        self.send_response(result.get("code", status))
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 def send(worker, event):
@@ -93,7 +210,7 @@ def await_rows(worker, controls, description, predicate):
     return controls
 
 
-def exercise(worker, initial, scratch, require_context):
+def exercise(worker, initial, scratch, scenario):
     controls = rows(send(worker, initial))
     root = next(index for kind, index, depth, label in controls if (kind, depth, label) == (13, 0, "Kubernetes"))
     def has_loaded_branch(controls):
@@ -105,7 +222,7 @@ def exercise(worker, initial, scratch, require_context):
     (scratch / "allow-response").touch()
     controls = await_rows(worker, controls, "nested Kubernetes service", has_loaded_branch)
     print("The Kubernetes branch was populated without clicking Refresh", flush=True)
-    if require_context:
+    if scenario != "config":
         def has_context(controls):
             return any(kind in (13, 14) and depth == 1 and CONTEXT in label
                        for kind, _, depth, label in controls)
@@ -141,8 +258,37 @@ def exercise(worker, initial, scratch, require_context):
             if confirm is None:
                 raise RuntimeError(f"The context form cannot be confirmed: {controls}")
             controls = rows(send(worker, confirm))
-        await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
+        controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
+    if scenario == "namespace":
+        context = next(index for kind, index, depth, label in controls
+                       if kind in (13, 14) and depth == 1 and CONTEXT in label)
+        controls = rows(send(worker, context + 512))
+        connect = next((index for kind, index, _, label in controls
+                        if kind == 5 and label.casefold().startswith("connect")), None)
+        if connect is None:
+            raise RuntimeError(f"No enabled context connection action: {controls}")
+        controls = rows(send(worker, connect))
+        controls = await_rows(worker, controls, "the connected context",
+                              lambda menu: any(kind == 5 and label.casefold().startswith("disconnect")
+                                               for kind, _, _, label in menu))
+        namespace_menu = next(index for kind, index, _, label in controls
+                              if kind == 5 and label.replace("&", "") == "Namespace")
+        controls = rows(send(worker, namespace_menu))
+        def fixture_choice(controls):
+            return next((index for kind, index, _, label in controls
+                         if kind == 5 and NAMESPACE in label), None)
+
+        controls = await_rows(worker, controls, "an enabled fixture namespace in the chooser",
+                              lambda current: fixture_choice(current) is not None)
+        controls = rows(send(worker, fixture_choice(controls)))
+        apply = next((index for kind, index, _, label in controls if kind == 5 and label == "Select"), None)
+        if apply is not None:
+            controls = rows(send(worker, apply))
+        await_rows(worker, controls, "the selected namespace in Services",
+                   lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
+                                       for kind, _, depth, label in current))
+        print("The fixture namespace was selected and is visible in Services", flush=True)
     if send(worker, -2) != b"":
         raise RuntimeError("Session did not close cleanly")
 
@@ -192,27 +338,57 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    config.write_text(json.dumps(CONFIG))
-    env = {"KUBECONFIG": str(config), "HOME": str(scratch), "TMPDIR": str(scratch), "PATH": str(bin_dir)}
-    worker_command = command(directory, scratch, java, base, kubectl=kubectl)
+    if args.scenario == "namespace":
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
+            server.requests = set()
+            (scratch / "proxy-port").write_text(str(server.server_port))
+            (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                replay(args, directory, scratch, java, base, initial, kubectl, config, server.server_port)
+            except Exception as failure:
+                failure.add_note(f"Requests to the API fixture: {sorted(server.requests)}")
+                raise
+            finally:
+                server.shutdown()
+            expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
+            if not expected <= server.requests:
+                raise RuntimeError(f"Missing requests to the fixture: {sorted(expected - server.requests)}")
+    else:
+        replay(args, directory, scratch, java, base, initial, kubectl, config)
+    print(f"Verified Kubernetes scenario: {args.scenario}")
+
+
+def replay(args, directory, scratch, java, base, initial, kubectl, config, api_port=None):
+    fixture = json.loads(json.dumps(CONFIG))
+    if api_port is not None:
+        fixture["clusters"][0]["cluster"]["server"] = f"http://127.0.0.1:{api_port}"
+    config.write_text(json.dumps(fixture))
+    env = {"KUBECONFIG": str(config), "HOME": str(scratch), "TMPDIR": str(scratch), "PATH": str(kubectl.parent)}
+    worker_command = command(directory, scratch, java, base, kubectl=kubectl, api_port=api_port)
     with subprocess.Popen(worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
         try:
             signal.alarm(40)
-            exercise(worker, initial, scratch, args.scenario == "context")
+            exercise(worker, initial, scratch, args.scenario)
         finally:
             signal.alarm(0)
             worker.kill()
+    unexpected = scratch / "unexpected-calls"
+    if unexpected.exists():
+        raise RuntimeError(f"Unexpected requests to the kubectl fixture: {unexpected.read_text().splitlines()}")
     calls = (scratch / "calls").read_text().splitlines()
-    if not calls or any(call != "config view --raw" for call in calls):
+    expected_calls = {"config view --raw"}
+    if api_port is not None:
+        expected_calls.update(("proxy --port=0", "get namespace --output=json"))
+    if set(calls) != expected_calls:
         raise RuntimeError(f"Unexpected kubectl calls: {calls}")
-    print(f"Verified Kubernetes scenario: {args.scenario}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
