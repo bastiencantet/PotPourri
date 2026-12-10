@@ -314,7 +314,7 @@ Sur macOS Apple Silicon, fournir l’archive ZIP épinglée, l’exécutable win
 
 ```sh
 cargo build --locked --example window_inventory
-script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --scenario connection
 ```
 
 JNA 5.19.1 reste facultative. L’installateur standard l’exclut. L’option `--jna-only` installe ses deux JAR. La variable `POTPOURRI_ENABLE_JNA=1` au lancement active leur mise à disposition pour les plugins de ce processus. JNA permet d’exécuter du code natif. Réserver cette option aux archives de confiance. La présence d’une JVM séparée ne constitue pas un bac à sable. Le test dédié a vérifié la taille des pointeurs avec OpenJ9 et Temurin 25 sur ARM64. Le binaire Intel n’a pas été exécuté.
