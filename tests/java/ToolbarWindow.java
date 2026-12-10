@@ -11,7 +11,38 @@ public final class ToolbarWindow implements ToolWindowFactory {
         @Override public void uiDataSnapshot(DataSink sink) { sink.set(NAME, "child"); }
     }
 
+    @Override public void init(ToolWindow window) {
+        var project = window.getProject();
+        var manager = com.intellij.openapi.wm.ex.ToolWindowManagerEx.getInstanceEx(project);
+        if (manager != ToolWindowManager.getInstance(project)
+                || manager.getToolWindow(window.getId()) != window
+                || manager.getToolWindowIds().length != 1
+                || ToolWindowManager.getInstance(() -> project.getName()).getToolWindow(window.getId()) != null)
+            throw new AssertionError("Wrong tool window scope");
+        window.setAvailable(false);
+        window.setShowStripeButton(false);
+        if (window.isVisible() || window.isShowStripeButton()) throw new AssertionError("Unexpected visible window");
+        window.setAvailable(true);
+        window.activate(() -> window.setShowStripeButton(true));
+        if (!window.isVisible() || !window.isShowStripeButton() || !window.getId().equals(manager.getActiveToolWindowId()))
+            throw new AssertionError("Window activation failed");
+    }
+
     @Override public void createToolWindowContent(Project project, ToolWindow window) {
+        var stack = new JPanel(new org.jdesktop.swingx.VerticalLayout(3));
+        var first = new JLabel("First");
+        first.setPreferredSize(new java.awt.Dimension(25, 10));
+        var hiddenChild = new JLabel("Hidden");
+        hiddenChild.setVisible(false);
+        var last = new JLabel("Last");
+        last.setPreferredSize(new java.awt.Dimension(35, 20));
+        stack.add(first);
+        stack.add(hiddenChild);
+        stack.add(last);
+        stack.setSize(60, 75);
+        stack.doLayout();
+        if (last.getY() != 13 || first.getWidth() != 60 || !stack.getPreferredSize().equals(new java.awt.Dimension(35, 33)))
+            throw new AssertionError("Incorrect vertical layout");
         var label = new JLabel("Ready");
         var panel = new Target();
         panel.add(label);
@@ -42,6 +73,13 @@ public final class ToolbarWindow implements ToolWindowFactory {
         var toolbar = ActionManager.getInstance().createActionToolbar("Fixture", root, true);
         toolbar.setTargetComponent(panel);
         panel.add(toolbar.getComponent());
-        window.getContentManager().addContent(ContentFactory.getInstance().createContent(panel, "Tools", false));
+        var contents = window.getContentManager();
+        var content = ContentFactory.getInstance().createContent(panel, "Tools", false);
+        contents.addContent(content);
+        contents.getContents()[0] = null;
+        if (window.getContentManager() != contents || contents.getContentCount() != 1
+                || contents.getContent(0) != content || contents.getSelectedContent() != content)
+            throw new AssertionError("Unstable window content");
+        contents.setSelectedContent(content);
     }
 }

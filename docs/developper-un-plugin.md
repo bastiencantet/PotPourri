@@ -119,3 +119,7 @@ Le test LocalPaste vérifie deux exécutions indépendantes, une sélection inve
 Après une modification, `PsiDocumentManager.commitDocument(document)` reconstruit le fichier si l’instantané initial était dépourvu de nœuds syntaxiques. Récupérer ensuite le nouveau fichier avec `getPsiFile(document)`. Les anciennes références restent invalides. `commitAllDocuments()` traite l’unique document de cette session.
 
 Sur du texte brut, `CodeStyleManager.adjustLineIndent` valide le fichier et la plage et conserve les espaces fournis. Si le document contenait un arbre syntaxique, sa reconstruction nécessite une nouvelle analyse par l’éditeur. La passerelle refuse alors la validation après modification pour éviter de présenter des nœuds périmés.
+
+### Retrouver la fenêtre d’un plugin
+
+Dans `ToolWindowFactory.init`, `ToolWindowManager.getInstance(window.getProject()).getToolWindow(window.getId())` retrouve déjà la fenêtre. Le gestionnaire de contenu est stable et permet de consulter les onglets et le contenu sélectionné. Les changements de visibilité, d’activation et de sélection sont locaux à la JVM. Le rendu natif continue de parcourir tous les contenus. Une action lancée dans un autre processus ne peut pas retrouver cette fenêtre par son identifiant.
