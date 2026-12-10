@@ -516,3 +516,24 @@ fn occurrence_search_preserves_primary_direction_when_merging() -> Result<()> {
     assert_eq!(edit.primary, 0);
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an action with a declared extension"]
+fn action_loads_bindings_before_class_initialization() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture_with_descriptor(
+        "BoundAction",
+        r#"<idea-plugin>
+        <id>demo.bound</id>
+        <extensionPoints><extensionPoint qualifiedName="demo.provider" interface="java.lang.Object"/></extensionPoints>
+        <extensions defaultExtensionNs="demo"><provider implementation="BoundAction$Provider"/></extensions>
+        <extensions defaultExtensionNs="com.intellij"><remoteServer.type implementation="BoundAction$Server"/></extensions>
+        <actions><action id="demo.inspect" class="BoundAction"/></actions>
+    </idea-plugin>"#,
+    )?;
+    let plugin = Plugin::load(Some(archive.path()))?;
+    assert_eq!(plugin.action_bindings().len(), 2);
+    let response = plugin.execute(0, Snapshot::new("Example", "test.txt", "abc", 0)?, true)?;
+    assert!(response.edit.is_some());
+    Ok(())
+}

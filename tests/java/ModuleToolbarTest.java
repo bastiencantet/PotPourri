@@ -19,13 +19,14 @@ public final class ModuleToolbarTest {
                   </content>
                   <actions><group id="Main" text="Original"/></actions>
                 </idea-plugin>""",
+            "messages/Example.properties", "action.Inspect.text=Inspect service\naction.Inspect.description=View details",
             "local.xml", """
-                <idea-plugin><actions>
+                <idea-plugin><resource-bundle>messages.Example</resource-bundle><actions>
                   <group id="Main" text="Duplicate"/>
                   <group id="Toolbar" class="com.intellij.ide.actions.NonTrivialActionGroup">
                     <separator/><reference ref="Inspect"/>
                   </group>
-                  <action id="Inspect" class="ModuleToolbarTest$Item" text="Inspect"/>
+                  <action id="Inspect" class="ModuleToolbarTest$Item"/>
                 </actions></idea-plugin>""",
             "frontend.xml", """
                 <idea-plugin><dependencies><module name="intellij.platform.frontend"/></dependencies>
@@ -41,6 +42,8 @@ public final class ModuleToolbarTest {
         assert manager.getAction("Embedded") != null;
         assert manager.getAction("Main").getTemplatePresentation().getText().equals("Original");
         var group = (DefaultActionGroup)manager.getAction("Toolbar");
+        assert manager.getAction("Inspect").getTemplatePresentation().getText().equals("Inspect service");
+        assert manager.getAction("Inspect").getTemplatePresentation().getDescription().equals("View details");
         var event = new AnActionEvent(DataContext.EMPTY_CONTEXT);
         group.update(event);
         assert event.getPresentation().isEnabledAndVisible();

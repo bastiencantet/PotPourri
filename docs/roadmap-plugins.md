@@ -121,3 +121,24 @@ Docker comporte 47 indisponibilités, 13 autres erreurs et un retour sans effet.
 Les deux fenêtres renvoient des contrôles en JVM isolée et partagée. Dans un essai de navigation distinct sans réseau, la sélection, le dépliage et le rafraîchissement des racines Docker, Docker Registries et Kubernetes aboutissent à des listes vides. Aucun bouton métier supplémentaire observé à la racine Docker. Le contributeur de suggestions Kubernetes intégré à Docker reste bloqué sur PluginManager. Aucune connexion au moteur ni au cluster.
 
 Prochaine étape, fournir le registre des plugins chargés à chaque fenêtre, puis tester une sélection de conteneur et de ressource Kubernetes dans des environnements dédiés en lecture seule. Distinguer les commandes indisponibles faute de sélection de celles qui échouent à l’exécution.
+
+## Lot 4 · registre des plugins et configuration de session
+
+[Comparaison des 123 actions avec le lot 3](compatibility/2026-12-10/lot-4/actions.csv) · [Fenêtres en JVM isolée et partagée](compatibility/2026-12-10/lot-4/windows.csv)
+
+Le registre expose les descripteurs des plugins montés sur le chemin de classes du travailleur. Il ne consulte pas les installations du Mac. Deux chargeurs d’une JVM partagée conservent des inventaires indépendants. Les actions isolées reçoivent désormais les déclarations d’extensions et de services avant l’initialisation de leur classe. Les types de serveurs sont résolus à la demande. Les libellés de barre d’outils utilisent aussi les fichiers de messages des modules.
+
+| Essais sur le même document | Docker | Kubernetes |
+|---|---:|---:|
+| Actions testées | 61 | 62 |
+| Indisponibles pour la sélection | 50 | 41 |
+| Autres erreurs | 5 | 18 |
+| Retour sans effet sur le texte | 6 | 3 |
+
+Les trois actions de filtre Docker atteignent maintenant leur registre backend. Cinq erreurs Docker deviennent des retours sans modification observable. Ce test n’évalue pas l’effet des filtres sur les conteneurs.
+
+### Navigation avec les archives du Marketplace
+
+Les quatre branches Docker, Docker Registries, suggestion Kubernetes et Kubernetes supportent la sélection, le dépliage et le rafraîchissement sans erreur dans le banc isolé. Le plugin Docker ajoute une configuration temporaire, la conserve au rafraîchissement puis la retire. La sélection du serveur produit trois commandes actives (Connect, Edit Configuration et Delete Connections) et une commande inactive (Pull Image…). Les libellés ont été vérifiés dans la sortie du pont. Aucune commande de connexion ou de suppression du plugin n’a été déclenchée.
+
+Les tests distincts du client natif Jzedi utilisent des serveurs HTTP locaux simulés. Ils vérifient les opérations Docker de démarrage, redémarrage, arrêt et rafraîchissement ainsi que les contextes, espaces de noms, charges de travail et journaux Kubernetes. Aucun accès du plugin au moteur Docker du Mac ni au cluster de staging. Les étapes suivantes sont la validation graphique dans Jzedi, les actions sur une ressource de test et le traitement des API PSI manquantes.
