@@ -63,12 +63,81 @@ public class WindowWidgets implements ToolWindowFactory {
         } catch (IOException error) { throw new AssertionError(error); }
     }
 
+    private static void tableSortingAndNavigation() {
+        var items = new ArrayList<>(List.of("path-z"));
+        var model = new com.intellij.util.ui.ListTableModel<String>(emptyColumns(), items, 0, SortOrder.ASCENDING);
+        var column = new com.intellij.util.ui.ColumnInfo<String, String>("Path") {
+            @Override public String valueOf(String item) { return item; }
+        };
+        assert model.setColumnInfos(columns(column));
+        assert !model.setColumnInfos(columns(column));
+        items.add("path-a");
+        model.fireTableRowsInserted(1, 1);
+        var grid = new com.intellij.ui.table.TableView<>(model);
+        assert grid.getValueAt(0, 0).equals("path-a");
+        grid.setSelection(List.of("path-a"));
+        assert grid.getSelectedObject().equals("path-a");
+        assert grid.getSelectedObjects().equals(List.of("path-a"));
+
+        var visits = new java.util.concurrent.atomic.AtomicInteger();
+        var lookups = new java.util.concurrent.atomic.AtomicInteger();
+        class SourcePanel extends JPanel implements com.intellij.openapi.actionSystem.UiDataProvider {
+            @Override public void uiDataSnapshot(com.intellij.openapi.actionSystem.DataSink sink) {
+                sink.lazy(com.intellij.openapi.actionSystem.CommonDataKeys.NAVIGATABLE, () -> {
+                    lookups.incrementAndGet();
+                    return new com.intellij.pom.Navigatable() {
+                        public boolean canNavigate() { return grid.getSelectedRow() >= 0; }
+                        public boolean canNavigateToSource() { return canNavigate(); }
+                        public void navigate(boolean requestFocus) { visits.incrementAndGet(); }
+                    };
+                });
+            }
+        }
+        var parent = new SourcePanel();
+        parent.add(grid);
+        var context = com.intellij.ide.DataManager.getInstance().getDataContext(grid);
+        var key = com.intellij.openapi.actionSystem.CommonDataKeys.NAVIGATABLE;
+        assert lookups.get() == 0;
+        assert key.getData(context) == key.getData(context) && lookups.get() == 1;
+        var auto = new com.intellij.ui.AutoScrollToSourceHandler() {
+            private boolean selected;
+            @Override protected boolean isAutoScrollMode() { return selected; }
+            @Override protected void setAutoScrollMode(boolean value) { selected = value; }
+        };
+        auto.install(grid);
+        grid.setSelection(List.of("path-z"));
+        assert visits.get() == 0;
+        var toggle = auto.createToggleAction();
+        toggle.setSelected(null, true);
+        grid.setSelection(List.of("path-a"));
+        assert visits.get() == 1;
+        com.intellij.util.EditSourceOnEnterKeyHandler.install(grid);
+        var open = com.intellij.util.EditSourceOnEnterKeyHandler.sourceAction(grid);
+        assert open.isEnabled();
+        open.actionPerformed(new java.awt.event.ActionEvent(grid, 0, "Enter"));
+        assert visits.get() == 2;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static com.intellij.util.ui.ColumnInfo<? super String, ?>[] emptyColumns() {
+        return (com.intellij.util.ui.ColumnInfo<? super String, ?>[]) com.intellij.util.ui.ColumnInfo.EMPTY_ARRAY;
+    }
+
+    @SafeVarargs
+    private static com.intellij.util.ui.ColumnInfo<? super String, ?>[] columns(
+            com.intellij.util.ui.ColumnInfo<? super String, ?>... values) {
+        return values;
+    }
+
     private static void notificationsStayInTheirProject() throws Exception {
         Project owner = () -> "Owner";
         Project other = () -> "Other";
         var type = com.intellij.notification.NotificationType.WARNING;
         var group = com.intellij.notification.NotificationGroupManager.getInstance().getNotificationGroup("Fixture");
         var notice = group.createNotification("Fixture warning", "Owner message", type);
+        var invoked = new java.util.concurrent.atomic.AtomicBoolean();
+        notice.addAction(com.intellij.notification.NotificationAction.createSimple("Acknowledge",
+                () -> invoked.set(true)));
         var host = new WindowHost("Fixture", owner, new DataOutputStream(bytes));
         SwingUtilities.invokeAndWait(() -> {
             frame(host, -1, RichText.class);
@@ -77,8 +146,11 @@ public class WindowWidgets implements ToolWindowFactory {
         });
         SwingUtilities.invokeAndWait(() -> {
             var labels = frame(host, -3, RichText.class);
-            assert labels.containsAll(List.of("Warning: Fixture warning", "Owner message", "Dismiss notification"));
+            assert labels.containsAll(List.of("Warning: Fixture warning", "Owner message", "Acknowledge", "Dismiss notification"));
             assert !labels.contains("Foreign message");
+            assert !invoked.get();
+            frame(host, 1, RichText.class);
+            assert invoked.get();
             notice.expire();
             assert !frame(host, -3, RichText.class).contains("Owner message");
             host.close();
@@ -135,6 +207,12 @@ public class WindowWidgets implements ToolWindowFactory {
                 assert RichText.target == null;
             }
             rich.close();
+            tableSortingAndNavigation();
+            var owner = com.intellij.openapi.util.Disposer.newDisposable();
+            var alarm = new com.intellij.util.Alarm(com.intellij.util.Alarm.ThreadToUse.SWING_THREAD, owner);
+            alarm.addRequest(() -> { throw new AssertionError("Cancelled request ran"); }, 1000);
+            assert alarm.cancelAllRequests() == 1 && alarm.cancelAllRequests() == 0;
+            com.intellij.openapi.util.Disposer.dispose(owner);
         });
         notificationsStayInTheirProject();
     }

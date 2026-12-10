@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Exercise the pinned Dart Analysis controls without a Dart SDK or outside network access."""
+import argparse
+from pathlib import Path
+import re
+import signal
+import struct
+import subprocess
+import tempfile
+
+from plugin_window_fixture import command, read_window_rows, stage
+
+ARCHIVE = "6980d2641c11f705173cf4eb30999ec8c935486810a93b7e6764b4f3dd61be4b"
+
+
+def exercise(worker, initial):
+    def send(payload):
+        return {label: index for kind, index, label in read_window_rows(worker, payload) if kind == 5}
+
+    buttons = send(initial)
+    for label in ("Restart Dart Analysis Server", "☐ Filter"):
+        if label not in buttons:
+            raise RuntimeError(f"Missing Dart tool window control {label!r}: {buttons}")
+
+    for name, initial_state, changed_state in (("Group by Severity", "☑", "☐"),
+                                                ("Autoscroll to Source", "☐", "☑")):
+        for state in (initial_state, changed_state):
+            option = f"{state} {name}"
+            if option not in buttons:
+                raise RuntimeError(f"Unexpected Dart control state {option!r}: {buttons}")
+            buttons = send(struct.pack(">qi", 1, buttons[option]))
+        if f"{initial_state} {name}" not in buttons:
+            raise RuntimeError(f"The second click did not restore {name}: {buttons}")
+
+    worker.stdin.close()
+    if worker.wait(timeout=10) != 0:
+        raise RuntimeError("Dart Analysis worker failed on shutdown")
+
+
+def timeout(*_):
+    raise TimeoutError("Dart Analysis window worker timed out")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("archive", "inventory", "host", "runtime", "java_home"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir="/private/tmp", prefix="pp-dart-analysis-") as directory:
+        path = Path(directory)
+        scratch, java, base, initial = stage(args, path, ARCHIVE, window_name="Dart Analysis")
+        env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+        with tempfile.TemporaryFile() as logs, subprocess.Popen(
+            command(path, scratch, java, base), cwd=scratch, env=env,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=logs,
+        ) as worker:
+            try:
+                signal.alarm(20)
+                exercise(worker, initial)
+                logs.seek(0)
+                diagnostics = logs.read().decode(errors="replace")
+                if re.search(r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException)",
+                             diagnostics):
+                    raise RuntimeError(diagnostics[-4096:])
+            finally:
+                signal.alarm(0)
+                if worker.poll() is None:
+                    worker.kill()
+    print("Verified Dart Analysis severity grouping and autoscroll toggles in the isolated window")

@@ -4,7 +4,7 @@ Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant cha
 
 | Plugin | Fenêtre | Résultat observé |
 |---|---|---|
-| Dart | Dart Analysis | La fenêtre reste bloquée sur `com.intellij.notification.NotificationAction` après les ajouts pour la navigation par sélection et les icônes superposées |
+| Dart | Dart Analysis | Fenêtre ouverte. **Group by Severity** et **Autoscroll to Source** changent puis rétablissent chacun leur état dans la même JVM. |
 | Translation | Translation.Wordbook | Onglet ouvert avec les actions d’en-tête et le chargement. L’initialisation échoue sur `ApplicationInfo` |
 | Key Promoter X | Key Promoter X | Fenêtre ouverte. Activation puis désactivation de `Snooze Notifications` visibles dans le même worker |
 | CheckStyle | CheckStyle | Onglet Scan ouvert. Le filtre **Display Warnings** change puis rétablit son état. Analyses et intégration VCS à vérifier |
@@ -26,4 +26,10 @@ Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le cons
 
 ```sh
 script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+```
+
+Le test Dart exige l’ouverture de la table et de sa barre d’outils, puis bascule deux fois **Group by Severity** et **Autoscroll to Source**. La fixture Java couvre aussi le tri initial d’une table, la sélection d’une ligne triée et la navigation avec le contexte différé. Le plugin est lancé sans SDK dans ce test. Les diagnostics d’un projet Dart, le filtrage de résultats réels, la navigation dans les fichiers du projet et le redémarrage du serveur d’analyse restent à rejouer.
+
+```sh
+script/test-dart-plugin-mac "$DART_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```
