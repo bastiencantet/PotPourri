@@ -475,3 +475,28 @@ fn language_and_markup_metadata_are_scoped_to_the_editor() -> Result<()> {
     assert!(matches!(panel.rows.as_slice(), [Row::Label(text)] if text == "TypeScript"));
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks lexical expansion with multiple carets and combining marks"]
+fn select_word_expands_acronyms_and_keeps_unicode_offsets() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("WordSelection")?;
+    let text = "myHTTPServer 😀cafe\u{301}Value";
+    let value = text.find("Value").unwrap();
+    let input = Snapshot::with_editor(
+        "test",
+        "f",
+        None,
+        text,
+        &[(4, 4), (value + 1, value + 1)],
+        1,
+    )?;
+    let edit = Plugin::load(Some(archive.path()))?
+        .execute(0, input, true)?
+        .edit
+        .unwrap();
+    assert_eq!(edit.text, text);
+    assert_eq!(edit.selections, [(0, 12), (value, text.len())]);
+    assert_eq!(edit.primary, 1);
+    Ok(())
+}

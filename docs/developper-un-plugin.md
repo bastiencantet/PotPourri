@@ -163,3 +163,7 @@ Limites de la passerelle : 2 048 entrées par liste, 4 096 éléments par arbre 
 L’installateur macOS ajoute Guava 33.8.0-jre et failureaccess 1.0.3. Les bibliothèques restent facultatives. Si Guava est installé, sa dépendance failureaccess doit être présente. L’installateur et la passerelle contrôlent les deux fichiers avec SHA-256 avant leur utilisation. Relancer l’installateur après une mise à jour si les actions signalent des classes manquantes comme `com.google.common.base.Joiner` ou `com.google.common.collect.ImmutableSet`.
 
 Les versions testées sont disponibles sur Maven Central pour [Guava](https://repo.maven.apache.org/maven2/com/google/guava/guava/33.8.0-jre/) et [failureaccess](https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.3/).
+
+### Étendre une sélection
+
+`ActionManager.getInstance().getAction("EditorSelectWord")` retourne une action d’éditeur. Avec `editor.getSettings().setCamelWords(true)`, la première sélection vise une partie de l’identifiant, par exemple HTTP dans myHTTPServer. Les appels suivants peuvent étendre la sélection à l’identifiant, à la ligne puis au document. Le traitement est lexical et ne connaît ni les constructions propres à un langage ni les fragments injectés. Le drapeau de contexte injecté est mémorisé uniquement. Utiliser le mode transactionnel pour récupérer les sélections.
