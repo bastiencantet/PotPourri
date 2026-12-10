@@ -50,6 +50,15 @@ public final class PsiManagerTest {
                 && manager.findFile(null) == null, "Lookup uses the attached file identity");
         check(PsiManager.getInstance(anotherProject).findFile(file) == null,
                 "Projects with the same name stay isolated");
+        var secondSnapshot = new Snapshot("config.yaml", "kind: Other");
+        var otherEditor = new EditorSnapshot(secondSnapshot, anotherProject, path, new int[]{0}, new int[]{0}, 0, true);
+        var otherManager = PsiManager.getInstance(anotherProject);
+        var otherFile = otherEditor.getVirtualFile();
+        check(manager.findFile(file) == snapshot && otherManager.findFile(otherFile) == secondSnapshot,
+                "Both snapshots stay available when two projects have the same file path");
+        check(manager.findFile(otherFile) == null && otherManager.findFile(file) == null
+                && PsiDocumentManager.getInstance(anotherProject).getPsiFile(document) == null,
+                "A project cannot see the other project's file or document identity");
         var provider = snapshot.getViewProvider();
         check(provider.getPsi(snapshot.getLanguage()) == snapshot
                 && provider.getPsi(Language.ANY) == null, "The view exposes the attached PSI and its language");
