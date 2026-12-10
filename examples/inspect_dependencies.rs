@@ -21,6 +21,9 @@ fn main() -> Result<()> {
         }
         for module in &root.optional_modules {
             println!("optional-content	{module}");
+            for requirement in &root.optional_module_requirements[module] {
+                println!("optional-content-requires	{module}	{requirement}");
+            }
         }
         for dependency in &root.optional_dependencies {
             println!(

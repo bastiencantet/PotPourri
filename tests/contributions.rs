@@ -120,6 +120,58 @@ fn local_workers_ignore_remote_frontend_only_modules() {
 }
 
 #[test]
+fn optional_content_does_not_export_unavailable_modules_or_parent_requirements()
+-> anyhow::Result<()> {
+    let descriptor = br#"<idea-plugin><id>demo.root</id>
+        <content>
+            <module name="local" loading="optional"/>
+            <module name="also-local" loading="optional"/>
+            <module name="integration" loading="optional"/>
+            <module name="missing" loading="optional"/>
+        </content>
+        <extensions defaultExtensionNs="com.intellij"><toolWindow id="Base" factoryClass="demo.Base"/></extensions>
+    </idea-plugin>"#;
+    let bytes = archive(&[
+        ("META-INF/plugin.xml", descriptor),
+        ("local.xml", br#"<idea-plugin><dependencies><module name="also-local"/></dependencies>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="Local" factoryClass="demo.Local"/></extensions>
+            <actions><action id="Local" class="demo.Local" text="Local"/></actions>
+        </idea-plugin>"#),
+        ("also-local.xml", br#"<idea-plugin><depends>demo.root</depends></idea-plugin>"#),
+        ("integration.xml", br#"<idea-plugin><dependencies><plugin id="demo.external"/></dependencies>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="External" factoryClass="demo.External"/></extensions>
+            <actions><action id="External" class="demo.External" text="External"/></actions>
+        </idea-plugin>"#),
+        ("demo/Local.class", b""),
+        ("demo/External.class", b""),
+    ]);
+    let mut file = tempfile::NamedTempFile::new()?;
+    file.write_all(&bytes)?;
+    let manifest = inspect(file.path())?;
+    assert_eq!(manifest.optional_modules.len(), 4);
+    assert_eq!(
+        manifest.optional_module_requirements["integration"],
+        ["plugin:demo.external".to_owned()].into()
+    );
+    assert!(manifest.requires.is_empty());
+    assert!(manifest.provides.contains("module:local"));
+    assert!(manifest.provides.contains("module:also-local"));
+    assert!(!manifest.provides.contains("module:integration"));
+    assert!(!manifest.provides.contains("module:missing"));
+    assert_eq!(
+        manifest
+            .windows
+            .iter()
+            .map(|window| window.id.as_str())
+            .collect::<Vec<_>>(),
+        ["Base", "Local"]
+    );
+    let plugin = potpourri::bridge::Plugin::load(Some(file.path()))?;
+    assert_eq!(plugin.actions, ["demo.Local"]);
+    Ok(())
+}
+
+#[test]
 fn window_dependencies_are_transitive_and_ignore_unrelated_archives() -> anyhow::Result<()> {
     use potpourri::bridge::windows::WindowDependencies;
     let dir = tempfile::tempdir()?;

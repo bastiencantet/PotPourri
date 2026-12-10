@@ -13,4 +13,6 @@ cargo run --locked --example inspect_dependencies -- --describe "$archive"
 cargo test --locked --test contributions
 ```
 
-Le chargement conditionnel de ces fragments et modules reste à valider avec les dépendances présentes et absentes.
+Le même sélecteur traite les actions et les fenêtres. Un module de contenu facultatif participe aux contributions quand ses exigences sont fournies par le plugin et ses modules locaux actifs. Le test vérifie l’activation de deux modules internes liés entre eux et l’absence d’une intégration dont le fournisseur externe manque. Les exigences de cette intégration restent dans le rapport du module et le chargement du plugin racine continue.
+
+Le lecteur statique relève 23 exigences pour le module de couverture Karma et 28 pour le module de débogage, dont `module:intellij.javascript.coverage` et `module:intellij.javascript.debugger.backend`. Le catalogue conserve ces exigences sous `optional-content-requires`. Les deux modules restent inactifs dans le plan local. L’activation par un fournisseur externe et le chargement des fragments legacy `config-file` restent à traiter.
