@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Exercise the pinned Kubernetes plugin with a fake kubectl and an isolated fixture API."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import http.server
 import json
+import re
+import sys
 from pathlib import Path
 import signal
 import struct
@@ -26,6 +29,7 @@ NAMESPACE_RESOURCE = {"apiVersion": "v1", "kind": "Namespace",
 NAMESPACE_LIST = {"apiVersion": "v1", "kind": "NamespaceList", "items": [NAMESPACE_RESOURCE],
                   "metadata": {"resourceVersion": "1"}}
 POD = "fixture-worker"
+POD_LOG = "fixture-pod-log-line"
 POD_RESOURCE = {"apiVersion": "v1", "kind": "Pod",
                 "metadata": {"name": POD, "namespace": NAMESPACE, "uid": "fixture-pod", "resourceVersion": "1"},
                 "spec": {"containers": [{"name": "fixture-container", "image": "fixture-image"}]},
@@ -169,6 +173,15 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
             result = NAMESPACE_LIST
         elif path == f"/api/v1/namespaces/{NAMESPACE}":
             result = NAMESPACE_RESOURCE
+        elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log":
+            timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            body = f"{timestamp} {POD_LOG}\n".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods":
             if parse_qs(request.query).get("watch") == ["true"]:
                 self.server.requests.add(path + "?watch=true")
@@ -298,7 +311,7 @@ def exercise(worker, initial, scratch, scenario):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details"):
+    if scenario in ("namespace", "workloads", "pod-details", "pod-logs"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -334,7 +347,7 @@ def exercise(worker, initial, scratch, scenario):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
-    if scenario in ("workloads", "pod-details"):
+    if scenario in ("workloads", "pod-details", "pod-logs"):
         def branch(current, name):
             return next((index for kind, index, _, label in current
                          if kind == 13 and label == name), None)
@@ -352,7 +365,7 @@ def exercise(worker, initial, scratch, scenario):
         controls = await_rows(worker, controls, "the fixture pod in Services",
                               lambda current: any(kind in (13, 14) and POD in label for kind, _, _, label in current))
         print("The fixture pod is visible under Workloads", flush=True)
-    if scenario in ("pod-details"):
+    if scenario in ("pod-details", "pod-logs"):
         pod = next(index for kind, index, _, label in controls if kind in (13, 14) and POD in label)
         controls = rows(send(worker, pod + 512))
         def has_pod_details(current):
@@ -361,6 +374,22 @@ def exercise(worker, initial, scratch, scenario):
 
         controls = await_rows(worker, controls, "the fixture name and phase in Pod details", has_pod_details)
         print("The fixture pod name and phase are shown in the details table", flush=True)
+    if scenario == "pod-logs":
+        log = next((index for kind, index, _, label in controls
+                    if kind == 5 and label == "Open Logs Tab"), None)
+        if log is None:
+            raise RuntimeError(f"Missing pod logs action: {controls}")
+        controls = rows(send(worker, log))
+        log_visible = lambda current: any(kind in (1, 2) and POD_LOG in label for kind, _, _, label in current)
+        controls = await_rows(worker, controls, "the fixture pod log payload", log_visible)
+        print("The fixture pod log is visible in Services", flush=True)
+        close = next((index for kind, index, _, label in controls if kind == 5 and label.startswith("Close ")), None)
+        if close is None:
+            raise RuntimeError(f"Missing close action for the log tab: {controls}")
+        controls = rows(send(worker, close))
+        if log_visible(controls):
+            raise RuntimeError("The closed log tab is still visible")
+        print("The log tab closed without leaving output in Services", flush=True)
     if send(worker, -2) != b"":
         raise RuntimeError("Session did not close cleanly")
 
@@ -410,13 +439,13 @@ def run(args, directory):
     config_dir = scratch / "config"
     config_dir.mkdir()
     config = config_dir / "config.yaml"
-    if args.scenario in ("namespace", "workloads", "pod-details"):
+    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             server.closed = threading.Event()
             (scratch / "proxy-port").write_text(str(server.server_port))
             (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
-            if args.scenario in ("workloads", "pod-details"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs"):
                 (scratch / "pods.json").write_text(json.dumps(POD_LIST))
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
@@ -428,8 +457,10 @@ def run(args, directory):
                 server.closed.set()
                 server.shutdown()
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
-            if args.scenario in ("workloads", "pod-details"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs"):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
+            if args.scenario == "pod-logs":
+                expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log")
             if not expected <= server.requests:
                 raise RuntimeError(f"Missing requests to the fixture: {sorted(expected - server.requests)}")
     else:
@@ -444,13 +475,24 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     config.write_text(json.dumps(fixture))
     env = {"KUBECONFIG": str(config), "HOME": str(scratch), "TMPDIR": str(scratch), "PATH": str(kubectl.parent)}
     worker_command = command(directory, scratch, java, base, kubectl=kubectl, api_port=api_port)
-    with subprocess.Popen(worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
-        try:
-            signal.alarm(40)
-            exercise(worker, initial, scratch, args.scenario)
-        finally:
-            signal.alarm(0)
-            worker.kill()
+    diagnostics = directory / "worker.stderr"
+    try:
+        with diagnostics.open("wb") as stream, subprocess.Popen(
+            worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
+        ) as worker:
+            try:
+                signal.alarm(40)
+                exercise(worker, initial, scratch, args.scenario)
+            finally:
+                signal.alarm(0)
+                worker.kill()
+    finally:
+        worker_errors = diagnostics.read_text(errors="replace")
+        print(worker_errors, file=sys.stderr, end="")
+    if args.scenario == "pod-logs" and re.search(
+            r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
+            r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
+        raise RuntimeError("The log tab reported a JVM compatibility error")
     unexpected = scratch / "unexpected-calls"
     if unexpected.exists():
         raise RuntimeError(f"Unexpected requests to the kubectl fixture: {unexpected.read_text().splitlines()}")
@@ -460,7 +502,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     if api_port is not None:
         expected_calls.add("proxy --port=0")
         allowed_calls.add("get namespace --output=json")
-    if args.scenario in ("workloads", "pod-details"):
+    if args.scenario in ("workloads", "pod-details", "pod-logs"):
         allowed_calls.add("get pod --output=json")
     if not expected_calls <= set(calls) <= expected_calls | allowed_calls:
         raise RuntimeError(f"Unexpected kubectl calls: {calls}")
@@ -470,7 +512,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
