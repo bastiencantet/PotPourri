@@ -10,6 +10,8 @@ import sys
 import zipfile
 from collections import defaultdict
 
+from intellij_member_index import MAX_CLASS_SIZE, member_declarations
+
 
 def missing(rows):
     requests = defaultdict(set)
@@ -22,12 +24,10 @@ def missing(rows):
     return requests
 
 
-def providers(root, manifest, requests):
+def verified_exports(root, manifest, entries, inspect):
     if manifest["schema_version"] != 1:
         raise ValueError("Unsupported inventory version")
     root = root.resolve(strict=True)
-    found = defaultdict(set)
-    entries = {name.replace(".", "/") + ".class": name for name in requests}
     for jar in manifest["jars"]:
         path = (root / jar["path"]).resolve(strict=True)
         if not path.is_relative_to(root) or path.suffix != ".jar":
@@ -40,21 +40,67 @@ def providers(root, manifest, requests):
                 raise ValueError(f"Inventory mismatch for {jar['path']}")
             with zipfile.ZipFile(stream) as archive:
                 for key in entries.keys() & archive.NameToInfo.keys():
-                    found[entries[key]].add(jar["path"])
+                    yield jar["path"], entries[key], inspect(archive, key)
+
+
+def class_entries(names):
+    return {name.replace(".", "/") + ".class": name for name in names}
+
+
+def providers(root, manifest, requests):
+    found = defaultdict(set)
+    for path, name, _ in verified_exports(root, manifest, class_entries(requests), lambda *_: None):
+        found[name].add(path)
     return found
+
+
+def member_provider_rows(root, manifest, requests):
+    by_class = defaultdict(set)
+    for row in requests:
+        kind, name, descriptor = row["kind"], row["name"], row["descriptor"]
+        if kind not in ("field", "method") or not name or not descriptor:
+            raise ValueError("Expected a kind, name and JVM descriptor for each member")
+        by_class[row["class"]].add((kind, name, descriptor))
+
+    def declarations(archive, key):
+        entry = archive.getinfo(key)
+        if entry.file_size > MAX_CLASS_SIZE:
+            raise ValueError(f"Class exceeds size limit: {key}")
+        return member_declarations(archive.read(entry))
+
+    classes = defaultdict(set)
+    matches = defaultdict(set)
+    for path, owner, members in verified_exports(root, manifest, class_entries(by_class), declarations):
+        classes[owner].add(path)
+        for kind, name, descriptor, flags in members:
+            if (kind, name, descriptor) in by_class[owner]:
+                matches[(owner, kind, name, descriptor)].add((path, flags))
+    build = manifest["product"]["buildNumber"]
+    for owner in sorted(by_class):
+        for kind, name, descriptor in sorted(by_class[owner]):
+            declarations = matches[(owner, kind, name, descriptor)]
+            status = "declared" if declarations else "not_declared" if classes[owner] else "class_missing"
+            yield (build, owner, kind, name, descriptor, status, "|".join(sorted(classes[owner])),
+                   "|".join(f"{path}:{flags:#06x}" for path, flags in sorted(declarations)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="Inventory root (Contents on macOS)")
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("actions", type=Path)
+    parser.add_argument("actions", type=Path, help="Actions CSV or member requests with --members")
+    parser.add_argument("--members", action="store_true", help="Find exact declared JVM fields and methods")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
-    with args.actions.open(newline="") as stream:
-        requests = missing(csv.DictReader(stream))
-    found = providers(args.root, manifest, requests)
     writer = csv.writer(sys.stdout, lineterminator="\n")
+    with args.actions.open(newline="") as stream:
+        rows = csv.DictReader(stream)
+        if args.members:
+            writer.writerow(["build", "class", "kind", "name", "descriptor", "status", "class_jars", "member_jars_and_flags"])
+            writer.writerows(member_provider_rows(args.root, manifest, rows))
+            return
+        requests = missing(rows)
+    found = providers(args.root, manifest, requests)
     writer.writerow(["build", "class", "plugin_count", "action_count", "jar_count", "jar_paths"])
     for name in sorted(requests, key=lambda n: (-len({p for p, _ in requests[n]}), -len(requests[n]), n)):
         writer.writerow([manifest["product"]["buildNumber"], name, len({p for p, _ in requests[name]}),

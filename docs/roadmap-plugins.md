@@ -294,6 +294,12 @@ python3 tests/test_inventory_intellij.py
 python3 tests/test_map_intellij_classes.py
 ```
 
+Le mode `--members` vérifie maintenant les signatures JVM effectivement déclarées dans les JAR du manifeste, avec leurs indicateurs d’accès. Le CSV d’entrée contient les colonnes `class,kind,name,descriptor`. Le résultat distingue une déclaration exacte, une classe sans cette déclaration et une classe absente. La résolution des membres hérités, les variantes multi-release et la visibilité entre chargeurs restent ouvertes.
+
+```sh
+script/map-intellij-classes "$WEBSTORM_APP/Contents" manifest.json requests.csv --members > members.csv
+```
+
 ### Dépendances et événements asynchrones
 
 Le [catalogue](../src/bridge/runtime.tsv) alimente désormais l’installateur macOS, les actions et les fenêtres. Il contient huit bibliothèques de base, trois bibliothèques indépendantes et la famille Jackson. Les bibliothèques de repli suivent celles du plugin. Jackson est facultatif et ses trois fichiers doivent être présents ensemble. Deux chargeurs séparés ont chacun lu et réécrit du JSON avec la même version. Le cas de deux versions incompatibles et celui d’une famille partiellement embarquée dans un plugin restent à valider.
