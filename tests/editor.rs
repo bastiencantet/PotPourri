@@ -445,6 +445,62 @@ fn window_indexes_only_the_legacy_fragments_enabled_by_its_plan() -> Result<()> 
 }
 
 #[test]
+#[ignore = "Runs a Java action against a staged dependency archive"]
+fn standalone_action_can_read_an_explicitly_staged_provider() -> Result<()> {
+    use potpourri::bridge::windows::WindowDependencies;
+    use std::io::Write;
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture_with_resources(
+        "CheckLoadedProvider",
+        r#"<idea-plugin><id>demo.root</id>
+            <actions><action id="fixture.base" class="CheckLoadedProvider" text="Base probe"/></actions>
+            <depends optional="true" config-file="integration.xml">fixture.provider</depends>
+            <content><module name="fixture.integration" loading="optional"><![CDATA[<idea-plugin>
+                <depends>fixture.provider</depends>
+                <actions><action id="fixture.optional" class="CheckLoadedProvider" text="Optional probe"/></actions>
+            </idea-plugin>]]></module></content></idea-plugin>"#,
+        &[(
+            "META-INF/integration.xml",
+            br#"<idea-plugin><depends>fixture.provider</depends><actions>
+            <action id="fixture.legacy" class="CheckLoadedProvider" text="Legacy probe"/>
+        </actions></idea-plugin>"#,
+        )],
+    )?;
+    let manifest = potpourri::contributions::inspect(archive.path())?;
+    let mut provider = tempfile::NamedTempFile::new()?;
+    let mut zip = zip::ZipWriter::new(&mut provider);
+    let options = zip::write::FileOptions::default();
+    zip.start_file("META-INF/plugin.xml", options)?;
+    zip.write_all(b"<idea-plugin><id>fixture.provider</id></idea-plugin>")?;
+    zip.start_file("fixture-provider-data.txt", options)?;
+    zip.write_all(b"Loaded from the staged provider")?;
+    zip.finish()?;
+    drop(zip);
+    let base = Plugin::load(Some(archive.path()))?;
+    assert_eq!(base.labels, ["Base probe"]);
+    let candidates = vec![provider.path().to_owned()];
+    let selected = vec!["plugin:fixture.provider".to_owned()];
+    let plan = WindowDependencies::resolve_with_optional(&manifest, candidates, &selected)?;
+    std::fs::write(provider.path(), b"Replaced the installed archive")?;
+    let plugin = Plugin::load_with_dependencies(Some(archive.path()), &plan)?;
+    assert_eq!(
+        plugin.labels,
+        ["Base probe", "Legacy probe", "Optional probe"]
+    );
+    assert!(
+        plugin.action_bindings().iter().any(|(key, value)| {
+            key == "@activeLegacyFragment:integration.xml" && value == "true"
+        })
+    );
+    let panel = plugin.run(1, Snapshot::new("test", "fixture.txt", "", 0)?)?;
+    assert_eq!(panel.title, "Provider");
+    assert!(
+        matches!(panel.rows.as_slice(), [Row::Label(text)] if text == "Loaded from the staged provider")
+    );
+    Ok(())
+}
+
+#[test]
 #[ignore = "Runs an action changing only editor selections"]
 fn restores_reversed_carets_without_editing_text() -> Result<()> {
     let _worker = ACTION.lock().unwrap();
