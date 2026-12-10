@@ -91,7 +91,7 @@ def exercise(worker, initial, scenario):
             if kind in (5, 6):
                 visible_label = visible_label.removeprefix("☑ ").removeprefix("☐ ")
             rows.append((kind, index, visible_label))
-            if kind in (5, 6, 8, 11, 12, 13, 14):
+            if kind in (5, 6, 8, 11, 12, 13, 14, 18):
                 index += 1
         if frame != b"\xff":
             raise ValueError("Incomplete window response")

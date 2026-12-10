@@ -655,7 +655,16 @@ fn modal_waits_for_confirmation_without_blocking_another_window() -> Result<()> 
 
     first.click(0)?;
     assert_eq!(first.controls[0], Control::Tab("Confirm fixture".into()));
-    assert!(first.click(1).is_err());
+    assert!(first.click(2).is_err());
+    assert!(first.set_text(1, "invalid\ntext").is_err());
+    assert!(first.set_text(0, "button").is_err());
+    first.set_text(1, "café 🐳")?;
+    assert!(first.controls.contains(&Control::TextField {
+        index: 1,
+        label: "Fixture value".into(),
+        value: "café 🐳".into(),
+        enabled: true,
+    }));
     other.snapshot()?;
     assert_eq!(other.controls[1], Control::Label("Ready".into()));
     let nested = other.click(0);
@@ -665,24 +674,24 @@ fn modal_waits_for_confirmation_without_blocking_another_window() -> Result<()> 
         other.controls
     );
     first.click(0)?;
-    first.click(1)?;
+    first.click(2)?;
     assert_eq!(first.controls[0], Control::Tab("Confirm fixture".into()));
     assert!(
         first
             .controls
             .contains(&Control::Label("Review the selection".into()))
     );
-    first.click(1)?;
+    first.click(2)?;
     assert_eq!(first.controls[1], Control::Label("Accepted".into()));
     assert_eq!(other.controls[1], Control::Label("Ready".into()));
 
     first.click(0)?;
-    first.click(2)?;
+    first.click(3)?;
     assert_eq!(first.controls[1], Control::Label("Cancelled".into()));
     first.click(0)?;
     drop(first);
     other.click(0)?;
-    other.click(2)?;
+    other.click(3)?;
     assert_eq!(other.controls[1], Control::Label("Cancelled".into()));
     Ok(())
 }

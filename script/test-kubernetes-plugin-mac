@@ -73,7 +73,7 @@ def rows(frame):
         if kind in (4, 16):
             raise RuntimeError(label)
         controls.append((kind, index, depth, label))
-        if kind in (5, 6, 8, 11, 12, 13, 14):
+        if kind in (5, 6, 8, 11, 12, 13, 14, 18):
             index += 1
     if frame != b"\xff":
         raise RuntimeError("Incomplete window reply")

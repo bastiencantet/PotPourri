@@ -15,6 +15,7 @@ public final class ModalWindow implements ToolWindowFactory {
             if (original != ModalWindow.class.getClassLoader()) throw new AssertionError("Wrong action loader");
             var question = new DialogWrapper(project) {
                 private final JLabel validation = new JLabel();
+                private final JTextField text = new JTextField("Initial");
                 private boolean checkedOnce;
                 {
                     setTitle("Confirm fixture");
@@ -28,6 +29,8 @@ public final class ModalWindow implements ToolWindowFactory {
                     check.addActionListener(ignored -> setOKActionEnabled(check.isSelected()));
                     var form = new JPanel();
                     form.add(check);
+                    text.getAccessibleContext().setAccessibleName("Fixture value");
+                    form.add(text);
                     form.add(validation);
                     return form;
                 }
@@ -37,6 +40,7 @@ public final class ModalWindow implements ToolWindowFactory {
                         validation.setText("Review the selection");
                         checkedOnce = true;
                     } else {
+                        if (!"café 🐳".equals(text.getText())) throw new AssertionError("Wrong text value");
                         super.doOKAction();
                     }
                 }
