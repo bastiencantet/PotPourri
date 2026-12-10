@@ -10,3 +10,14 @@ Les [points d’extension des 19 archives sans entrée](points-sans-entree.csv) 
 script/audit-marketplace --reference docs/compatibility/2026-12-10 \\
   --archive-dir "$archives" --output "$report"
 ```
+
+## Mesure du lecteur sur deux archives au-dessus du seuil
+
+Le lecteur conserve jusqu’à 1 Mio par JAR imbriqué en mémoire et utilise un fichier temporaire au-delà. Les archives épinglées Java et HTTP Client ont été vérifiées par empreinte. Les sorties de l’analyse sont identiques sur les trois passages de chaque variante.
+
+| Archive | RSS maximal médian avant | RSS maximal médian avec fichier temporaire | Durée médiane avant | Durée médiane avec fichier temporaire |
+|---|---:|---:|---:|---:|
+| Java 263.8311.190 | 152,55 Mio | 83,91 Mio | 6,12 s | 6,32 s |
+| HTTP Client 252.28539.166 | 293,67 Mio | 81,39 Mio | 5,76 s | 8,94 s |
+
+Cette mesure concerne l’analyse statique sur macOS ARM64. Le périmètre d’installation dans Jzedi reste à valider pour les archives de cette taille.

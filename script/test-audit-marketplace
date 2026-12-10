@@ -2,9 +2,11 @@
 """Offline regression checks for the Marketplace report and store filters."""
 import csv
 import hashlib
+import io
 import tempfile
 import runpy
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -41,6 +43,24 @@ class MarketplaceAudit(unittest.TestCase):
                 fixture.write_bytes(b"fixture")
                 self.assertEqual(replay(plugin, folder, locks, set())["contents"], b"fixture")
                 self.assertEqual(fixture.read_bytes(), b"fixture")
+
+    def test_large_nested_entries_keep_the_same_class_and_descriptor_results(self):
+        reader = audit["inspect"]
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as nested:
+            nested.writestr("META-INF/plugin.xml", "<idea-plugin><id>nested</id></idea-plugin>")
+            nested.writestr("fixture/Large.class",
+                            b"\xca\xfe\xba\xbe\x00\x00\x00\x3dcom/intellij/util/Fixture " + b"x " * MIB)
+        with tempfile.TemporaryDirectory() as work:
+            package = Path(work) / "nested.zip"
+            with zipfile.ZipFile(package, "w") as archive:
+                archive.writestr("plugin/lib/large.jar", buffer.getvalue())
+            with patch.object(reader.__globals__["subprocess"], "check_output", return_value=b"{}"):
+                result = reader(package, set())
+        self.assertEqual(result["descriptors"], ["nested"])
+        self.assertEqual(result["missing"], ["com.intellij.util.Fixture"])
+        self.assertEqual(result["max_class_version"], 61)
+        self.assertFalse(result["partial"])
 
     def test_snapshot_and_cross_references(self):
         def read(name):

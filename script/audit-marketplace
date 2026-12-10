@@ -6,7 +6,6 @@ import concurrent.futures
 import csv
 import datetime
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
@@ -91,11 +90,22 @@ def inspect(path, host):
                 continue
             budget -= entry.file_size
             with archive.open(entry) as stream:
+                if is_jar:
+                    # Nested ZIPs need random access. Spill large entries to a temporary
+                    # file instead of allocating their full decompressed size on the heap.
+                    with tempfile.SpooledTemporaryFile(max_size=MIB) as spool:
+                        for chunk in iter(lambda: stream.read(MIB), b""):
+                            spool.write(chunk)
+                            if spool.tell() > entry.file_size:
+                                raise ValueError(f"Inconsistent nested JAR length: {name}")
+                        if spool.tell() != entry.file_size:
+                            raise ValueError(f"Truncated nested JAR: {name}")
+                        spool.seek(0)
+                        with zipfile.ZipFile(spool) as jar:
+                            scan(jar, True)
+                    continue
                 raw = stream.read(limit+1)
-            if is_jar:
-                with zipfile.ZipFile(io.BytesIO(raw)) as jar:
-                    scan(jar, True)
-            elif is_class and raw.startswith(b"\xca\xfe\xba\xbe"):
+            if is_class and raw.startswith(b"\xca\xfe\xba\xbe"):
                 bundled.add(name[:-6])
                 maximum = max(maximum, int.from_bytes(raw[6:8], "big"))
                 refs.update(s.decode("ascii") for s in REFERENCE.findall(raw))
