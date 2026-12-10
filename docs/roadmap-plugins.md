@@ -43,6 +43,22 @@ Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avanc
 | 16 · Version candidate | 9–12 et périmètre revendiqué des lots 13–15 | Exécuter les contrôles de livraison ci-dessous sur l’application empaquetée. Bloquer la diffusion en cas de perte de données, mélange des projets, plantage reproductible ou régression d’une capacité annoncée. |
 | 17 · Stable et maintenance | 16 | Distribuer l’application, les empreintes, les notes de version, la matrice et la procédure de retour arrière. Vérifier l’installation depuis le canal public. À chaque mise à jour de Zed, du JDK, du pont ou d’un plugin, recalculer les écarts et rejouer les scénarios affectés avant promotion. |
 
+### Reprise après les validations locales du 10 décembre
+
+Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la reprise d’une installation Marketplace interrompue. Le paquet testé pour le retour arrière est le build 22, issu de Jzedi `4f7fdfe` et PotPourri `cf47556`. Les builds 21, 22 puis 21 démarrent hors ligne sur un profil jetable. Le fichier de réglages témoin est conservé et les bases SQLite globale et stable passent le contrôle d’intégrité.
+
+| Lots | État vérifié | Prochaine preuve |
+|---|---|---|
+| 6–7 | Comparaison statique IDEA Community 252 et WebStorm 253, signatures JVM exactes, deux versions de Jackson Core en chargeurs séparés, refus des dépendances circulaires | Inventorier 262 et WebStorm 252. Tester les dépendances facultatives, leur portée et un changement de version dans le Marketplace. |
+| 8 | Onglets, dialogues synchrones, texte Unicode dans une fixture, événements projet et sortie de console indépendante par fenêtre | Vérifier les réglages à l’écran dans Jzedi, les interactions clavier, la validation et la conservation des valeurs par projet. |
+| 9 | Mémoire du worker partagé avec dix fenêtres témoins, extinction après environ 60 secondes | Mesurer le coût combiné de l’IDE et de plusieurs plugins hétérogènes, puis établir les budgets. |
+| 10 | Rejeu du stockage Marketplace après interruption de la publication du contenu. Deux tentatives d’installation se verrouillent par identifiant | Vérifier désactivation, réactivation et mise à jour des archives sur deux projets, puis la libération des chargeurs. |
+| 11 | Docker se connecte et se déconnecte. La fixture reçoit les appels d’inspection et de journaux du conteneur témoin | Valider chaque valeur affichée et les erreurs. Rejouer les opérations mutantes sur un moteur jetable. |
+| 12 | Kubeconfig fictif, recherche et confirmation du contexte dans le vrai dialogue | Vérifier le nœud Services, puis namespaces, charges, journaux et événements sur des ressources jetables. |
+| 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
+| 15 | Rejeu statique des deux archives présentes. Le rapport indique les 98 absentes | Rassembler les versions épinglées restantes et documenter les parcours, les refus et les environnements nécessaires. |
+| 16–17 | Deux paquets locaux contrôlés et retour au build précédent sur un profil de test. | Valider l’interface et la distribution signée et notarisée, puis obtenir l’autorisation de diffusion. |
+
 ### Comment terminer la campagne des 100
 
 Le registre conserve les motifs du classement initial. Les 57 archives avec déclarations se répartissent en 39 essayées et 18 sans essai Java lors du premier passage. Pour les 19 sans entrée reconnue, commencer par les modules et points d’extension déclaratifs. Pour les 16 hors budget, mesurer la lecture en flux et les plafonds avant toute augmentation. Traiter séparément le thème, l’erreur de lecture et la longueur incohérente. Les cinq entrées écartées par le filtre tarifaire restent visibles, avec essais seulement quand l’accès nécessaire est disponible.

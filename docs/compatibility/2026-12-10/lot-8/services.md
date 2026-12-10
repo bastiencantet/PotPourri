@@ -26,7 +26,7 @@ Jzedi `e07fc47` compile avec le pont `145f4a6`. Le binaire contient le JAR produ
 
 ## Dialogues et mises à jour de Services
 
-La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet et la sélection de services dans le bon projet. Le pont autorise un dialogue bloquant à la fois par EDT. La recherche et les champs texte interactifs du dialogue restent à relier au client.
+La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet et la sélection de services dans le bon projet. Le pont autorise un dialogue bloquant à la fois par EDT. La saisie simple est intégrée à Jzedi. La fixture confirme un champ Unicode et le test Kubernetes vérifie le filtrage par nom. L’essai visuel du formulaire dans Jzedi reste ouvert.
 
 Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test confirme l’ajout et le plugin annonce un modèle `NotConnected` pour ce contexte. Le scénario échoue encore car le nœud d’attente reste affiché dans Services. La prochaine vérification doit suivre le modèle d’API jusqu’au collecteur puis à l’événement de Services.
 
