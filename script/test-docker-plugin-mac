@@ -116,7 +116,11 @@ def exercise(worker, initial, scenario):
         return rows
 
     def text_visible(rows, text):
-        return any(kind == 1 and text in label for kind, _, label in rows)
+        return any(kind in (1, 2, 5, 6) and text in label for kind, _, label in rows)
+
+    def inspected_environment_visible(rows):
+        return any(kind in (1, 2, 5, 6) and label.replace(" ", "") == f"FIXTURE_DETAIL={DETAIL_MARKER}"
+                   for kind, _, label in rows)
 
     def poll(_):
         return send(-3)
@@ -140,7 +144,7 @@ def exercise(worker, initial, scenario):
             rows = wait_for(rows, "Dashboard control",
                             lambda rows: any(k == 5 and label == "Dashboard" for k, _, label in rows), poll)
             rows = wait_for(press(rows, 5, "Dashboard"), "fixture data in Dashboard",
-                            lambda rows: text_visible(rows, DETAIL_MARKER), poll)
+                            inspected_environment_visible, poll)
             print("Dashboard displays data from the inspect response", flush=True)
         if scenario in ("logs", "logs-only"):
             rows = wait_for(rows, "Log control",

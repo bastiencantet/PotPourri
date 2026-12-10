@@ -30,7 +30,7 @@ La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` v
 
 Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test filtre par nom, confirme l’ajout et observe le nœud `test-only` dans Services sans cliquer sur Refresh. Le même scénario passe avec Ktor CIO 3.2.3 et ses dépendances épinglées depuis Maven Central, sur OpenJ9 et sans réseau. Il reste à connecter le contexte à une ressource jetable et à vérifier namespaces, charges de travail et journaux.
 
-Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Le scénario `logs-only` affiche le marqueur de la réponse du journal du plugin, puis vérifie la déconnexion et la réouverture. Le scénario `details` reçoit la requête d’inspection et expire en attendant sa valeur à l’écran. Le test `console_streams_output_without_leaking_to_another_window` confirme aussi la restitution et l’effacement d’une sortie asynchrone dans la bonne fenêtre avec un plugin témoin.
+Sur OpenJ9 25, le scénario `logs` observe l’environnement `FIXTURE_DETAIL = fixture-detail-value` dans Dashboard et la ligne `fixture-log-line` dans Log. Les deux valeurs viennent des réponses du simulateur, qui confirme les requêtes d’inspection et de journaux. Le scénario vérifie ensuite la déconnexion, la suppression de la configuration de session et la réouverture dans la même JVM. Les sections ports et volumes sont visibles. Leurs valeurs et les opérations sur le cycle de vie du conteneur restent à vérifier.
 
 La suite Java accepte en troisième argument le JAR Jackson Core 2.16.0 d’IDEA 252.28539.166. Deux chargeurs lisent un document dans une même JVM avec Jackson Core 2.16.0 et 2.23.0. Le second reste utilisable après la fermeture du premier. Ce test couvre le chargement de la bibliothèque. L’installation, la désactivation et la mise à jour des archives Marketplace dans Jzedi demandent encore un parcours dédié.
 
@@ -47,6 +47,8 @@ script/test-kubernetes-plugin-mac "$kube_archive" "$inventory" "$host" "$runtime
 cargo test --locked --test editor service_ -- --include-ignored
 script/test-service-scopes "$runtime" "$host"
 ```
+
+Le tableau de bord utilise les bibliothèques facultatives installées par `script/install-kotlin-mac --jackson-kotlin` et `script/install-kotlin-mac --miglayout-only`. Le module Jackson Kotlin et les deux JAR MigLayout restent dans le chargeur privé. Kotlin Reflect est dans le classpath partagé de la JVM pour que la bibliothèque standard puisse l’initialiser.
 
 Le scénario par défaut exige la donnée de l’inspection dans le tableau de bord, le contenu du journal dans l’onglet Log et les deux requêtes correspondantes dans le simulateur. Les scénarios `details` et `logs-only` vérifient chacun leur donnée puis la déconnexion.
 

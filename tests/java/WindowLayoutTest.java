@@ -43,6 +43,20 @@ public final class WindowLayoutTest implements ToolWindowFactory {
                 append(value, SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES);
             }
         });
+        var composite = new JList<>(new Object[]{new Object()});
+        composite.setCellRenderer((source, value, index, selected, focused) -> {
+            var panel = new JPanel();
+            panel.add(new JLabel("Composite name"));
+            var nested = new JPanel();
+            var text = new com.intellij.ui.SimpleColoredComponent();
+            text.append("rendered value");
+            nested.add(text);
+            panel.add(nested);
+            var hidden = new JLabel("hidden text");
+            hidden.setVisible(false);
+            panel.add(hidden);
+            return panel;
+        });
         var form = BuilderKt.panel(panel -> {
             Panel.row$default(panel, null, row -> {
                 row.cell(label);
@@ -58,6 +72,7 @@ public final class WindowLayoutTest implements ToolWindowFactory {
                 row.resizableRow();
                 return Unit.INSTANCE;
             });
+            Panel.row$default(panel, null, row -> { row.cell(composite); return Unit.INSTANCE; }, 1, null);
             return Unit.INSTANCE;
         });
         var results = (JPanel) form.getComponent(1);
@@ -148,8 +163,8 @@ public final class WindowLayoutTest implements ToolWindowFactory {
             .equals(new UnscaledGaps(0, 3, 5, 0));
         SwingUtilities.invokeAndWait(() -> {
             var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
-            assert render(host, -1).equals(List.of("Layout", "Ready", "Run", "Results", "Row first", "Row second"));
-            assert render(host, 0).equals(List.of("Layout", "Ran", "Run", "Results", "Row first", "Row second"));
+            assert render(host, -1).equals(List.of("Layout", "Ready", "Run", "Results", "Row first", "Row second", "Composite name rendered value"));
+            assert render(host, 0).equals(List.of("Layout", "Ran", "Run", "Results", "Row first", "Row second", "Composite name rendered value"));
             assert render(host, 2).contains("✓ Row second");
             checkboxTree();
             optionButton();
