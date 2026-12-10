@@ -54,6 +54,9 @@ CONFIG = {
     "current-context": CONTEXT,
     "users": [{"name": "local", "user": {}}],
 }
+OTHER_CONTEXT = "test-backup"
+OTHER_NAMESPACE = "fixture-backup-space"
+
 FIXTURE = r'''
 #include <stdio.h>
 #include <string.h>
@@ -102,7 +105,7 @@ int main(int argc, char **argv) {
     char cwd[4096];
     if (argc >= 7 && getcwd(cwd, sizeof(cwd)) && !strcmp(argv[1], "--kubeconfig") &&
         !strncmp(argv[2], cwd, strlen(cwd)) && argv[2][strlen(cwd)] == '/' &&
-        !strstr(argv[2], "/../") && !strcmp(argv[3], "--context") && !strcmp(argv[4], "test-only")) {
+        !strstr(argv[2], "/../") && !strcmp(argv[3], "--context") && (!strcmp(argv[4], "test-only") || !strcmp(argv[4], "test-backup"))) {
         if (argc == 7 && !strcmp(argv[5], "proxy") && !strcmp(argv[6], "--port=0")) return proxy();
         if (argc == 8 && !strcmp(argv[5], "get") && !strcmp(argv[6], "namespace") &&
             !strcmp(argv[7], "--output=json")) {
@@ -349,6 +352,11 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             if not any(kind in (5, 6) and CONTEXT in label and label.strip().startswith("☑ ")
                        for kind, _, _, label in controls):
                 raise RuntimeError(f"The context is absent or not selected in the form: {controls}")
+            if scenario == "two-contexts":
+                controls = rows(send(worker, edit + text("test-")))
+                if not all(any(kind == 5 and label.strip() == f"☑ {name}"
+                               for kind, _, _, label in controls) for name in (CONTEXT, OTHER_CONTEXT)):
+                    raise RuntimeError(f"Both contexts must be selected for import: {controls}")
             print("The context search filters the fixture by name", flush=True)
             confirm = next((index for kind, index, _, label in controls
                             if kind == 5 and label == "Add Clusters"), None)
@@ -357,7 +365,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"):
+    if scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -393,6 +401,25 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
+    if scenario == "two-contexts":
+        def context_row(current, name, namespace):
+            return next(index for kind, index, depth, label in current
+                        if kind == 13 and depth == 1 and label.startswith(f"{name} [{namespace}]"))
+
+        def has_action(current, action):
+            return any(kind == 5 and label.casefold().rstrip("…") in (action, f"{action} cluster") for kind, _, _, label in current)
+
+        other = context_row(controls, OTHER_CONTEXT, OTHER_NAMESPACE)
+        controls = rows(send(worker, other + 512))
+        if not has_action(controls, "connect"):
+            raise RuntimeError(f"Selecting the other context inherited the connection: {controls}")
+        primary = context_row(controls, CONTEXT, NAMESPACE)
+        controls = await_rows(
+            worker, rows(send(worker, primary + 512)), "the primary context to reconnect",
+            lambda current: has_action(current, "disconnect"),
+        )
+        context_row(controls, OTHER_CONTEXT, OTHER_NAMESPACE)
+        print("The two contexts retain independent namespace and connection states", flush=True)
     if scenario in ("events", "events-reopen", "event-settings"):
         def events_branch(current):
             return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
@@ -592,7 +619,7 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
+    if args.scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings"):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture) as server:
             server.requests = set()
             server.closed = threading.Event()
@@ -631,6 +658,10 @@ def run(args, directory):
 
 def replay(args, directory, scratch, java, base, initial, kubectl, config, api_port=None):
     fixture = json.loads(json.dumps(CONFIG))
+    if args.scenario == "two-contexts":
+        fixture["contexts"].append({"name": OTHER_CONTEXT, "context": {
+            "cluster": "local-fixture", "user": "local", "namespace": OTHER_NAMESPACE,
+        }})
     if api_port is not None:
         fixture["clusters"][0]["cluster"]["server"] = f"http://127.0.0.1:{api_port}"
     config.write_text(json.dumps(fixture))
@@ -655,7 +686,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("pod-logs", "pod-yaml", "events", "events-reopen", "event-settings") and re.search(
+    if args.scenario in ("two-contexts", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -680,7 +711,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
