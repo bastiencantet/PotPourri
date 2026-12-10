@@ -4,13 +4,15 @@ set -euo pipefail
 exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
 operation=
 compose=false
+compose_cli=false
 case "${1:-}" in
     --compose-tree) compose=true ;;
+    --compose-cli) compose=true; compose_cli=true ;;
     --allow-fixture-stop) operation=stop ;;
     --allow-fixture-start) operation=start ;;
     --allow-fixture-delete) operation=delete ;;
     "") ;;
-    *) echo "Expected --compose-tree, --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
+    *) echo "Expected --compose-tree, --compose-cli, --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
 esac
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
@@ -47,6 +49,12 @@ if $compose; then
 services:
   fixture-web:
     image: rancher/mirrored-library-busybox:1.37.0
+    container_name: fixture-app
+    network_mode: none
+    pull_policy: never
+    environment:
+      FIXTURE_DETAIL: fixture-detail-value
+    command: ["/bin/sh", "-c", "printf '%s\\n' fixture-log-line; sleep 180"]
 YAML
     labels=(
         --label com.docker.compose.project=fixture-stack
@@ -57,8 +65,36 @@ YAML
         --label "com.docker.compose.project.config_files=$compose_dir/compose.yaml"
     )
 fi
-docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETAIL=fixture-detail-value "${labels[@]}" \
+if $compose_cli; then
+    echo 'a1f85584584d0c3c489f31f015c97eb543f1f0949fdc5ce3ded88c05a5188729  docker-compose' \
+        | (cd "$seed" && sha256sum -c -)
+    compose_binary=/usr/local/lib/jzedi-docker/compose-cli
+    install -m 755 "$seed/docker-compose" "$compose_binary"
+    export DOCKER_HOST="$socket" DOCKER_CONFIG="$runtime/client"
+    compose_fixture() {
+        "$compose_binary" --project-name fixture-stack --project-directory "$compose_dir" \
+            -f "$compose_dir/compose.yaml" "$@"
+    }
+    compose_fixture version --short | grep -Eq '^v?2\.31\.0$'
+    sed -i 's/fixture-detail-value/fixture-detail-before/' "$compose_dir/compose.yaml"
+    compose_fixture up -d --pull never --no-build
+    first_id=$(compose_fixture ps -aq fixture-web)
+    [[ "$first_id" =~ ^[0-9a-f]{64}$ ]]
+    sed -i 's/fixture-detail-before/fixture-detail-value/' "$compose_dir/compose.yaml"
+    compose_fixture up -d --pull never --no-build
+    second_id=$(compose_fixture ps -aq fixture-web)
+    [[ "$second_id" =~ ^[0-9a-f]{64}$ && "$second_id" != "$first_id" ]]
+    docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$container" | grep -qx FIXTURE_DETAIL=fixture-detail-value
+    echo 'JZEDI DOCKER COMPOSE_RECREATED'
+    logfile=$(docker inspect --format '{{.LogPath}}' "$container")
+    for attempt in $(seq 1 5); do
+        if [[ -s "$logfile" ]]; then break; fi
+        sleep 1
+    done
+else
+    docker run -d --name "$container" --network none --pull=never --env FIXTURE_DETAIL=fixture-detail-value "${labels[@]}" \
     rancher/mirrored-library-busybox:1.37.0 /bin/sh -c 'printf "%s\n" fixture-log-line; sleep 180'
+fi
 [[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
 docker logs "$container" | grep -qx fixture-log-line
 proxy_args=("$runtime/docker.sock")
@@ -105,8 +141,15 @@ else
     fi
     echo 'JZEDI DOCKER READ_ONLY_LOOPBACK_READY'
     sleep 100
-    docker stop --time 2 "$container"
+    if $compose_cli; then
+        compose_fixture stop -t 2
+        [[ $(docker inspect --format '{{.State.Running}}' "$container") == false ]]
+        compose_fixture down -t 2
+        echo 'JZEDI DOCKER COMPOSE_STOP_DOWN_VERIFIED'
+    else
+        docker stop --time 2 "$container"
+    fi
 fi
-if [[ "$operation" != delete ]]; then docker rm "$container"; fi
+if [[ "$operation" != delete ]] && ! $compose_cli; then docker rm "$container"; fi
 [[ -z $(docker ps --all --filter "name=^/${container}$" --format '{{.Names}}') ]]
 echo 'JZEDI DOCKER LIVE_REPLAY_CONTAINER_REMOVED'

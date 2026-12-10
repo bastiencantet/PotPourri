@@ -71,3 +71,9 @@ Le scénario invité `--compose-tree` crée un conteneur avec les étiquettes Co
 script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --scenario compose-tree --disposable-guest-port "$PORT"
 ```
+
+## Cycle du client Compose dans la VM
+
+Le mode invité `--compose-cli` utilise le binaire Linux ARM64 de Docker Compose 2.31.0, vérifié par SHA-256 avant exécution. Le client démarre le projet de test à partir de l’image déjà chargée et sans réseau de conteneur. Une modification de l’environnement suivie d’un deuxième `up` recrée le conteneur. Le test exige deux identifiants distincts et vérifie la variable du nouveau conteneur.
+
+Le plugin Docker du build 41 affiche et inspecte ce conteneur via le relais en lecture seule, qui refuse la mutation témoin. Après le rejeu, la VM exécute `stop` et vérifie l’état arrêté, exécute `down`, vérifie l’absence du conteneur et s’éteint. Le cycle est piloté par le client Compose de la VM. L’action de déploiement depuis le plugin et le scénario Dev Container actif restent ouverts. [Docker Compose 2.31.0](https://github.com/docker/compose/releases/tag/v2.31.0)
