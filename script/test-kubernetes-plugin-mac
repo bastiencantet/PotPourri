@@ -378,6 +378,52 @@ def wait_for_guest_event(port):
     raise RuntimeError("The later event never appeared in the read-only guest API")
 
 
+def compare_editor_snapshot(path, comment="local-editor-marker"):
+    source = (f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n"
+              f"  namespace: {NAMESPACE}\n# {comment}\n")
+    assert source.isascii()  # Offsets below are UTF-16 code units.
+    nodes = []
+
+    def node(parent, start, end, kind):
+        nodes.append(struct.pack(">iii", parent, start, end) + text(kind))
+        return len(nodes)
+
+    end = source.index("\n#")
+    document = node(0, 0, end, "document")
+    block = node(document, 0, end, "block_node")
+    mapping = node(block, 0, end, "block_mapping")
+
+    def scalar_pair(parent, key):
+        start = source.index(key + ":")
+        colon = start + len(key)
+        end = source.index("\n", colon)
+        pair = node(parent, start, end, "block_mapping_pair")
+        key = node(pair, start, colon, "flow_node")
+        node(key, start, colon, "plain_scalar")
+        node(pair, colon, colon + 1, ":")
+        value = node(pair, colon + 2, end, "flow_node")
+        node(value, colon + 2, end, "plain_scalar")
+        return start
+
+    scalar_pair(mapping, "apiVersion")
+    scalar_pair(mapping, "kind")
+    start = source.index("metadata:")
+    colon = start + len("metadata")
+    pair = node(mapping, start, end, "block_mapping_pair")
+    node(pair, start, colon, "flow_node")
+    node(pair, colon, colon + 1, ":")
+    nested_start = source.index("name:")
+    block = node(pair, nested_start, end, "block_node")
+    nested = node(block, nested_start, end, "block_mapping")
+    caret = scalar_pair(nested, "name")
+    scalar_pair(nested, "namespace")
+    node(0, end + 1, len(source) - 1, "comment")
+    packet = (struct.pack(">i", 0x4a5a0002) + text("Fixture") + text(path)
+              + struct.pack(">iiii", 1, 0, caret, caret) + text(path.name) + text(source)
+              + struct.pack(">i", len(nodes)) + b"".join(nodes))
+    return struct.pack(">qii", 1, -6, len(packet)) + packet
+
+
 def exercise(worker, initial, scratch, scenario, guest_port=None):
     controls = rows(send(worker, initial))
     root = next(index for kind, index, depth, label in controls if (kind, depth, label) == (13, 0, "Kubernetes"))
@@ -433,7 +479,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -511,6 +557,61 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                               lambda current: any(kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label
                                                   for kind, _, depth, label in current))
         print("The fixture namespace was selected and is visible in Services", flush=True)
+    if scenario == "pod-compare":
+        path = scratch / "project" / "fixture-pod.yaml"
+        on_disk = "# original-disk-marker\n"
+        path.write_text(on_disk)
+        excluded = rows(send(worker, compare_editor_snapshot(path, "nonk8s")))
+        if any(kind in (5, 6) and "compare with cluster" in label.casefold()
+               for kind, _, _, label in excluded):
+            raise RuntimeError(f"The nonk8s directive did not hide the comparison action: {excluded}")
+        controls = rows(send(worker, compare_editor_snapshot(path)))
+
+        def compare_action(current):
+            return next((index for kind, index, _, label in current
+                         if kind == 5 and "compare with cluster" in label.casefold()), None)
+
+        unavailable = [label for kind, _, _, label in controls
+                       if kind == 6 and "interact with cluster" in label.casefold() and "Unavailable" in label]
+        if unavailable:
+            raise RuntimeError(unavailable[0])
+        cluster_menu = next((index for kind, index, _, label in controls
+                             if kind == 5 and "interact with cluster" in label.casefold()), None)
+        if compare_action(controls) is None and cluster_menu is not None:
+            controls = rows(send(worker, cluster_menu))
+        controls = await_rows(worker, controls, "enabled Compare with Cluster action",
+                              lambda current: compare_action(current) is not None, timeout=12)
+        controls = rows(send(worker, compare_action(controls)))
+
+        def choose_popup(displayed, match):
+            item = next((index for kind, index, _, label in displayed if kind == 5 and match(label)), None)
+            if item is None:
+                raise RuntimeError(f"Missing enabled item in the context popup: {displayed}")
+            displayed = rows(send(worker, item))
+            select = next((index for kind, index, _, label in displayed
+                           if kind == 5 and label == "Select"), None)
+            if select is None:
+                raise RuntimeError(f"The context choice could not be confirmed: {displayed}")
+            return rows(send(worker, select))
+
+        if any(kind == 6 and label == "Select" for kind, _, _, label in controls):
+            if any(kind == 5 and "set current cluster" in label.casefold() for kind, _, _, label in controls):
+                controls = choose_popup(controls, lambda label: "set current cluster" in label.casefold())
+            controls = choose_popup(controls, lambda label: CONTEXT in label)
+            print("The context popup selected the only configured fixture cluster", flush=True)
+        controls = await_rows(worker, controls, "comparison from the fixture cluster",
+                              lambda current: any(kind == 5 and label == "Close comparison"
+                                                  for kind, _, _, label in current), timeout=12)
+        close_editor = next(index for kind, index, _, label in controls
+                            if kind == 5 and label == "Close attached editor")
+        controls = rows(send(worker, close_editor))
+        texts = [label for kind, _, _, label in controls if kind == 1]
+        if (not any("local-editor-marker" in value for value in texts)
+                or not any("fixture-image" in value for value in texts)
+                or any("original-disk-marker" in value for value in texts)
+                or path.read_text() != on_disk):
+            raise RuntimeError(f"Comparison did not contain both independent copies: {texts}")
+        print("Compare with Cluster displayed the editor snapshot and the fixture pod YAML", flush=True)
     if scenario == "two-contexts":
         def context_row(current, name, namespace):
             return next(index for kind, index, depth, label in current
@@ -861,7 +962,11 @@ def run(args, directory):
     dependencies = [(args.yaml, YAML)]
     if args.idea_app is not None:
         dependencies.extend(local_ktor(args.idea_app, directory))
-    scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=dependencies)
+    project_root = directory / "scratch" / "project" if args.scenario == "pod-compare" else None
+    scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=dependencies,
+                                         project_root=project_root)
+    if project_root is not None:
+        project_root.mkdir()
     bin_dir = scratch / "bin"
     bin_dir.mkdir()
     kubectl = bin_dir / "kubectl"
@@ -895,7 +1000,7 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
+    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
         with ExitStack() as servers:
             def start_server(namespaces, prefix=""):
                 api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
@@ -923,7 +1028,7 @@ def run(args, directory):
                 backup = start_server({**NAMESPACE_LIST, "items": [backup_namespace]}, "backup-")
             if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
                 (scratch / "pods.json").write_text(json.dumps(POD_LIST))
-            if args.scenario == "pod-yaml":
+            if args.scenario in ("pod-yaml", "pod-compare"):
                 (scratch / "pod.yaml").write_text(
                     f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n  namespace: {NAMESPACE}\n"
                     "spec:\n  containers:\n    - name: fixture-container\n      image: fixture-image\n"
@@ -979,7 +1084,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
         ) as worker:
             try:
                 signal.alarm({"proxy-timeout": 116, "events-reopen": 70, "events-live-table": 70,
-                              "reconnect-api": 70}.get(args.scenario, 40))
+                              "reconnect-api": 70, "pod-compare": 60}.get(args.scenario, 40))
                 exercise(worker, initial, scratch, args.scenario, args.disposable_guest_port)
             except Exception as failure:
                 unexpected = scratch / "unexpected-calls"
@@ -992,7 +1097,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
+    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -1023,7 +1128,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
         expected_calls.add("backup proxy --port=0")
     if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
         allowed_calls.add("get pod --output=json")
-    if args.scenario == "pod-yaml":
+    if args.scenario in ("pod-yaml", "pod-compare"):
         expected_calls.add(f"get pod {POD} --output=yaml")
     if not expected_calls <= set(calls) <= expected_calls | allowed_calls:
         raise RuntimeError(f"Unexpected kubectl calls: {calls}")
@@ -1033,7 +1138,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
     parser.add_argument("--guest-delete-proof",
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--idea-app", type=Path,

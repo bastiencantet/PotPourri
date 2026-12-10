@@ -10,7 +10,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · déployer une application Compose et vérifier une ressource Dev Container dans le banc jetable,partiel,macOS ARM64 OpenJ9 25 avec socket simulée et VM Docker Linux 27.5.1,lot-11/filtres.md | lot-11/moteur-jetable.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 11,6351,Dart,512.0.0,1234456,declarations,1,Lot 13 · lancer une analyse SDK dans un projet Dart jetable puis vérifier les diagnostics et la navigation,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
-12,13115,GitHub,263.8311.30,1224622,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+12,13115,GitHub,263.8311.30,1224622,declarations,1,Lot 15 · résoudre le module de collaboration JetBrains et rejouer Pull Requests hors réseau,bloqué,macOS ARM64 OpenJ9 25 avec dispatcher Swing épinglé hors réseau,lot-15/rejeu-statique.md#rejeux-ciblés-du-11-décembre
 13,22857,GitLab,263.8311.30,1224738,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 14,6317,Lombok,263.8311.30,1224753,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 15,9212,Flutter,99.0.0,1234459,declarations,1,Lot 14 · tester un SDK Flutter et une application jetables puis ouvrir Widget Preview,partiel,macOS ARM64 OpenJ9 25 hors ligne avec les JAR Dart épinglés,lot-14/fenetres-hors-ligne.md
@@ -23,7 +23,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 22,164,IdeaVim,2.49.1,1225302,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 23,26071,MCP Server,263.8311.121,1230369,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 24,8195,Toml,263.7307.112,1207391,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
-25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la comparaison YAML et la création et modification depuis le plugin sur un cluster jetable,partiel,macOS ARM64 OpenJ9 25 avec API simulée et cluster K3s jetable à accès limité,lot-12/deux-contextes.md | lot-12/cluster-jetable.md
+25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · rejouer la comparaison YAML sur K3s jetable puis la création et la modification depuis le plugin,partiel,macOS ARM64 OpenJ9 25 avec API simulée et cluster K3s jetable à accès limité,lot-12/deux-contextes.md | lot-12/cluster-jetable.md | lot-12/comparaison-yaml.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,

@@ -44,3 +44,7 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --rank 12 --rank 13 --rank 46 --rank 52 --rank 54 --rank 71 --rank 79 --rank 86 --rank 97 --rank 99
 ```
+
+## Rejeux ciblés du 11 décembre
+
+Pull Requests dépasse le raccourci Swing, le glyphe Locate et le chargement de `Dispatchers.Main` avec le dispatcher vérifié de Kotlin. La fenêtre reste bloquée pendant l’initialisation sur `com.intellij.collaboration.async.CoroutineUtilKt`, et le rejeu hors réseau ne présente aucun contenu. Le carnet Translation affiche ses contrôles et reste partiel sur `ApplicationInfo`. GraphQL bloque sur `IndexNotReadyException`. Aucun compte ni service externe n’a participé au rejeu. [Dispatcher Swing de Kotlin](https://github.com/Kotlin/kotlinx.coroutines/tree/1.11.0/ui/kotlinx-coroutines-swing)

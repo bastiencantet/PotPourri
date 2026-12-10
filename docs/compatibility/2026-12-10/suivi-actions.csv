@@ -97,7 +97,7 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.ui.actions.KubernetesResourceFromTemplateAction,selection,Répertoire de projet inscriptible,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesAllNamespacesAction,selection,Cluster de test avec deux namespaces,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesApplyAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.KubernetesCompareWithClusterAction,technical,Éditeur YAML et ressource de test,à tester,à tester,,
+25,com.intellij.kubernetes.view.ui.actions.KubernetesCompareWithClusterAction,technical,Éditeur YAML et ressource de test,vérifié sur API simulée,vérifié avec la directive nonk8s,Affiche les deux manifestes et préserve le fichier local après confirmation du contexte,lot-12/comparaison-yaml.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesConnectClusterDumpAwareAction,no-effect,Proxy et API simulés avec contexte de test,validé sur le JAR empaqueté build 39,refus HTTP 403 et sortie du proxy vérifiés,retour de Connect Cluster puis connexion et namespace témoin,lot-12/deux-contextes.md
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerOpenConsoleAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesContainerRunShellAction,selection,Conteneur jetable et projet associé,à tester,à tester,,
