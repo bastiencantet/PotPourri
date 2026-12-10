@@ -121,6 +121,14 @@ def exercise(worker, initial, scratch, require_context):
             if add_context is None:
                 raise RuntimeError(f"Missing enabled From Default Directory action: {controls}")
             controls = rows(send(worker, add_context))
+            if not any(kind in (5, 6) and CONTEXT in label and label.strip().startswith("☑ ")
+                       for kind, _, _, label in controls):
+                raise RuntimeError(f"The context is absent or not selected in the form: {controls}")
+            confirm = next((index for kind, index, _, label in controls
+                            if kind == 5 and label == "Add Clusters"), None)
+            if confirm is None:
+                raise RuntimeError(f"The context form cannot be confirmed: {controls}")
+            controls = rows(send(worker, confirm))
         await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
     if send(worker, -2) != b"":

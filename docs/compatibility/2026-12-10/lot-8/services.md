@@ -24,6 +24,16 @@ Les 63 tests Rust, la suite Java et les six tests Python de l’inventaire passe
 
 Jzedi `e07fc47` compile avec le pont `145f4a6`. Le binaire contient le JAR produit par cette compilation et répond à `--help`. Le ZIP local déjà validé reste associé à la révision `dccd2f2`.
 
+## Dialogues et mises à jour de Services
+
+La fixture Rust `modal_waits_for_confirmation_without_blocking_another_window` vérifie la sélection, la validation refusée, la confirmation, l’annulation et la fermeture du dialogue dans une JVM partagée par deux projets. La suite Java vérifie les listeners déclarés, leur création à la première publication dans chaque projet et la sélection de services dans le bon projet. Le pont autorise un dialogue bloquant à la fois par EDT. La recherche et les champs texte interactifs du dialogue restent à relier au client.
+
+Le plugin Kubernetes propose `test-only` à partir du kubeconfig fictif. Le test confirme l’ajout et le plugin annonce un modèle `NotConnected` pour ce contexte. Le scénario échoue encore car le nœud d’attente reste affiché dans Services. La prochaine vérification doit suivre le modèle d’API jusqu’au collecteur puis à l’événement de Services.
+
+Docker affiche les onglets Dashboard et Log. Le tableau de bord affiche le nom du conteneur et les sections environnement, ports et volumes. Le dernier scénario complet expire en attendant la valeur issue de la réponse d’inspection. Le test exige à la fois la valeur affichée et la requête reçue. Le journal reste à valider.
+
+La suite Java accepte en troisième argument le JAR Jackson Core 2.16.0 d’IDEA 252.28539.166. Deux chargeurs lisent un document dans une même JVM avec Jackson Core 2.16.0 et 2.23.0. Le second reste utilisable après la fermeture du premier. Ce test couvre le chargement de la bibliothèque. L’installation, la désactivation et la mise à jour des archives Marketplace dans Jzedi demandent encore un parcours dédié.
+
 ## Reproduction
 
 Compiler le pont et l’exemple `window_inventory`, puis prendre le fichier `java.jar` produit par cette compilation. Le script vérifie l’empreinte de l’archive et des dépendances du catalogue, lance le plugin dans une JVM confinée et ne donne à cette JVM accès qu’à la socket Unix du simulateur.

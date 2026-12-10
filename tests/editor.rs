@@ -638,3 +638,51 @@ fn action_loads_bindings_before_class_initialization() -> Result<()> {
     assert!(response.edit.is_some());
     Ok(())
 }
+
+#[test]
+#[ignore = "Runs an interactive dialog in the pooled Java worker"]
+fn modal_waits_for_confirmation_without_blocking_another_window() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session};
+    let archive = fixture_with_descriptor(
+        "ModalWindow",
+        r#"<idea-plugin><id>test.window.modal</id><extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Modal" factoryClass="ModalWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let spec = &potpourri::contributions::inspect(archive.path())?.windows[0];
+    let mut first = Session::open_shared(archive.path(), spec, "First project")?;
+    let mut other = Session::open_shared(archive.path(), spec, "Other project")?;
+    assert_eq!(first.process_id(), other.process_id());
+
+    first.click(0)?;
+    assert_eq!(first.controls[0], Control::Tab("Confirm fixture".into()));
+    assert!(first.click(1).is_err());
+    other.snapshot()?;
+    assert_eq!(other.controls[1], Control::Label("Ready".into()));
+    let nested = other.click(0);
+    assert!(
+        nested.is_err(),
+        "Unexpected nested result {nested:?}: {:?}",
+        other.controls
+    );
+    first.click(0)?;
+    first.click(1)?;
+    assert_eq!(first.controls[0], Control::Tab("Confirm fixture".into()));
+    assert!(
+        first
+            .controls
+            .contains(&Control::Label("Review the selection".into()))
+    );
+    first.click(1)?;
+    assert_eq!(first.controls[1], Control::Label("Accepted".into()));
+    assert_eq!(other.controls[1], Control::Label("Ready".into()));
+
+    first.click(0)?;
+    first.click(2)?;
+    assert_eq!(first.controls[1], Control::Label("Cancelled".into()));
+    first.click(0)?;
+    drop(first);
+    other.click(0)?;
+    other.click(2)?;
+    assert_eq!(other.controls[1], Control::Label("Cancelled".into()));
+    Ok(())
+}

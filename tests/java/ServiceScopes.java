@@ -13,6 +13,22 @@ import kotlinx.coroutines.*;
 public class ServiceScopes {
     public interface Ping { void hit(); }
     interface Contract {}
+    public interface ProjectPing { void hit(); }
+    public static final class ProjectListener implements ProjectPing {
+        static int constructed;
+        static int invoked;
+        final Project project;
+        public ProjectListener(Project project) {
+            constructed++;
+            this.project = project;
+        }
+        @Override public void hit() {
+            invoked++;
+            project.putUserData(PROJECT_PINGS, invoked);
+        }
+    }
+    private static final com.intellij.openapi.util.Key<Integer> PROJECT_PINGS =
+        com.intellij.openapi.util.Key.create("fixture.projectListener.pings");
     static class Global implements Contract {}
     static class Local implements Contract {
         final Project project;
@@ -27,6 +43,17 @@ public class ServiceScopes {
         ApplicationManager.bindService(loader, "@projectService:" + Contract.class.getName(), Local.class.getName());
         Project project = () -> "Example";
         Project other = () -> "Other";
+        ApplicationManager.bindService(loader, "@projectListener:" + ProjectPing.class.getName() + ":"
+                                       + ProjectListener.class.getName(), ProjectListener.class.getName());
+        var projectPublisher = project.getMessageBus().syncPublisher(new Topic<>(ProjectPing.class));
+        assert ProjectListener.constructed == 0;
+        projectPublisher.hit();
+        projectPublisher.hit();
+        assert ProjectListener.constructed == 1 && project.getUserData(PROJECT_PINGS) == 2;
+        assert other.getUserData(PROJECT_PINGS) == null;
+        other.getMessageBus().syncPublisher(new Topic<>(ProjectPing.class)).hit();
+        assert ProjectListener.constructed == 2 && other.getUserData(PROJECT_PINGS) == 3;
+        assert project.getUserData(PROJECT_PINGS) == 2;
         var service = (Local) project.getServiceAsync(Contract.class, null);
         assert service.project == project;
         assert project.getService(Contract.class) == service;

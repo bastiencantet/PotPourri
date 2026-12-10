@@ -182,6 +182,8 @@ def run(args, d):
                 finally:
                     signal.alarm(0)
                     worker.kill()
+        except (RuntimeError, ValueError, TimeoutError) as failure:
+            raise RuntimeError(f"{failure}\nRequests to the fixture: {sorted(engine.requests)}") from failure
         finally:
             engine.shutdown()
         expected = {"_ping", "version", "containers/json"}

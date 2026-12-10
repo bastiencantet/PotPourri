@@ -119,6 +119,6 @@ rank,class,baseline,proposed_context,active_case,disabled_case,observed_effect,e
 25,com.intellij.kubernetes.view.ui.actions.KubernetesShowSettingsAction,technical,Projet et fenêtre de paramètres,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesStopPortForwardingAction,selection,Pod et redirection locale de test,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.KubernetesViewYAMLAction,selection,Ressource du cluster jetable,à tester,à tester,,
-25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAddContextAction,technical,Configuration fictive multi-contextes,formulaire atteint,à tester,lot-8/services.md,
+25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAddContextAction,technical,Configuration fictive multi-contextes,dialogue confirmé et modèle local créé. Nœud Services en attente,à tester,lot-8/services.md,
 25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesAttachContextAction,technical,Configuration fictive multi-contextes,à tester,à tester,,
 25,com.intellij.kubernetes.view.ui.actions.contexts.KubernetesPasteContextContentAction,technical,Configuration fictive multi-contextes,à tester,à tester,,
