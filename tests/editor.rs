@@ -190,7 +190,17 @@ fn toolbar_expands_and_dispatches_with_fresh_context() -> Result<()> {
     let _worker = ACTION.lock().unwrap();
     let archive = fixture_with_descriptor(
         "ToolbarWindow",
-        r#"<idea-plugin><id>test.toolbar</id><extensions defaultExtensionNs="com.intellij"><toolWindow id="Tools" factoryClass="ToolbarWindow"/></extensions></idea-plugin>"#,
+        r#"<idea-plugin><id>test.toolbar</id>
+        <actions>
+            <group id="fixture.group" popup="true" text="Group">
+                <reference ref="fixture.item"/>
+                <separator/>
+                <group text="Nested"><action class="ToolbarWindow$Item" text="Anonymous"/></group>
+            </group>
+            <action id="fixture.item" class="ToolbarWindow$Item" text="Declared" description="Details"/>
+            <action id="fixture.unused" class="MissingClass"/>
+            <group id="fixture.loop"><reference ref="fixture.loop"/></group>
+        </actions><extensions defaultExtensionNs="com.intellij"><toolWindow id="Tools" factoryClass="ToolbarWindow"/></extensions></idea-plugin>"#,
     )?;
     let spec = potpourri::contributions::inspect(archive.path())?
         .windows

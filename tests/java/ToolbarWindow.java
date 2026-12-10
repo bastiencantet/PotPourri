@@ -7,11 +7,39 @@ import javax.swing.*;
 public final class ToolbarWindow implements ToolWindowFactory {
     private static final DataKey<String> NAME = DataKey.create("fixture.name");
 
+    private static final class Item extends AnAction {
+        static int constructed;
+        private Item() { constructed++; }
+        @Override public void actionPerformed(AnActionEvent event) {}
+    }
+
     private static final class Target extends JPanel implements UiDataProvider {
         @Override public void uiDataSnapshot(DataSink sink) { sink.set(NAME, "child"); }
     }
 
     @Override public void init(ToolWindow window) {
+        var actions = ActionManager.getInstance();
+        var owner = com.intellij.openapi.extensions.PluginId.getId("test.toolbar");
+        if (actions.getPluginActions(owner).length != 4 || Item.constructed != 0)
+            throw new AssertionError("Unexpected action construction during indexing");
+        var group = (ActionGroup) actions.getAction("fixture.group");
+        var items = group.getChildren(null);
+        if (items.length != 3 || !(items[1] instanceof Separator) || !(items[2] instanceof ActionGroup)
+                || Item.constructed != 2 || items[0] != actions.getAction("fixture.item")
+                || !"fixture.item".equals(actions.getId(items[0]))
+                || !"Declared".equals(items[0].getTemplatePresentation().getText())
+                || !"Details".equals(items[0].getTemplatePresentation().getDescription()))
+            throw new AssertionError("Invalid descriptor action group");
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                actions.getAction("fixture.loop");
+                throw new AssertionError("Unexpected cyclic group");
+            } catch (IllegalStateException expected) {
+                if (!expected.getMessage().contains("Recursive")) throw expected;
+            }
+        }
+        actions.unregisterAction("fixture.item");
+        if (actions.getAction("fixture.item") != null) throw new AssertionError("Action restored after removal");
         var project = window.getProject();
         var manager = com.intellij.openapi.wm.ex.ToolWindowManagerEx.getInstanceEx(project);
         if (manager != ToolWindowManager.getInstance(project)
@@ -71,6 +99,9 @@ public final class ToolbarWindow implements ToolWindowFactory {
         root.addSeparator();
         root.add(group);
         var toolbar = ActionManager.getInstance().createActionToolbar("Fixture", root, true);
+        var impl = (com.intellij.openapi.actionSystem.impl.ActionToolbarImpl) toolbar;
+        impl.setBorder(new com.intellij.util.ui.JBEmptyBorder(1, 2, 3, 4));
+        if (impl.getInsets().left != 2) throw new AssertionError("Unexpected toolbar border");
         toolbar.setTargetComponent(panel);
         panel.add(toolbar.getComponent());
         var contents = window.getContentManager();

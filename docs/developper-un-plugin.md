@@ -123,3 +123,9 @@ Sur du texte brut, `CodeStyleManager.adjustLineIndent` valide le fichier et la p
 ### Retrouver la fenêtre d’un plugin
 
 Dans `ToolWindowFactory.init`, `ToolWindowManager.getInstance(window.getProject()).getToolWindow(window.getId())` retrouve déjà la fenêtre. Le gestionnaire de contenu est stable et permet de consulter les onglets et le contenu sélectionné. Les changements de visibilité, d’activation et de sélection sont locaux à la JVM. Le rendu natif continue de parcourir tous les contenus. Une action lancée dans un autre processus ne peut pas retrouver cette fenêtre par son identifiant.
+
+### Actions déclarées dans une fenêtre
+
+Dans une fabrique de fenêtre, `ActionManager.getInstance().getAction(id)` recherche aussi les actions et groupes du premier `META-INF/plugin.xml` accessible au chargeur de cette fenêtre. L’index est construit à la première recherche. Demander un groupe construit ses enfants, y compris les groupes imbriqués, les séparateurs et les références locales résolues. Les autres actions attendent leur première utilisation. Le constructeur sans argument peut être non public.
+
+Les références externes absentes sont ignorées et les cycles refusés. Les inclusions de descripteurs, les icônes et les traductions ne sont pas résolues par cet index. Un groupe déjà construit conserve ses références si une action est ensuite désinscrite.
