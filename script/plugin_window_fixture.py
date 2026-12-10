@@ -106,7 +106,7 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window
         target = d / f"{name}-{version}.jar"
         shutil.copyfile(args.runtime / target.name, target)
         verify(target, digest)
-        (base if family in ("base", "reflect") else jars).append(target)
+        (base if family in ("base", "desktop", "reflect") else jars).append(target)
     if len(jars) > 128:
         raise ValueError("Too many plugin libraries")
     return scratch, j, base, request(window, jars, project_root)
