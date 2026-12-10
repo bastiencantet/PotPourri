@@ -145,3 +145,9 @@ La vue Swing offre un seul curseur et les couleurs du thème Swing. Les options 
 Les actions du descripteur peuvent déclarer une ressource comme `icon="/icons/run.png"`. IconLoader lit les PNG locaux du chargeur de classes, avec une limite de 1 Mio et de 512 pixels par côté. En thème sombre, une variante `_dark.png` est recherchée en premier. Les SVG et les noms symboliques de la plateforme restent hors périmètre.
 
 Dans une demande de confirmation, les boutons Swing sont signalés par la mention `[Preview only]`. Leur présence ne permet pas de les actionner. Seule la décision de confirmer ou annuler est transmise au plugin.
+
+### Langage du fichier et commentaires
+
+`PsiUtilBase.getLanguageInEditor(editor, project)` utilise l’extension du nom du fichier PSI courant. Les extensions inconnues sont traitées comme du texte brut. Un document modifié sans validation PSI peut renvoyer une valeur nulle. `LanguageCommenters.INSTANCE.forLanguage(language)` fournit les délimiteurs connus, sans détection des langages injectés.
+
+Le processus d’action ne lance aucune indexation de projet. `DumbService.isDumb(project)` renvoie donc faux. Ce résultat ne garantit ni index de symboles ni résolution sémantique.

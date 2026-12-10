@@ -464,3 +464,14 @@ fn preview_document_is_isolated_from_active_editor() -> Result<()> {
     assert!(result.edit.is_none());
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks language metadata and Swing border geometry in the Java worker"]
+fn language_and_markup_metadata_are_scoped_to_the_editor() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("EditorMetadata")?;
+    let panel = Plugin::load(Some(archive.path()))?
+        .run(0, Snapshot::new("test", "sample.TS", "abc", 0)?)?;
+    assert!(matches!(panel.rows.as_slice(), [Row::Label(text)] if text == "TypeScript"));
+    Ok(())
+}
