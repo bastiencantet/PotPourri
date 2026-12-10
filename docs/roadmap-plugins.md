@@ -1,5 +1,59 @@
 # Jzedi et PotPourri · feuille de route des plugins IntelliJ
 
+## Priorités après le lot 5
+
+**Objectif** — Recenser tout ce qu’une version précise d’IntelliJ IDEA ou de WebStorm met à disposition des plugins. Pour chaque dépendance, savoir qui la fournit, dans quelle version, comment la charger et comment vérifier son comportement. Jzedi doit pouvoir expliquer avant installation ce qui fonctionnera, ce qui manque et ce qui reste à tester.
+
+Le [lot 5](#lot-5) laisse 20 erreurs techniques sur 123 actions, 94 sélections inadaptées et 9 retours sans effet observable sur le texte. Dans le [relevé initial](compatibility/2026-12-10/actions.csv), 299 des 472 actions signalaient une classe introuvable. Ces campagnes couvrent des périmètres différents. Le clic Docker Connect, lancé séparément, montre aussi pourquoi il faut suivre les erreurs après le retour de l’interface.
+
+### Lot 6 · inventaire par produit et version
+
+1. **Figer les références.** Commencer par les branches 252 et 262 rencontrées dans les essais. Pour chaque produit disponible, relever édition, numéro de build complet, OS, architecture et runtime Java. Conserver séparément les écarts entre IDEA et WebStorm, y compris les modules absents d’une édition. Marquer toute distribution non examinée.
+2. **Inventorier sans exécuter.** Lire les métadonnées produit, les JAR de la plateforme, les modules, les plugins préinstallés, leurs descripteurs et dépendances optionnelles. Inclure les ressources, services Java, bibliothèques natives et composants propres au runtime JetBrains. Distinguer une classe présente sur disque d’une classe accessible depuis le plugin.
+3. **Construire le catalogue.** Pour chaque fournisseur, enregistrer origine, version, empreinte SHA-256, licence, droit de redistribution vérifié ou en attente, dépendances transitives et symboles exposés. Indexer aussi les signatures de méthodes et champs. Signaler les doublons, les versions inconnues et les classes regroupées dans un même JAR.
+4. **Croiser avec les 100 archives.** Lire les descripteurs et les références du bytecode, puis compléter par les diagnostics réels, y compris réflexion et tâches asynchrones. Classer les lacunes par nombre de plugins distincts touchés et par parcours bloqué. Une référence statique seule ne prouve pas qu’une fonctionnalité est indispensable.
+
+**Livrables** — Un manifeste reproductible par build, un rapport des différences entre produits et une matrice plugin × dépendance. Chaque artefact observé doit avoir un statut explicite, y compris « inconnu » ou « non redistribuable ». Vérifier que deux lectures de la même distribution produisent le même manifeste. Publier les métadonnées autorisées uniquement.
+
+### Lot 7 · résolution commune aux actions et aux fenêtres
+
+Aujourd’hui, `src/bridge.rs` connaît huit JAR facultatifs vérifiés par empreinte, dont Kotlin, les coroutines et Guava. Les actions utilisent un chemin de classes assemblé au lancement. `WindowPool` crée un chargeur par fenêtre. Faire produire à Rust un même plan de chargement pour le Marketplace, les actions et les fenêtres, puis en vérifier l’application côté Java.
+
+| Besoin observé | Fournisseur à rechercher | Preuve attendue |
+|---|---|---|
+| Jackson, Gson, SnakeYAML | Bibliothèque tierce compatible déjà fournie par le plugin ou issue du catalogue approuvé | Lire et réécrire un document, puis rejouer le parcours qui réclamait la classe |
+| Kotlin, coroutines, types partagés du pont | Socle commun versionné | Même identité de type entre hôte et plugin, retour sur Swing et annulation à la fermeture |
+| YAML PSI, Dart, Maven | Module ou plugin dépendant déclaré, avec ses services | Résoudre un fichier du projet et vérifier les opérations utilisées par le plugin |
+| Settings, notifications, actions, progression | API IntelliJ reliée à un service Jzedi | Vérifier affichage, validation, annulation et effet réel |
+| Composant natif ou API spécifique au runtime JetBrains | Fournisseur compatible avec la plateforme ou fonctionnalité indisponible | Diagnostic précis sur Mac Intel et Apple Silicon, sans charger de binaire incompatible |
+
+- Résoudre les dépendances obligatoires et optionnelles, les modules et leurs versions. Détecter cycles, conflits et fournisseurs absents. Désactiver uniquement les contributions qui dépendent d’un module facultatif manquant.
+- Garder les types du pont communs. Donner à chaque plugin son propre chargeur et l’accès aux dépendances déclarées. Préserver ses bibliothèques privées compatibles, le chargeur de contexte et les ressources de `ServiceLoader`. Séparer l’état des projets et des fenêtres. Un chargeur Java ne remplace pas l’isolation d’un processus.
+- Verrouiller le résultat par empreinte du plugin, profil produit, version du pont et plateforme. Réutiliser les fichiers identiques sur disque. Installer les éléments nécessaires à la demande depuis des sources approuvées, avec vérification avant activation, mode hors ligne, mise à jour atomique et retour à la version précédente. Ne jamais télécharger un JAR arbitraire à partir d’un nom de classe.
+- Tester deux plugins exigeant des versions incompatibles de la même bibliothèque, deux fenêtres du même plugin et deux projets. Vérifier le retrait pendant une session, le redémarrage hors ligne, les empreintes invalides et le retour arrière.
+
+**Premier parcours vertical** — Jackson. Identifier les versions compatibles de `jackson-core`, `jackson-annotations` et `jackson-databind`, puis les éventuels modules supplémentaires réellement demandés. Vérifier la sérialisation avec un plugin de test indépendant. Rejouer Connect sur un serveur simulé autorisé, attendre la fin de la tâche, contrôler la requête reçue, l’état affiché puis la déconnexion. Tester aussi le refus et le délai dépassé. Aucun traitement spécifique à Docker dans le résolveur.
+
+### Lot 8 · services et interface de la plateforme
+
+| Chantier parallèle | Première validation de bout en bout |
+|---|---|
+| Paramètres et formulaires Swing | Ouvrir un `Configurable` via `ShowSettingsUtil`, modifier un champ, annuler, appliquer puis rouvrir. Vérifier la persistance et l’isolation entre projets. |
+| Documents, fichiers et PSI | Fournir un véritable modèle YAML avec plages de texte, erreurs et invalidation après édition. Tester plusieurs documents, l’annulation et la sauvegarde via Jzedi. Un parseur YAML seul ne fournit pas `YAMLFile`. |
+| Services et tâches | Suivre les événements, la sélection, la progression, les erreurs différées et l’annulation. Fermer puis rouvrir sans abonnements en double ni tâche orpheline. |
+| Extensions et rendu | Relier menus, raccourcis, icônes, thèmes, traductions, arbres et barres d’outils aux contributions déclarées. Vérifier clavier, focus, états désactivés et rendu dans Jzedi. |
+| Autres API | Prioriser indexation, VFS, exécution, VCS et notifications selon la matrice. Identifier séparément la télémétrie facultative, sans émettre de données ni simuler un succès métier. |
+
+### Lot 9 · installation, performances et mises à jour
+
+- **Marketplace.** Afficher par fonctionnalité les dépendances trouvées, la taille supplémentaire, les incompatibilités et les essais réalisés. Distinguer « résolu », « chargé », « affiché » et « parcours validé ». Conserver le premier symbole manquant, le fournisseur attendu et la version réellement chargée dans un diagnostic exportable.
+- **Mémoire.** Mesurer Jzedi seul, puis avec JVM et avec 1, 5 et 10 plugins compatibles. Relever temps de démarrage, première ouverture, mémoire physique combinée, tas, mémoire hors tas et espace disque. Répéter trois fois à froid et dix cycles de fermeture. Comparer à configuration identique avant d’accepter une régression. Le plafond de 48 Mio du tas ne mesure pas la consommation totale.
+- **Livraison.** À chaque changement du pont, du catalogue, de Zed ou du build JetBrains de référence, comparer les manifestes et rejouer le classement figé. Ajouter des sélections réalistes pour les 94 actions bloquées par le contexte. Tester les extensions Zed, la mise à jour et le retour arrière sur Mac. Garder les scénarios Docker et Kubernetes isolés des environnements de travail.
+
+**Ordre de démarrage** — L’inventaire et le diagnostic asynchrone peuvent avancer en parallèle avec les formulaires et le PSI YAML. Valider Jackson sur le résolveur commun avant d’étendre le catalogue par familles. Un parcours est acquis uniquement lorsque l’effet attendu est vérifié dans Jzedi.
+
+Références JetBrains sur les [dépendances de plugins](https://plugins.jetbrains.com/docs/intellij/plugin-dependencies.html), les [chargeurs de classes](https://plugins.jetbrains.com/docs/intellij/plugin-class-loaders.html) et les [dépendances de plateforme et plugins intégrés](https://plugins.jetbrains.com/docs/intellij/intellij-platform-gradle-plugin-dependencies-extension.html).
+
 ## Point de départ du 10 décembre 2026
 
 [Classement figé](compatibility/2026-12-10/snapshot.json) · [100 archives](compatibility/2026-12-10/plugins.csv) · [472 actions](compatibility/2026-12-10/actions.csv) · [23 fenêtres](compatibility/2026-12-10/windows.csv)
@@ -142,6 +196,8 @@ Les trois actions de filtre Docker atteignent maintenant leur registre backend. 
 Les quatre branches Docker, Docker Registries, suggestion Kubernetes et Kubernetes supportent la sélection, le dépliage et le rafraîchissement sans erreur dans le banc isolé. Le plugin Docker ajoute une configuration temporaire, la conserve au rafraîchissement puis la retire. La sélection du serveur produit trois commandes actives (Connect, Edit Configuration et Delete Connections) et une commande inactive (Pull Image…). Les libellés ont été vérifiés dans la sortie du pont. Aucune commande de connexion ou de suppression du plugin n’a été déclenchée.
 
 Les tests distincts du client natif Jzedi utilisent des serveurs HTTP locaux simulés. Ils vérifient les opérations Docker de démarrage, redémarrage, arrêt et rafraîchissement ainsi que les contextes, espaces de noms, charges de travail et journaux Kubernetes. Aucun accès du plugin au moteur Docker du Mac ni au cluster de staging. Les étapes suivantes sont la validation graphique dans Jzedi, les actions sur une ressource de test et le traitement des API PSI manquantes.
+
+<a id="lot-5"></a>
 
 ## Lot 5 · documents, coroutines et événements de Services
 
