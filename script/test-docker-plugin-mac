@@ -20,6 +20,7 @@ from plugin_window_fixture import command, stage
 
 CONTAINER_ID = "a" * 64
 STOPPED_ID = "c" * 64
+UNTAGGED_IMAGE_ID = "sha256:" + "d" * 64
 DETAIL_MARKER = "fixture-detail-value"
 LOG_MARKER = "fixture-log-line"
 ARCHIVE = "7e606bfef3b7c660f6083da1a8e64c0d9336b0b343a70621bfd909ca02e61e0c"
@@ -49,7 +50,7 @@ class Engine(http.server.BaseHTTPRequestHandler):
             result = [{"Id": CONTAINER_ID, "Names": ["/fixture-app"], "Image": "fixture-image",
                        "ImageID": "sha256:" + "b" * 64, "State": "running", "Status": "Up",
                        "Labels": {}, "Ports": [], "Mounts": [], "Created": 12345}]
-            if self.server.include_stopped:
+            if self.server.filter_fixtures:
                 result.append({**result[0], "Id": STOPPED_ID, "Names": ["/fixture-stopped"],
                                "State": "exited", "Status": "Exited (0) 10 seconds ago"})
         elif path in (f"containers/{CONTAINER_ID}/json", f"containers/{STOPPED_ID}/json"):
@@ -71,6 +72,13 @@ class Engine(http.server.BaseHTTPRequestHandler):
                 return
         elif path == "volumes":
             result = {"Volumes": [], "Warnings": []}
+        elif path == "images/json" and self.server.filter_fixtures:
+            result = [
+                {"Id": "sha256:" + "b" * 64, "RepoTags": ["fixture-image:stable"], "RepoDigests": [],
+                 "Created": 12345, "Size": 1024, "ParentId": "", "Labels": {}, "Containers": 1},
+                {"Id": UNTAGGED_IMAGE_ID, "RepoTags": ["<none>:<none>"], "RepoDigests": [],
+                 "Created": 12345, "Size": 1024, "ParentId": "", "Labels": {}, "Containers": 0},
+            ]
         elif path in ("images/json", "networks"):
             result = []
         else:
@@ -264,16 +272,35 @@ def exercise(worker, initial, scenario, engine):
         def listed(current, name):
             return any(row_kind in (13, 14) and label == name for row_kind, _, label in current)
 
+        def toggle(current, name):
+            if not any(k == 5 and label == name for k, _, label in current):
+                current = press(press(current, 5, "View options"), 5, "Docker")
+            return press(current, 5, name)
+
         rows = wait_for(rows, "the stopped container before filtering",
                         lambda current: listed(current, "fixture-stopped"), poll)
-        rows = press(press(rows, 5, "View options"), 5, "Docker")
-        rows = wait_for(press(rows, 5, "Stopped Containers"), "the stopped container to be hidden",
+        rows = wait_for(toggle(rows, "Stopped Containers"), "the stopped container to be hidden",
                         lambda current: listed(current, "fixture-app") and not listed(current, "fixture-stopped"), poll)
-        if not any(k == 5 and label == "Stopped Containers" for k, _, label in rows):
-            rows = press(press(rows, 5, "View options"), 5, "Docker")
-        rows = wait_for(press(rows, 5, "Stopped Containers"), "the stopped container to return",
+        rows = wait_for(toggle(rows, "Stopped Containers"), "the stopped container to return",
                         lambda current: listed(current, "fixture-app") and listed(current, "fixture-stopped"), poll)
         print("Stopped Containers hid and restored only the stopped container", flush=True)
+
+        tagged, untagged = "fixture-image:stable", UNTAGGED_IMAGE_ID[:19]
+        rows = press(rows, 13, "Images")
+        rows = wait_for(rows, "both image rows", lambda current: listed(current, tagged) and listed(current, untagged), poll)
+        rows = wait_for(toggle(rows, "Untagged Images"), "the untagged image to be hidden",
+                        lambda current: listed(current, tagged) and not listed(current, untagged), poll)
+        rows = wait_for(toggle(rows, "Untagged Images"), "the untagged image to return",
+                        lambda current: listed(current, tagged) and listed(current, untagged), poll)
+        if "images/json" not in engine.requests:
+            raise RuntimeError("The image rows were not verified against the fixture API")
+        print("Untagged Images hid and restored only the untagged image", flush=True)
+
+        rows = wait_for(toggle(rows, "Dev Containers"), "the Dev Containers branch to be hidden",
+                        lambda current: not listed(current, "Dev Containers") and listed(current, tagged), poll)
+        rows = wait_for(toggle(rows, "Dev Containers"), "the Dev Containers branch to return",
+                        lambda current: listed(current, "Dev Containers") and listed(current, tagged), poll)
+        print("Dev Containers hid and restored the branch without hiding Images", flush=True)
 
     if scenario in ("details", "logs", "logs-only", "followed-logs", "stop", "start", "delete"):
         rows = press(rows, kind, "fixture-app", select=True)
@@ -322,7 +349,7 @@ def exercise(worker, initial, scenario, engine):
             raise RuntimeError("Disconnect did not close the live log stream")
         print("Verified the live log connection closed on disconnect", flush=True)
     if any(text_visible(rows, marker) for marker in (DETAIL_MARKER, LOG_MARKER)) or any(
-        kind in (13, 14) and label in ("fixture-app", "fixture-stopped") for kind, _, label in rows
+        kind in (13, 14) and label in ("fixture-app", "fixture-stopped", "fixture-image:stable", UNTAGGED_IMAGE_ID[:19]) for kind, _, label in rows
     ):
         raise RuntimeError("Stale container after disconnect")
     if not any(k == 11 for k, _, _ in press(rows, 12)):
@@ -355,7 +382,7 @@ def run(args, d):
         engine.follow_logs = args.scenario == "followed-logs"
         engine.follow_started = threading.Event()
         engine.follow_closed = threading.Event()
-        engine.include_stopped = args.scenario == "filters"
+        engine.filter_fixtures = args.scenario == "filters"
         engine.operation = args.scenario if args.scenario in ("start", "stop", "delete") else None
         engine.guest_port = args.disposable_guest_port
         engine.requests = set()
