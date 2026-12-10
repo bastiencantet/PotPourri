@@ -45,7 +45,7 @@ Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avanc
 
 ### Reprise après les validations locales du 10 décembre
 
-Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la reprise d’une installation Marketplace interrompue. Le paquet testé pour le retour arrière est le build 22, issu de Jzedi `4f7fdfe` et PotPourri `cf47556`. Les builds 21, 22 puis 21 démarrent hors ligne sur un profil jetable. Le fichier de réglages témoin est conservé et les bases SQLite globale et stable passent le contrôle d’intégrité.
+Jzedi `f8e4385` intègre PotPourri `c453eb8` et le scénario des détails de pod, vérifié avec le pont Java embarqué. Le paquet testé pour le retour arrière est le build 23, issu de Jzedi `a954783` et PotPourri `ff53438`. Les builds 22, 23 puis 22 démarrent hors ligne sur un profil jetable. Le fichier de réglages témoin est conservé et les bases SQLite globale et stable passent le contrôle d’intégrité.
 
 | Lots | État vérifié | Prochaine preuve |
 |---|---|---|
@@ -53,7 +53,7 @@ Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la r
 | 8 | Onglets, dialogues synchrones, texte Unicode dans une fixture, événements projet et sortie de console indépendante par fenêtre | Vérifier les réglages à l’écran dans Jzedi, les interactions clavier, la validation et la conservation des valeurs par projet. |
 | 9 | Démarrage de l’IDE sur profil jetable et [empreinte avec deux plugins distincts](compatibility/2026-12-10/lot-9/empreintes-services.md). Worker partagé mesuré avec dix fenêtres témoins | Couvrir cinq puis dix plugins hétérogènes, mesurer le tas et les cycles de fermeture, puis établir les budgets. |
 | 10 | Jzedi `9d89beb` enregistre l’activation et remplace les archives Java avec publication atomique. Trois tests couvrent les anciens reçus, la désactivation et la reprise après interruption | Rejouer l’installation, la désactivation et la mise à jour sur deux projets puis mesurer la libération des chargeurs. |
-| 11 | Docker affiche les valeurs d’environnement, de ports et de montage issues de l’inspection, puis le journal témoin, se déconnecte et se rouvre dans la même JVM | Vérifier les erreurs et les filtres. Le [moteur Linux jetable](compatibility/2026-12-10/lot-11/moteur-jetable.md) a exécuté un cycle complet depuis son client. Rejouer les opérations depuis le plugin sur ce moteur. |
+| 11 | Docker affiche les valeurs d’environnement, de ports et de montage issues de l’inspection, puis le journal témoin, se déconnecte et se rouvre dans la même JVM. Le [scénario d’indisponibilité](compatibility/2026-12-10/lot-11/indisponibilite.md) vérifie l’erreur 503 visible dans Services | Vérifier la reconnexion après rétablissement du moteur et les filtres. Le [moteur Linux jetable](compatibility/2026-12-10/lot-11/moteur-jetable.md) a exécuté un cycle complet depuis son client. Rejouer les opérations depuis le plugin sur ce moteur. |
 | 12 | Kubeconfig fictif, connexion sur loopback, sélection du namespace et lecture des détails d’un pod dans Services avec le runtime Ktor épinglé | Vérifier les journaux, les autres charges et les événements. Rejouer les opérations sur un cluster jetable. |
 | 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
 | 15 | [100 archives épinglées vérifiées par empreinte](compatibility/2026-12-10/lot-15/rejeu-statique.md), trois lectures de classes partielles | Rejouer les parcours des plugins dans les environnements requis. Garder un classement courant distinct. |
@@ -63,7 +63,7 @@ Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la r
 
 Le registre conserve les motifs du classement initial. Les 57 archives avec déclarations se répartissent en 39 essayées et 18 sans essai Java lors du premier passage. Pour les 19 sans entrée reconnue, commencer par les modules et points d’extension déclaratifs. Pour les 16 hors budget, mesurer la lecture en flux et les plafonds avant toute augmentation. Traiter séparément le thème, l’erreur de lecture et la longueur incohérente. Les cinq entrées écartées par le filtre tarifaire restent visibles, avec essais seulement quand l’accès nécessaire est disponible.
 
-Le rejeu statique hors ligne préserve le classement figé et vérifie l’empreinte des fichiers disponibles. Il produit son propre rapport. Le premier passage couvre Docker et Kubernetes. Le [rejeu étendu](compatibility/2026-12-10/lot-15/rejeu-statique.md) vérifie 79 archives. Il reste 21 archives à obtenir et les parcours d’exécution à démontrer.
+Le rejeu statique hors ligne préserve le classement figé et vérifie l’empreinte des fichiers disponibles. Il produit son propre rapport. Le premier passage couvre Docker et Kubernetes. Le [rejeu étendu](compatibility/2026-12-10/lot-15/rejeu-statique.md) vérifie les empreintes des 100 archives épinglées. La lecture des classes reste partielle pour trois archives. Les parcours d’exécution restent à démontrer.
 
 ```sh
 script/audit-marketplace --reference docs/compatibility/2026-12-10 \
