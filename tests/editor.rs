@@ -438,3 +438,20 @@ fn dialog_controls_follow_dynamic_focus_order() -> Result<()> {
     assert_eq!(result.edit.unwrap().text, "two");
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks detached Swing editor and viewer sharing without changing active PSI"]
+fn preview_document_is_isolated_from_active_editor() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("DetachedPreview")?;
+    let result = Plugin::load(Some(archive.path()))?.execute(
+        0,
+        Snapshot::new("test", "f", "original", 0)?,
+        false,
+    )?;
+    assert!(
+        matches!(result.panel.unwrap().rows.as_slice(), [Row::Label(text)] if text == "updated")
+    );
+    assert!(result.edit.is_none());
+    Ok(())
+}

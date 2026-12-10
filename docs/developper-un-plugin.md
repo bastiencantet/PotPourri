@@ -133,3 +133,9 @@ Les références externes absentes sont ignorées et les cycles refusés. Les in
 ### Boutons conditionnels
 
 Une sous-classe de `AnActionButton` peut associer un composant avec `setContextComponent` et lire ses données via `getDataContext()`. Le bouton et la barre d’outils utilisent la même recherche dans les composants parents. Les conditions enregistrées avec `addCustomUpdater` doivent toutes réussir avant l’appel à `updateButton`. Un écouteur enregistré via `addActionButtonListener` est retiré quand son parent est libéré. [API de référence IntelliJ](https://github.com/JetBrains/intellij-community/blob/master/platform/platform-api/src/com/intellij/ui/AnActionButton.java).
+
+### Aperçu de texte indépendant
+
+Créer un document avec `EditorFactory.getInstance().createDocument(text)`, puis ouvrir une vue avec `createViewer(document)` ou `createEditor(document)`. Libérer chaque vue avec `releaseEditor`. Les vues partagent le texte et conservent chacune leur sélection et leurs réglages. La vue en lecture seule accepte les mises à jour programmatiques du document. La fabrique accepte uniquement les documents détachés qu’elle produit.
+
+La vue Swing offre un seul curseur et les couleurs du thème Swing. Les options de gouttière et de guides sont mémorisées sans rendu de ces décorations. La passerelle de dialogue peut extraire le texte de la vue. Elle ne fournit pas de second éditeur GPUI interactif.
