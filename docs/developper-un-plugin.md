@@ -75,3 +75,11 @@ Un changement limité aux sélections demande aussi le mode édition. Jzedi peut
 Le [test DesignerPreview](../tests/java/DesignerPreview.java) construit un panneau Swing avec `GridLayoutManager`, `GridConstraints`, un espaceur et deux libellés. La passerelle traduit les coordonnées, les portées de cellules, les marges, le remplissage et l’ancrage vers `GridBagLayout`. Les dimensions identiques sont approximées par les poids des lignes et colonnes. L’alignement des grilles imbriquées sur leur parent reste indisponible.
 
 `JBColor` résout les couleurs nommées de Swing et les variantes claires ou sombres lors de la construction. Le processus Java utilise la palette Swing locale. Les panneaux de lecture de Jzedi reçoivent les lignes de contenu, sans coordonnées ni couleurs personnalisées. Un formulaire chargé par la JVM peut donc encore demander des interactions non disponibles dans le client.
+
+## Demander une confirmation
+
+Le [test ConfirmSettings](../tests/java/ConfirmSettings.java) utilise `DialogWrapper.showAndGet()` dans une action. Le processus Java attend la décision du client sur son fil Swing. La JVM conserve le formulaire et les modifications en cours. Aucun redémarrage de l’action n’est nécessaire.
+
+En Rust, `Plugin::execute_with_dialogs` reçoit une fonction qui présente le résumé et renvoie la décision explicite de l’utilisateur. Le client Jzedi attend au maximum 120 secondes par réponse. Le délai de calcul de dix secondes exclut cette attente. Chaque action peut demander jusqu’à huit confirmations de 8 192 octets chacune. Sans gestionnaire de dialogue, la méthode `execute` interrompt l’action.
+
+Le résumé reprend notamment les libellés, les cases, les boutons radio et les valeurs sélectionnées. L’utilisateur peut confirmer ces valeurs ou annuler. Il ne peut pas encore choisir d’autres valeurs. Les champs de mot de passe sont refusés. Une annulation empêche l’application de toutes les modifications du document. Elle ne peut pas annuler les effets externes d’un plugin exécuté avec les autorisations du compte.

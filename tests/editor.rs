@@ -249,3 +249,35 @@ fn renders_designer_grid_with_named_colors() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+#[ignore = "Checks the Java dialog protocol over live process pipes"]
+fn dialog_requires_explicit_confirmation_and_discards_cancelled_writes() -> Result<()> {
+    let _worker = ACTION.lock().unwrap();
+    let archive = fixture("ConfirmSettings")?;
+    let run = |choice| {
+        let input = Snapshot::new("test", "f", "before", 0)?;
+        let mut asked = 0;
+        let result = Plugin::load(Some(archive.path()))?.execute_with_dialogs(
+            0,
+            input,
+            true,
+            |preview| {
+                asked += 1;
+                assert_eq!(preview, "Options\n[x] Trim\nUTF-8");
+                Ok(choice)
+            },
+        )?;
+        assert_eq!(asked, 1);
+        Ok::<_, anyhow::Error>(result)
+    };
+    assert!(run(false)?.edit.is_none());
+    assert_eq!(run(true)?.edit.unwrap().text, "confirmed");
+    let input = Snapshot::new("test", "f", "before", 0)?;
+    let error = Plugin::load(Some(archive.path()))?
+        .execute(0, input, true)
+        .err()
+        .unwrap();
+    assert!(error.to_string().contains("interactive dialog"), "{error}");
+    Ok(())
+}
