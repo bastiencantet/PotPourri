@@ -22,6 +22,7 @@ public class SwingWidgetsTest {
             checkList();
             checkTextArea();
             checkTree();
+            checkSplitter();
         });
         System.out.println("Swing widget checks passed");
     }
@@ -123,6 +124,26 @@ public class SwingWidgetsTest {
         tree.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("Replacement")));
         Leaf[] emptySelection = tree.getSelectedNodes(Leaf.class, null);
         check(emptySelection.length == 0 && emptySelection.getClass() == Leaf[].class, "Empty selection has the requested array type");
+    }
+
+    private static void checkSplitter() {
+        var splitter = new com.intellij.ui.JBSplitter(true, 0.6f);
+        var first = new javax.swing.JLabel("First");
+        var second = new javax.swing.JLabel("Second");
+        splitter.setFirstComponent(first);
+        splitter.setSecondComponent(second);
+        check(splitter.getFirstComponent() == first && splitter.getSecondComponent() == second,
+                "Splitter preserves both components");
+        splitter.setHonorComponentsMinimumSize(false);
+        var pane = (javax.swing.JSplitPane) splitter.getComponent(0);
+        check(pane.getOrientation() == javax.swing.JSplitPane.VERTICAL_SPLIT, "Splitter respects vertical orientation");
+        check(javax.swing.SwingUtilities.isDescendingFrom(first, pane.getLeftComponent())
+                && javax.swing.SwingUtilities.isDescendingFrom(second, pane.getRightComponent()),
+                "Both panes remain visible when minimum sizes are disabled");
+        pane.setSize(300, 240);
+        pane.setDividerLocation(80);
+        check(splitter.getProportion() > 0.25 && splitter.getProportion() < 0.45,
+                "Dragging the divider updates the proportion");
     }
 
     private static void check(boolean condition, String message) {

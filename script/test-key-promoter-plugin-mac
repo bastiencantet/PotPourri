@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Verify Key Promoter X's real notification toggle in a disposable window."""
+import argparse
+from pathlib import Path
+import signal
+import struct
+import subprocess
+import tempfile
+
+from plugin_window_fixture import command, stage
+
+ARCHIVE = "dd76969715fb8d1d2e1f1fee4e9961c8f9b0d49f835a2c7a7d0c1e71709fae4c"
+
+
+def exercise(worker, initial):
+    def send(payload):
+        worker.stdin.write(payload)
+        worker.stdin.flush()
+        header = worker.stdout.read(4)
+        if len(header) != 4:
+            raise RuntimeError("The window worker closed before replying")
+        length, = struct.unpack(">i", header)
+        if not 0 < length < 524288:
+            raise RuntimeError("Invalid window response size")
+        frame = worker.stdout.read(length)
+        buttons = {}
+        index = 0
+        while frame and frame[0] != 255:
+            kind, size = struct.unpack(">Bi", frame[:5])
+            label = frame[5:5 + size].decode()
+            frame = frame[5 + size:]
+            if kind in (4, 7, 16):
+                raise RuntimeError(label)
+            if kind == 5:
+                buttons[label] = index
+            if kind in (5, 6, 8, 11, 12, 13, 14, 18):
+                index += 1
+        if frame != b"\xff":
+            raise RuntimeError("Incomplete window reply")
+        return buttons
+
+    buttons = send(initial)
+    toggle = "Snooze Notifications"
+    for state in ("☐", "☑"):
+        label = f"{state} {toggle}"
+        if label not in buttons or "Reset Statistics" not in buttons:
+            raise RuntimeError(f"Missing expected state {label!r}: {buttons}")
+        buttons = send(struct.pack(">qi", 1, buttons[label]))
+    if f"☐ {toggle}" not in buttons:
+        raise RuntimeError(f"The second click did not restore the notification setting: {buttons}")
+    worker.stdin.close()
+    if worker.wait(timeout=10) != 0:
+        raise RuntimeError("Key Promoter X worker failed on shutdown")
+
+
+def timeout(*_):
+    raise TimeoutError("Key Promoter X window worker timed out")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("archive", "inventory", "host", "runtime", "java_home"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir="/private/tmp", prefix="pp-key-promoter-") as directory:
+        path = Path(directory)
+        scratch, java, base, initial = stage(args, path, ARCHIVE, window_name="Key Promoter X")
+        env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
+        with subprocess.Popen(command(path, scratch, java, base), cwd=scratch, env=env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+            try:
+                signal.alarm(20)
+                exercise(worker, initial)
+            finally:
+                signal.alarm(0)
+                if worker.poll() is None:
+                    worker.kill()
+    print("Verified Key Promoter X off → on → off in the same disposable window")

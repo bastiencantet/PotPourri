@@ -31,7 +31,7 @@ def verify(file, digest):
         raise ValueError(f"Unexpected digest for {file.name}")
 
 
-def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
+def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window_name=None):
     d = directory
     scratch = d / "scratch"
     scratch.mkdir(mode=0o700)
@@ -42,7 +42,10 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=()):
     shutil.copyfile(args.archive, package)
     verify(package, archive_digest)
     metadata = json.loads(subprocess.check_output([args.inventory, package]))
-    window = next(item for item in metadata["windows"] if item["factory"] == "potpourri.ServicesWindow")
+    if window_name is None:
+        window = next(item for item in metadata["windows"] if item["factory"] == "potpourri.ServicesWindow")
+    else:
+        window = next(item for item in metadata["windows"] if item["name"] == window_name)
     jars = []
     with zipfile.ZipFile(package) as archive:
         for entry in archive.infolist():
