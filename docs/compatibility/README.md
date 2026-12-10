@@ -57,14 +57,14 @@ La commande sans argument relit les versions figées et dépend de leur disponib
 
 | Réponse observée | Nombre |
 |---|---:|
-| Texte différent | 32 |
+| Texte différent | 31 |
 | Sélections seules | 1 |
 | Dialogue annulé | 7 |
 | Panneau | 1 |
-| Aucun effet observable | 72 |
-| Erreur ou action indisponible | 17 |
+| Aucun effet observable | 75 |
+| Erreur ou action indisponible | 15 |
 
-Au relevé du 10 décembre à 06 h 27, avec Guava et failureaccess, neuf déclarations précédemment en erreur à 03 h 47 ont changé de catégorie. Deux modifient le texte, trois ouvrent un dialogue annulé et quatre ne produisent aucun effet observable. Le presse-papiers de la JVM est vide dans ce relevé.
+Au relevé du 10 décembre à 07 h 26, les deux actions de sélection ne renvoient plus d’erreur. Elles ne changent rien quand tout est déjà sélectionné. Les essais ciblés sur des sélections partielles figurent dans le [journal](../nuit-2026-12-10.md). Le mélange aléatoire des lignes a conservé l’ordre initial pendant ce passage. La minification JSON rejette le texte de référence, qui n’est pas du JSON, et réussit sur un objet valide. Le presse-papiers de la JVM est vide dans ce relevé.
 
 Les 130 identifiants correspondent à 128 classes distinctes. Les résultats décrivent les réponses de la passerelle sur cette entrée, sans présumer que toute modification est correcte. Ils ne mesurent ni le rendu dans Jzedi ni la compatibilité des autres plugins.
 

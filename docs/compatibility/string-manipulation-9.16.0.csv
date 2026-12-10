@@ -75,7 +75,7 @@ StringManipulation.SortTokens,osmedile.intellij.stringmanip.sort.tokens.SortToke
 StringManipulation.SortLinesBySubSelectionAction,osmedile.intellij.stringmanip.sort.SortLinesBySubSelectionAction,panel,
 StringManipulation.AlignToColumns,osmedile.intellij.stringmanip.align.AlignToColumnsAction,cancelled_prompt,
 StringManipulation.ReverseAction,osmedile.intellij.stringmanip.sort.ReverseLinesAction,no_effect,
-StringManipulation.ShuffleLinesAction,osmedile.intellij.stringmanip.sort.ShuffleLinesAction,text,
+StringManipulation.ShuffleLinesAction,osmedile.intellij.stringmanip.sort.ShuffleLinesAction,no_effect,
 osmedile.intellij.stringmanip.swap.Reverse,osmedile.intellij.stringmanip.swap.ReverseAction,text,
 StringManipulation.ShuffleCharacters,osmedile.intellij.stringmanip.sort.ShuffleCharactersAction,text,
 StringManipulation.JsonSort,osmedile.intellij.stringmanip.sort.JsonSortAction,error,java.lang.ClassNotFoundException: com.intellij.json.JsonLanguage
@@ -95,7 +95,7 @@ osmedile.intellij.stringmanip.TrimLeadingAction,osmedile.intellij.stringmanip.fi
 osmedile.intellij.stringmanip.TrimAllSpacesAction,osmedile.intellij.stringmanip.filter.TrimAllSpacesAction,no_effect,
 osmedile.intellij.stringmanip.RemoveAllSpacesAction,osmedile.intellij.stringmanip.filter.RemoveAllSpacesAction,no_effect,
 osmedile.intellij.stringmanip.swap.SwapCharacterToFromIntAction,osmedile.intellij.stringmanip.swap.SwapCharacterToFromIntAction,no_effect,
-StringManipulation.MinifyJsonAction,osmedile.intellij.stringmanip.transform.MinifyJsonAction,error,java.lang.NoSuchMethodError: com/intellij/openapi/diagnostic/Logger.info(Ljava/lang/Throwable;)V
+StringManipulation.MinifyJsonAction,osmedile.intellij.stringmanip.transform.MinifyJsonAction,error,org.json.JSONException: A JSONObject text must begin with '{' at 1 [character 2 line 1]
 StringManipulation.MinifyJavaScriptAction,osmedile.intellij.stringmanip.transform.MinifyJavaScriptAction,no_effect,
 StringManipulation.ConvertJsonYamlAction,osmedile.intellij.stringmanip.transform.ConvertJsonYamlAction,error,java.lang.ClassNotFoundException: org.yaml.snakeyaml.constructor.BaseConstructor
 StringManipulation.AlignCarets,osmedile.intellij.stringmanip.align.AlignCaretsAction,selections,
@@ -111,8 +111,8 @@ StringManipulation.QuoteAction,osmedile.intellij.stringmanip.swap.QuoteAction,te
 StringManipulation.ShiftQuote,osmedile.intellij.stringmanip.swap.ShiftQuoteAction,text,
 osmedile.intellij.stringmanip.swap.SwapQuote,osmedile.intellij.stringmanip.swap.SwapQuoteAction,no_effect,
 StringManipulation.SwitchFilePathSeparators,osmedile.intellij.stringmanip.SwitchFilePathSeparators,no_effect,
-StringManipulation.SelectWordInDifferentHumpsModeAction,osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction,error,java.lang.NoSuchMethodError: osmedile/intellij/stringmanip/actions/SelectWordInDifferentHumpsModeAction.setInjectedContext(Z)V
-StringManipulation.SelectAllOccurrencesAction,osmedile.intellij.stringmanip.actions.MySelectAllOccurrencesAction,error,java.lang.ClassNotFoundException: com.intellij.openapi.editor.actions.SelectOccurrencesActionHandler
+StringManipulation.SelectWordInDifferentHumpsModeAction,osmedile.intellij.stringmanip.actions.SelectWordInDifferentHumpsModeAction,no_effect,
+StringManipulation.SelectAllOccurrencesAction,osmedile.intellij.stringmanip.actions.MySelectAllOccurrencesAction,no_effect,
 StringManipulation.DuplicateAndReplaceAction,osmedile.intellij.stringmanip.replace.DuplicateAndReplaceAction,no_effect,
 StringManipulation.ReplaceAction,osmedile.intellij.stringmanip.replace.ReplaceAction,no_effect,
 StringManipulation.PasteCamelCased,osmedile.intellij.stringmanip.paste.PasteCamelCasedAction,no_effect,
