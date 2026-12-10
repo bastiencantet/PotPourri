@@ -32,9 +32,28 @@ public class WindowWidgets implements ToolWindowFactory {
         manager.addContent(manager.getFactory().createContent(panel, "Widgets", false));
     }
 
+    public static final class RichText implements ToolWindowFactory {
+        private static JEditorPane editor;
+        private static String target;
+
+        @Override public void createToolWindowContent(Project project, ToolWindow window) {
+            var form = com.intellij.ui.dsl.builder.BuilderKt.panel(panel -> panel.row("Text", row -> {
+                editor = row.text("Documentation: <a href='helpInstance:fixture'>Help</a>", 70,
+                        event -> target = event.getDescription()).getComponent();
+                return null;
+            }));
+            var manager = window.getContentManager();
+            manager.addContent(manager.getFactory().createContent(form, "Rich text", false));
+        }
+    }
+
     private static List<String> frame(WindowHost host, int event) {
+        return frame(host, event, WindowWidgets.class);
+    }
+
+    private static List<String> frame(WindowHost host, int event, Class<?> factory) {
         bytes.reset();
-        host.frame(event, WindowWidgets.class.getName());
+        host.frame(event, factory.getName());
         var input = new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
         var labels = new ArrayList<String>();
         try {
@@ -42,6 +61,28 @@ public class WindowWidgets implements ToolWindowFactory {
                 labels.add(new String(input.readNBytes(input.readInt()), StandardCharsets.UTF_8));
             return labels;
         } catch (IOException error) { throw new AssertionError(error); }
+    }
+
+    private static void notificationsStayInTheirProject() throws Exception {
+        Project owner = () -> "Owner";
+        Project other = () -> "Other";
+        var type = com.intellij.notification.NotificationType.WARNING;
+        var group = com.intellij.notification.NotificationGroupManager.getInstance().getNotificationGroup("Fixture");
+        var notice = group.createNotification("Fixture warning", "Owner message", type);
+        var host = new WindowHost("Fixture", owner, new DataOutputStream(bytes));
+        SwingUtilities.invokeAndWait(() -> {
+            frame(host, -1, RichText.class);
+            host.enqueueNotification(other, group.createNotification("Foreign message", type));
+            host.enqueueNotification(owner, notice);
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            var labels = frame(host, -3, RichText.class);
+            assert labels.containsAll(List.of("Warning: Fixture warning", "Owner message", "Dismiss notification"));
+            assert !labels.contains("Foreign message");
+            notice.expire();
+            assert !frame(host, -3, RichText.class).contains("Owner message");
+            host.close();
+        });
     }
 
     public static void main(String[] args) throws Exception {
@@ -80,6 +121,21 @@ public class WindowWidgets implements ToolWindowFactory {
             host.close();
             replacement.addRow(new Object[]{"Closed window event"});
             assert notifications.get() == 3;
+
+            var rich = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
+            assert frame(rich, -1, RichText.class).containsAll(List.of("Documentation: Help", "Help"));
+            frame(rich, 0, RichText.class);
+            assert RichText.target.equals("helpInstance:fixture");
+            RichText.editor.setText("Replaced");
+            RichText.target = null;
+            try {
+                frame(rich, 0, RichText.class);
+                throw new AssertionError("Stale rich text link was accepted");
+            } catch (IllegalStateException expected) {
+                assert RichText.target == null;
+            }
+            rich.close();
         });
+        notificationsStayInTheirProject();
     }
 }

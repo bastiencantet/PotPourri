@@ -1,4 +1,12 @@
+import com.intellij.openapi.observable.properties.AtomicBooleanProperty;
 import com.intellij.openapi.options.ConfigurationException;
+import com.intellij.openapi.util.Disposer;
+import com.intellij.ui.UserActivityWatcher;
+import com.intellij.ui.dsl.builder.BuilderKt;
+import com.intellij.ui.dsl.builder.ButtonKt;
+import com.intellij.ui.dsl.builder.LabelPosition;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.text.PlainDocument;
 import com.intellij.openapi.options.ShowSettingsUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.NamedConfigurable;
@@ -230,9 +238,75 @@ public class SettingsDialogTest {
         }
     }
 
+    private static void settingsControlActivity() throws Exception {
+        var property = new AtomicBooleanProperty(false);
+        var button = new JCheckBox();
+        var changes = new AtomicInteger();
+        var form = BuilderKt.panel(panel -> panel.panel(nested -> nested.row("Nested", row ->
+                ButtonKt.bindSelected(row.cell(button).label("Enabled", LabelPosition.TOP)
+                        .onChanged(control -> changes.incrementAndGet()), property))));
+        assert !button.isSelected();
+        button.doClick(0);
+        assert button.isSelected() && property.get() && changes.get() == 1;
+        property.set(false);
+        assert !button.isSelected() && changes.get() == 2;
+        var wrapper = button.getParent();
+        assert wrapper.getLayout() instanceof BorderLayout;
+        var label = (JLabel)((BorderLayout)wrapper.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+        assert label.getLabelFor() == button && label.getText().equals("Enabled");
+        button.setVisible(false);
+        assert !wrapper.isVisible();
+        assert SwingUtilities.isDescendingFrom(button, form);
+
+        var first = new JRadioButton("First", true);
+        var second = new JRadioButton("Second");
+        var independent = new JRadioButton("Other", true);
+        BuilderKt.panel(panel -> {
+            panel.buttonsGroup("Connection", true, group -> {
+                group.row("Choice", row -> row.cell(first));
+                group.indent(nested -> nested.row("Alternative", row -> row.cell(second)));
+                return null;
+            });
+            panel.buttonsGroup(null, false, group -> group.row("Independent", row -> row.cell(independent)));
+            return null;
+        });
+        second.doClick(0);
+        assert !first.isSelected() && second.isSelected() && independent.isSelected();
+
+        var choices = new com.intellij.ui.CollectionComboBoxModel<String>();
+        var combo = new JComboBox<>(choices);
+        choices.add("first option");
+        assert combo.getItemCount() == 1 && choices.getSelected() == null;
+        combo.setSelectedIndex(0);
+        assert choices.getSelected().equals("first option");
+        choices.removeAll();
+        assert combo.getItemCount() == 0;
+
+        var watcher = new UserActivityWatcher();
+        var scope = Disposer.newDisposable();
+        var container = new JPanel();
+        var field = new JTextField();
+        var notifications = new AtomicInteger();
+        watcher.register(container);
+        watcher.addUserActivityListener(notifications::incrementAndGet, scope);
+        container.add(field);
+        field.setText("changed");
+        assert notifications.get() == 1;
+        var oldDocument = field.getDocument();
+        field.setDocument(new PlainDocument());
+        int before = notifications.get();
+        oldDocument.insertString(0, "discarded", null);
+        assert notifications.get() == before;
+        field.setText("new document");
+        assert notifications.get() == before + 1;
+        Disposer.dispose(scope);
+        field.setText("after disposal");
+        assert notifications.get() == before + 1;
+    }
+
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            try { run(); declaredPage(); masterDetails(); nestedEditor(); }
+            try { run(); declaredPage(); masterDetails(); nestedEditor(); settingsControlActivity(); }
             catch (Exception failure) { throw new AssertionError(failure); }
         });
         System.out.println("Settings dialog lifecycle checks passed");

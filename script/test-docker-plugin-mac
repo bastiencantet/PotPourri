@@ -246,6 +246,89 @@ def exercise(worker, initial, scenario, engine):
         return server(press(rows, 8))
 
     rows = server(press(press(send(initial), 11), 13, "Docker"))
+    if scenario == "settings":
+        address = f"unix://{engine.server_address}"
+
+        def open_settings(current):
+            current = press(current, 5, "Edit Configuration")
+            return wait_for(current, "the editable Docker settings and completed detection",
+                            lambda view: any(kind == 5 and label == "Apply" for kind, _, label in view)
+                            and any(kind == 18 and label.startswith("1\x00Name:\x00") for kind, _, label in view)
+                            and text_visible(view, "Engine API URL:")
+                            and not text_visible(view, "Loading…"), poll)
+
+        def name_field(current):
+            return next((index, label.split("\x00", 2)[2]) for kind, index, label in current
+                        if kind == 18 and label.startswith("1\x00Name:\x00"))
+
+        def endpoint_field(current):
+            after_label = False
+            for kind, index, label in current:
+                if label == "Engine API URL:":
+                    after_label = True
+                elif after_label and kind == 18:
+                    return index, label.split("\x00", 2)[2]
+            raise RuntimeError(f"The engine address field is unavailable: {current}")
+
+        def select_connection(current):
+            current = press(current, 5, "TCP socket")
+
+            def endpoint_ready(view):
+                index, _ = endpoint_field(view)
+                return any(kind == 18 and number == index and label.startswith("1\x00")
+                           for kind, number, label in view)
+
+            return wait_for(current, "the editable engine address", endpoint_ready, poll)
+
+        def edit_field(current, field, value):
+            index, _ = field(current)
+            data = value.encode()
+            current = send(struct.pack(">qii", 1, index + 1536, len(data)) + data)
+            if field(current)[1] != value:
+                raise RuntimeError(f"The edited value is not displayed: {current}")
+            return current
+
+        rows = open_settings(rows)
+        if name_field(rows)[1] != "Docker":
+            raise RuntimeError(f"Unexpected initial server name: {rows}")
+        initial_endpoint = endpoint_field(rows)[1]
+        rows = edit_field(rows, name_field, "Cancelled fixture name")
+        rows = select_connection(rows)
+        rows = edit_field(rows, endpoint_field, address)
+        rows = press(rows, 5, "Cancel")
+        rows = open_settings(rows)
+        if name_field(rows)[1] != "Docker" or endpoint_field(rows)[1] != initial_endpoint:
+            raise RuntimeError(f"Cancel changed the saved server configuration: {rows}")
+        rows = edit_field(rows, name_field, "Applied fixture name")
+        rows = select_connection(rows)
+        rows = edit_field(rows, endpoint_field, address)
+        rows = press(rows, 5, "Apply")
+
+        def renamed_server(current):
+            return next((index for kind, index, label in current
+                         if kind == 13 and label == "Applied fixture name"), None)
+
+        rows = wait_for(rows, "the applied server name in Services",
+                        lambda view: renamed_server(view) is not None, poll)
+        rows = open_settings(send(renamed_server(rows) + 512))
+        if name_field(rows)[1] != "Applied fixture name" or endpoint_field(rows)[1] != address:
+            raise RuntimeError(f"Reopening discarded the applied server configuration: {rows}")
+        rows = press(rows, 5, "Cancel")
+        rows = send(renamed_server(rows) + 512)
+        rows = wait_for(press(rows, 5, "Connect"), "a connection using the applied fixture socket",
+                        lambda view: any(kind == 5 and label == "Disconnect" for kind, _, label in view)
+                        and {"_ping", "version", "containers/json"} <= engine.requests, poll)
+        if not any(kind == 13 and label == "Containers" for kind, _, label in rows):
+            rows = press(rows, 13, "Applied fixture name")
+        rows = press(rows, 13, "Containers")
+        rows = wait_for(rows, "the fixture container under the renamed connection",
+                        lambda view: any(kind in (13, 14) and label == "fixture-app" for kind, _, label in view), poll)
+        rows = press(send(renamed_server(rows) + 512), 5, "Disconnect")
+        wait_for(rows, "disconnection from the configured fixture socket",
+                 lambda view: any(kind == 5 and label == "Connect" for kind, _, label in view), poll)
+        close_session()
+        print("Verified Docker settings cancel, apply, reopen, and connect to the configured fixture socket", flush=True)
+        return
     if scenario in ("unavailable", "reconnect"):
         rows = wait_for(press(rows, 5, "Connect"), "engine connection failure",
                         lambda current: bool(engine.failed_requests)
@@ -362,6 +445,8 @@ def exercise(worker, initial, scenario, engine):
 
 
 def run(args, d):
+    if args.scenario == "settings" and args.disposable_guest_port:
+        raise ValueError("The settings scenario requires the simulated Unix socket")
     if args.disposable_guest_port:
         connection = http.client.HTTPConnection("127.0.0.1", args.disposable_guest_port, timeout=5)
         try:
@@ -411,6 +496,8 @@ def run(args, d):
             return
         if args.scenario == "reconnect" and "_ping" not in engine.failed_requests:
             raise RuntimeError("The initial connection was not rejected by the fixture")
+        if args.scenario == "settings":
+            return
         expected = {"_ping", "version", "containers/json"}
         for endpoint, scenarios in (("json", ("details", "logs")), ("logs", ("logs", "logs-only", "followed-logs"))):
             if args.scenario not in scenarios:
@@ -430,7 +517,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("connection", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
+    parser.add_argument("--scenario", choices=("connection", "settings", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
     if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "stop", "start", "delete"):

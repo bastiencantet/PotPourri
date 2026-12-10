@@ -82,6 +82,13 @@ Le worker partagé sort après 60,10 à 60,22 secondes sans fenêtre. La charge,
 
 ## Formulaire de connexion Docker
 
-Le banc sélectionne la connexion de session puis exécute **Edit Configuration** avec le plugin Docker épinglé, sur une socket Unix fictive. Le pont du build 34 s’arrête sur `MasterDetailsComponent`. Après les ajouts pour l’arbre de réglages, les sous-formulaires et les tableaux, le rejeu atteint `com.intellij.platform.util.coroutines.sync.OverflowSemaphoreKt`. La modification d’une connexion reste bloquée et l’essai ne contacte aucun moteur Docker.
+Le scénario `settings` du plugin Docker 262.13037.25 ouvre **Edit Configuration** sur une configuration de session. Le test change le nom et l’adresse puis annule. Les deux valeurs initiales sont relues à la réouverture. Le test choisit ensuite le type de connexion, saisit une adresse Unix du banc et clique sur **Apply**. Le nouveau nom arrive dans Services par l’événement de modification du serveur. Le formulaire rouvert affiche le nom et l’adresse appliqués. La connexion à cette adresse rend visibles le conteneur `fixture-app` et la commande **Disconnect**. Le moteur simulé confirme les requêtes `_ping`, `version` et `containers/json`. Le test finit par la déconnexion.
 
-La fixture Java sélectionne deux entrées indépendantes, vérifie l’annulation de la modification de la seconde, puis applique la nouvelle valeur de cette entrée après avoir resélectionné la première. Elle vérifie aussi la notification du sous-formulaire, la sélection par recherche dans un arbre replié et le remplacement des données d’un tableau. Vérifier ensuite les sémantiques d’annulation du sémaphore du plugin, puis rejouer **Edit Configuration**, **Cancel** et **Apply** sur la configuration du banc.
+```sh
+script/test-docker-plugin-mac "$DOCKER_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --scenario settings
+```
+
+Le groupe `--platform-coroutines` est facultatif. Il ajoute au catalogue cinq JAR dont les empreintes sont vérifiées avant chargement dans le chargeur privé. Les JAR Maven JetBrains `util-coroutines`, `util-ex` et `remote-servers` correspondent au manifeste IDEA `262.12573.28`. Le JAR Maven JetBrains `util` est un artefact distinct du JAR agrégé `lib/util.jar` de la distribution. Le groupe emploie aussi Kotlinx Immutable Collections 0.5.0. Les JAR restent dans le répertoire de runtime. [Manifeste IDEA](../lot-6/idea-262-manifest.json), [dépôt JetBrains](https://plugins.jetbrains.com/docs/intellij/intellij-artifacts.html).
+
+Le banc cantonne le plugin à la socket Unix de test et bloque l’exécution des outils de détection de la machine. Le test couvre la réouverture du formulaire dans la même session. La persistance des connexions après fermeture de la JVM, les autres types de connexion et Compose restent ouverts.

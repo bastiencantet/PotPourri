@@ -65,7 +65,9 @@ public final class CoroutineBridgeTest {
         String value = BuildersKt.runBlocking(context, (scope, continuation) -> {
             assert SwingUtilities.isEventDispatchThread();
             assert Thread.currentThread().getContextClassLoader() == loader;
-            assert !((CoroutineDispatcher)edt).isDispatchNeeded(edt);
+            assert ((CoroutineDispatcher)edt).isDispatchNeeded(edt);
+            var immediate = CoroutinesKt.getEdtImmediate(Dispatchers.INSTANCE);
+            assert !((CoroutineDispatcher)immediate).isDispatchNeeded(immediate);
             first.putUserData(key, "first");
             assert other.getUserData(key) == null;
             var future = new CompletableFuture<String>();

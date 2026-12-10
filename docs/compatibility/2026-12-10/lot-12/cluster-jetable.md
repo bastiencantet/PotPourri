@@ -53,3 +53,14 @@ script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_J
 Le rejeu avec le JAR extrait du ZIP ARM64 du build 35 a réussi sur l’API simulée et sur le cluster jetable. Le JAR a pour SHA-256 `200cf19bfeea31445f234f72924b6ca9dc683519490d4d2263ad5dac6733cfa9`. La console série du cluster a confirmé `LATER_EVENT_PUBLISHED`, `LIVE_REPLAY_NAMESPACE_REMOVED` et `reboot: Power down`. Le test a attendu que la table contienne le second événement avant de fermer Services.
 
 La progression en direct est vérifiée dans la table. Le journal de l’éditeur ouvert automatiquement est vide dans le banc simulé. Après fermeture de cet onglet et clic sur **Open Logs Tab**, le journal affiche de nouveau l’événement témoin. La mise à jour continue de ce journal reste ouverte.
+
+## Confirmation de suppression dans le banc simulé
+
+Le scénario `pod-delete` sélectionne le pod `fixture-worker` dans le namespace simulé `fixture-space`. Le dialogue affiche les deux noms et propose **Delete** et **Cancel**. **Cancel** conserve le pod et le journal des appels ne contient aucune commande de suppression. Après **Delete**, le banc exige exactement une invocation `delete pod fixture-worker --namespace=fixture-space` sur son faux `kubectl`. Le simulateur envoie ensuite l’événement de suppression, le pod disparaît de Services et la notification affiche la réponse de la commande. Le test utilise un port loopback éphémère. Le banc n’autorise ni un autre exécutable ni une suppression dans un autre namespace.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario pod-delete
+```
+
+La suppression depuis le plugin sur le cluster K3s jetable reste à vérifier avec une autorisation limitée au pod témoin.

@@ -114,6 +114,19 @@ int main(int argc, char **argv) {
             if (record("get namespace --output=json\n")) return 3;
             return copy_response(backup ? "backup-namespaces.json" : "namespaces.json");
         }
+        if (!backup && argc == 9 && !strcmp(argv[5], "delete") && !strcmp(argv[6], "pod") &&
+            !strcmp(argv[7], "fixture-worker") && !strcmp(argv[8], "--namespace=fixture-space")) {
+            if (record("delete pod fixture-worker --namespace=fixture-space\n")) return 3;
+            if (access("allow-pod-delete", F_OK) != 0) {
+                record("premature delete\n");
+                return 2;
+            }
+            if (access("pod-deleted", F_OK) == 0) return 2;
+            FILE *marker = fopen("pod-deleted", "w");
+            if (!marker || fclose(marker)) return 3;
+            puts("pod \"fixture-worker\" deleted");
+            return 0;
+        }
         if (argc == 10 && !strcmp(argv[5], "get") && !strcmp(argv[6], "pod") &&
             !strcmp(argv[7], "--output=yaml") && !strcmp(argv[8], "fixture-worker") &&
             !strcmp(argv[9], "--namespace=fixture-space")) {
@@ -160,6 +173,10 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
         self.server.requests.add(path)
         attributes = review.get("spec", {}).get("resourceAttributes", {})
         allowed = attributes.get("verb") in ("get", "list", "watch")
+        if (self.server.allow_pod_delete and attributes.get("verb") == "delete"
+                and attributes.get("resource") == "pods" and attributes.get("namespace") == NAMESPACE
+                and attributes.get("name") in (None, POD)):
+            allowed = True
         self.reply({**review, "status": {"allowed": allowed}}, status=201)
 
     def do_GET(self):
@@ -180,7 +197,7 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
                  "verbs": ["get", "list", "watch"]},
                 {"name": "events", "kind": "Event", "namespaced": True, "verbs": ["get", "list"]},
                 {"name": "pods", "kind": "Pod", "namespaced": True,
-                 "verbs": ["get", "list", "watch"]},
+                 "verbs": ["get", "list", "watch"] + (["delete"] if self.server.allow_pod_delete else [])},
             ]}
         elif path == "/apis/apps/v1":
             result = {"kind": "APIResourceList", "groupVersion": "apps/v1", "resources": []}
@@ -213,6 +230,9 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
                 return
             result = {**EVENT_LIST, "items": [event]}
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}":
+            if (self.server.scratch / "pod-deleted").exists():
+                self.reply({"kind": "Status", "status": "Failure", "code": 404}, status=404)
+                return
             result = POD_RESOURCE
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}/log":
             timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -226,9 +246,9 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods":
             if parse_qs(request.query).get("watch") == ["true"]:
                 self.server.requests.add(path + "?watch=true")
-                self.watch(POD_RESOURCE)
+                self.watch(POD_RESOURCE, deleted=self.server.scratch / "pod-deleted" if self.server.allow_pod_delete else None)
                 return
-            result = POD_LIST
+            result = {**POD_LIST, "items": []} if (self.server.scratch / "pod-deleted").exists() else POD_LIST
         elif path in ("/healthz", "/livez", "/readyz"):
             result = {"status": "ok"}
         else:
@@ -236,18 +256,25 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
                       "reason": "NotFound", "code": 404}
         self.reply(result)
 
-    def watch(self, resource, later=None):
+    def watch(self, resource, later=None, deleted=None):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
         try:
-            def emit(value):
-                body = json.dumps({"type": "ADDED", "object": value}).encode() + b"\n"
+            def emit(value, event_type="ADDED"):
+                body = json.dumps({"type": event_type, "object": value}).encode() + b"\n"
                 self.wfile.write(f"{len(body):X}\r\n".encode() + body + b"\r\n")
                 self.wfile.flush()
 
-            emit(resource)
+            if deleted is None or not deleted.exists():
+                emit(resource)
+            if deleted is not None:
+                deadline = time.monotonic() + 15
+                while time.monotonic() < deadline and not self.server.closed.wait(0.05):
+                    if deleted.exists():
+                        emit({**resource, "metadata": {**resource["metadata"], "resourceVersion": "2"}}, "DELETED")
+                        break
             if later is not None:
                 deadline = time.monotonic() + 15
                 while time.monotonic() < deadline and not self.server.closed.wait(0.05):
@@ -383,7 +410,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -560,7 +587,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             close_events(controls, EVENT_UPDATE)
         else:
             close_events(controls, EVENT_MESSAGE)
-    if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
+    if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
         def branch(current, name):
             return next((index for kind, index, _, label in current
                          if kind == 13 and label == name), None)
@@ -578,7 +605,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
         controls = await_rows(worker, controls, "the fixture pod in Services",
                               lambda current: any(kind in (13, 14) and POD in label for kind, _, _, label in current))
         print("The fixture pod is visible under Workloads", flush=True)
-    if scenario in ("pod-details", "pod-logs", "pod-yaml"):
+    if scenario in ("pod-details", "pod-logs", "pod-yaml", "pod-delete"):
         pod = next(index for kind, index, _, label in controls if kind in (13, 14) and POD in label)
         controls = rows(send(worker, pod + 512))
         def has_pod_details(current):
@@ -587,6 +614,35 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
 
         controls = await_rows(worker, controls, "the fixture name and phase in Pod details", has_pod_details)
         print("The fixture pod name and phase are shown in the details table", flush=True)
+    if scenario == "pod-delete":
+        def open_delete(current):
+            option = next(index for kind, index, _, label in current if kind == 5 and label == "Delete Resource")
+            dialog = rows(send(worker, option))
+            if not any(kind == 1 and POD in label and NAMESPACE in label for kind, _, _, label in dialog):
+                raise RuntimeError(f"The deletion confirmation does not name the fixture and namespace: {dialog}")
+            return dialog
+
+        controls = open_delete(controls)
+        cancel = next(index for kind, index, _, label in controls if kind == 5 and label == "Cancel")
+        controls = rows(send(worker, cancel))
+        if not any(kind == 13 and label == POD for kind, _, _, label in controls):
+            raise RuntimeError(f"Cancel removed the visible fixture pod: {controls}")
+        calls = (scratch / "calls").read_text().splitlines()
+        if any(call.startswith("delete ") for call in calls):
+            raise RuntimeError(f"Cancel executed a deletion: {calls}")
+        controls = open_delete(controls)
+        (scratch / "allow-pod-delete").touch()
+        confirm = next(index for kind, index, _, label in controls if kind == 5 and label == "Delete")
+        controls = rows(send(worker, confirm))
+        controls = await_rows(worker, controls, "the recorded deletion",
+                              lambda current: (scratch / "pod-deleted").exists()
+                              and not any(kind in (13, 14) and label == POD for kind, _, _, label in current))
+        controls = await_rows(
+            worker, controls, "the kubectl result in the Services notification",
+            lambda current: any(kind == 1 and f'pod "{POD}" deleted' in label
+                                for kind, _, _, label in current),
+        )
+        print("Cancel issued no delete command. Confirmation removed the fixture pod and displayed the command result.", flush=True)
     if scenario == "pod-yaml":
         view = next((index for kind, index, _, label in controls if kind == 5 and label == "View YAML"), None)
         if view is None:
@@ -680,11 +736,13 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "event-settings", "events-live-table"):
+    if args.scenario in ("namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
         with ExitStack() as servers:
             def start_server(namespaces, prefix=""):
                 api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
                 api.requests = set()
+                api.scratch = scratch
+                api.allow_pod_delete = args.scenario == "pod-delete"
                 api.closed = threading.Event()
                 api.namespaces = namespaces
                 api.event_gate = scratch / "stream-event-update" if args.scenario == "events-live-table" else None
@@ -704,7 +762,7 @@ def run(args, directory):
                     **NAMESPACE_RESOURCE["metadata"], "name": OTHER_NAMESPACE, "uid": OTHER_NAMESPACE,
                 }}
                 backup = start_server({**NAMESPACE_LIST, "items": [backup_namespace]}, "backup-")
-            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
                 (scratch / "pods.json").write_text(json.dumps(POD_LIST))
             if args.scenario == "pod-yaml":
                 (scratch / "pod.yaml").write_text(
@@ -722,7 +780,7 @@ def run(args, directory):
             expected = {"/api/v1/namespaces?watch=true", "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"}
             if backup is not None and not expected <= backup.requests:
                 raise RuntimeError(f"Missing requests to the backup fixture: {sorted(expected - backup.requests)}")
-            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
+            if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
             if args.scenario == "events":
                 expected.add(EVENT_ENDPOINT)
@@ -772,7 +830,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("two-contexts", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
+    if args.scenario in ("two-contexts", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -782,12 +840,17 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     calls = (scratch / "calls").read_text().splitlines()
     expected_calls = {"config view --raw"}
     allowed_calls = set()
+    if args.scenario == "pod-delete":
+        delete_call = f"delete pod {POD} --namespace={NAMESPACE}"
+        if calls.count(delete_call) != 1 or "premature delete" in calls:
+            raise RuntimeError(f"Expected exactly one confirmed delete command: {calls}")
+        expected_calls.add(delete_call)
     if api_port is not None:
         expected_calls.add("proxy --port=0")
         allowed_calls.add("get namespace --output=json")
     if backup_port is not None:
         expected_calls.add("backup proxy --port=0")
-    if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml"):
+    if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
         allowed_calls.add("get pod --output=json")
     if args.scenario == "pod-yaml":
         expected_calls.add(f"get pod {POD} --output=yaml")
@@ -799,7 +862,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
