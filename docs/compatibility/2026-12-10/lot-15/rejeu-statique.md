@@ -1,8 +1,8 @@
 # Rejeu statique des archives Marketplace épinglées
 
-Le [rapport du 10 décembre 2026](rejeu-statique-79.csv) couvre les 100 lignes du classement. Pour 79 versions, le banc a lu une archive dont l’empreinte correspond au relevé initial. Il s’agit des 57 archives déclaratives, des 19 sans entrée reconnue et des trois cas de thème, d’erreur du lecteur et de longueur incohérente. L’analyse Terraform et HCL reste partielle à cause du plafond de lecture. Les 16 archives au-dessus du seuil du Marketplace Jzedi et les cinq entrées écartées par le filtre tarifaire restent à rejouer.
+Le [rejeu complet du 10 décembre 2026](rejeu-statique-100.csv) a vérifié le SHA-256 des 100 archives épinglées, y compris les seize archives au-dessus du seuil d’installation et les cinq entrées écartées par le filtre tarifaire. Les totaux des catégories restent stables. L’inspection des classes signale trois lectures partielles au plafond appliqué aux JAR imbriqués. Le compteur passe de 62 177 à 57 437 références absentes selon les deux inventaires. Les archives ont été lues comme données, avec les limites du lecteur conservées dans le CSV.
 
-Pour ces 79 versions, le nombre cumulé de références absentes dans le pont passe de 35 503 à 32 532. Une référence trouvée sur le chemin de classes ne démontre ni l’accessibilité depuis tous les chargeurs ni la compatibilité du comportement. Ce passage analyse les archives comme des données. Les résultats d’exécution restent dans le registre des actions et les rapports par scénario.
+Le [premier passage sur 79 archives](rejeu-statique-79.csv) reste disponible pour comparer l’évolution du banc. Les preuves d’exécution restent dans le registre des actions et les rapports par scénario.
 
 Les [points d’extension des 19 archives sans entrée](points-sans-entree.csv) donnent les premiers cas pour le lot 14. VSCode Keymap déclare un jeu de raccourcis et le pack de langue chinoise un bundle de traduction. Ini, Toml et Gherkin déclarent une intégration de langage. Le prochain passage doit vérifier ces familles dans Jzedi et compléter la prise en charge selon le contrat de chaque point d’extension.
 

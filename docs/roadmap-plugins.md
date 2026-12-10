@@ -56,7 +56,7 @@ Jzedi `9b534ce` intègre le pont `0f4ed54`, la saisie des champs simples et la r
 | 11 | Docker se connecte, affiche le journal témoin et se déconnecte. La fixture reçoit l’appel d’inspection | Valider chaque valeur affichée et les erreurs. Rejouer les opérations mutantes sur un moteur jetable. |
 | 12 | Kubeconfig fictif, recherche, confirmation et apparition du contexte dans Services avec Ktor épinglé | Vérifier namespaces, charges, journaux et événements sur des ressources jetables. |
 | 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
-| 15 | [79 archives épinglées vérifiées et relues](compatibility/2026-12-10/lot-15/rejeu-statique.md) | Rejouer les 21 autres archives selon leurs contraintes de taille et d’accès. Documenter les parcours, les refus et les environnements nécessaires. |
+| 15 | [100 archives épinglées vérifiées par empreinte](compatibility/2026-12-10/lot-15/rejeu-statique.md), trois lectures de classes partielles | Rejouer les parcours des plugins dans les environnements requis. Garder un classement courant distinct. |
 | 16–17 | Deux paquets locaux contrôlés et retour au build précédent sur un profil de test. | Valider l’interface et la distribution signée et notarisée, puis obtenir l’autorisation de diffusion. |
 
 ### Comment terminer la campagne des 100
