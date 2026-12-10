@@ -4,6 +4,8 @@ Le [rejeu complet du 10 décembre 2026](rejeu-statique-100.csv) a vérifié le S
 
 Le [premier passage sur 79 archives](rejeu-statique-79.csv) reste disponible pour comparer l’évolution du banc. Les preuves d’exécution restent dans le registre des actions et les rapports par scénario.
 
+Le [classement des métadonnées publiques relevé le 10 décembre à 16 h 04 UTC](classement-2026-12-10-1604z.csv) conserve les mêmes 100 identifiants dans le même ordre. Vingt-six entrées ont changé de version, dont Kubernetes, Java, Kotlin et HTTP Client. Le rejeu par empreinte reste attaché aux versions épinglées.
+
 Les [points d’extension des 19 archives sans entrée](points-sans-entree.csv) donnent les premiers cas pour le lot 14. VSCode Keymap déclare un jeu de raccourcis et le pack de langue chinoise un bundle de traduction. Ini, Toml et Gherkin déclarent une intégration de langage. Le prochain passage doit vérifier ces familles dans Jzedi et compléter la prise en charge selon le contrat de chaque point d’extension.
 
 ```sh
