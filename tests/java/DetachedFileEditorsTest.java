@@ -22,7 +22,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 public final class DetachedFileEditorsTest {
-    private static final class Editor extends UserDataHolderBase implements FileEditor {
+    private static class Editor extends UserDataHolderBase implements FileEditor {
         private final JLabel component = new JLabel("Detached preview");
         private boolean disposed;
         public JComponent getComponent() { return component; }
@@ -33,6 +33,22 @@ public final class DetachedFileEditorsTest {
         public void addPropertyChangeListener(PropertyChangeListener listener) {}
         public void removePropertyChangeListener(PropertyChangeListener listener) {}
         public void dispose() { disposed = true; }
+    }
+
+    private static final class TextPreview extends Editor implements TextEditor {
+        private final com.intellij.openapi.editor.Editor editor;
+
+        TextPreview(Project project) {
+            var factory = com.intellij.openapi.editor.EditorFactory.getInstance();
+            editor = factory.createViewer(factory.createDocument("preview"), project);
+        }
+
+        @Override public com.intellij.openapi.editor.Editor getEditor() { return editor; }
+        @Override public JComponent getComponent() { return editor.getComponent(); }
+        @Override public void dispose() {
+            com.intellij.openapi.editor.EditorFactory.getInstance().releaseEditor(editor);
+            super.dispose();
+        }
     }
 
     private static void run() {
@@ -55,7 +71,9 @@ public final class DetachedFileEditorsTest {
                 });
         var provider = new FileEditorProvider() {
             public boolean accept(Project project, VirtualFile file) { return file instanceof LightVirtualFile && !(file instanceof ScratchFileService.ScratchFile); }
-            public FileEditor createEditor(Project project, VirtualFile file) { return new Editor(); }
+            public FileEditor createEditor(Project project, VirtualFile file) {
+                return "txt".equals(file.getExtension()) ? new TextPreview(project) : new Editor();
+            }
             public String getEditorTypeId() { return "test.preview"; }
             public FileEditorPolicy getPolicy() { return FileEditorPolicy.HIDE_DEFAULT_EDITOR; }
         };
@@ -69,16 +87,26 @@ public final class DetachedFileEditorsTest {
         var opened = first.openFile(file, null, options);
         var editor = opened.getAllEditors().get(0);
         assert editor == first.getSelectedEditor() && editor.getFile() == file;
+        assert first.getSelectedFiles().length == 1 && first.getSelectedFiles()[0] == file;
+        assert first.getSelectedTextEditor() == null;
         assert first.openFile(file, null, options) == opened;
         assert second.getAllEditors().length == 0;
+        assert second.getSelectedFiles().length == 0;
         assert FileDocumentManager.getInstance().getDocument(file) == document;
         assert FileDocumentManager.getInstance().getFile(document) == file;
         assert FileDocumentManager.getInstance().getUnsavedDocuments().length == 0;
+        var textFile = new LightVirtualFile("second.txt");
+        var text = (TextEditor) first.openFile(textFile, null, options).getAllEditors().get(0);
+        assert first.getSelectedTextEditor() == text.getEditor() && first.getSelectedFiles()[0] == textFile;
+        assert second.getSelectedTextEditor() == null;
+        first.closeFile(textFile);
+        assert text.getEditor().isDisposed() && first.getSelectedEditor() == editor;
         first.dispose();
         assert first.getSelectedEditor() == null && !editor.isValid();
+        assert first.getSelectedFiles().length == 0;
         assert FileDocumentManager.getInstance().getDocument(file) == null;
         assert FileDocumentManager.getInstance().getFile(document) == null;
-        assert events.equals(List.of("open test.log", "close test.log"));
+        assert events.equals(List.of("open test.log", "open second.txt", "close second.txt", "close test.log"));
     }
 
     private static void scratchPreviews() {
