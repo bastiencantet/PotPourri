@@ -49,7 +49,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 48,6098,Node.js,263.7307.211,1212873,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 49,24267,Amazon Q,4.13.263,1224555,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
 50,14394,OpenAPI Specifications,262.13037.24,1231748,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-51,11938,One Dark Theme,6.2.5,1091393,theme,0,Comparer le thème converti en clair et sombre,à qualifier,,
+51,11938,One Dark Theme,6.2.5,1091393,theme,0,Comparer le rendu des quatre variantes sombres dans Jzedi,partiel,conversion hors ligne,lot-14/one-dark.md
 52,8579,Translation,3.9.4,1230020,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 53,7499,GitToolBox,600.3.9+263,1224697,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
 54,16890,Endpoints,252.28539.167,1227579,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,

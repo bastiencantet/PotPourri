@@ -45,7 +45,7 @@ Les lots 6 et 7 ont une première implémentation. Les lots 8 et 9 peuvent avanc
 
 ### Reprise après les validations locales du 10 décembre
 
-Jzedi `f8e4385` intègre PotPourri `c453eb8` et le scénario des détails de pod, vérifié avec le pont Java embarqué. Le paquet testé pour le retour arrière est le build 24, issu de Jzedi `f8e4385` et PotPourri `c453eb8`. Les builds 23, 24 puis 23 démarrent hors ligne sur un profil jetable. Le fichier de réglages témoin est conservé et les bases SQLite globale et stable passent le contrôle d’intégrité.
+Jzedi `42448b410a` intègre PotPourri `7ed2732` et le scénario des journaux de pod, vérifié avec le pont Java embarqué. Le paquet testé pour le retour arrière est le build 25, issu de ces révisions. Les builds 24, 25 puis 24 démarrent hors ligne sur un profil jetable. Le fichier de réglages témoin est conservé et les bases SQLite globale et stable passent le contrôle d’intégrité.
 
 | Lots | État vérifié | Prochaine preuve |
 |---|---|---|
@@ -55,9 +55,9 @@ Jzedi `f8e4385` intègre PotPourri `c453eb8` et le scénario des détails de pod
 | 10 | Jzedi `9d89beb` enregistre l’activation et remplace les archives Java avec publication atomique. Trois tests couvrent les anciens reçus, la désactivation et la reprise après interruption | Rejouer l’installation, la désactivation et la mise à jour sur deux projets puis mesurer la libération des chargeurs. |
 | 11 | Docker affiche les valeurs d’environnement, de ports et de montage issues de l’inspection, puis le journal témoin, se déconnecte et se rouvre dans la même JVM. Le [scénario d’indisponibilité](compatibility/2026-12-10/lot-11/indisponibilite.md) vérifie l’erreur 503 visible dans Services | Vérifier la reconnexion après rétablissement du moteur et les filtres. Le [moteur Linux jetable](compatibility/2026-12-10/lot-11/moteur-jetable.md) a exécuté un cycle complet depuis son client. Rejouer les opérations depuis le plugin sur ce moteur. |
 | 12 | Kubeconfig fictif, connexion sur loopback, sélection du namespace, détails du pod et lecture puis fermeture de son onglet de journaux dans Services avec le runtime Ktor épinglé | Vérifier la vue YAML, les autres charges et les événements. La [ConfigMap témoin](compatibility/2026-12-10/lot-12/cluster-jetable.md) a été créée, modifiée et supprimée dans un cluster K3s jetable depuis son client. Rejouer depuis le plugin sur ce cluster et diagnostiquer l’arrêt de son API avant la lecture des logs du pod. |
-| 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. API partielles | Rejouer des plugins indépendants par famille et compléter les API requises par leurs parcours. |
+| 13–14 | Fixtures du PSI YAML, du VFS, des événements de projet et de la console. Conversion hors ligne des quatre variantes de [One Dark Theme](compatibility/2026-12-10/lot-14/one-dark.md) | Vérifier le rendu du thème dans Jzedi puis rejouer les plugins témoins des autres familles. |
 | 15 | [100 archives épinglées vérifiées par empreinte](compatibility/2026-12-10/lot-15/rejeu-statique.md), trois lectures de classes partielles | Rejouer les parcours des plugins dans les environnements requis. Garder un classement courant distinct. |
-| 16–17 | Paquet local ARM64 build 24 vérifié avec signature ad hoc. Rejeu hors ligne 23 → 24 → 23 avec conservation des réglages et des bases SQLite | Valider l’interface et la signature de distribution. La diffusion externe requiert une nouvelle demande. |
+| 16–17 | Paquet local ARM64 build 25 vérifié avec signature ad hoc. Rejeu hors ligne 24 → 25 → 24 avec conservation des réglages et des bases SQLite | Valider l’interface et la signature de distribution. La diffusion externe requiert une nouvelle demande. |
 
 ### Comment terminer la campagne des 100
 
