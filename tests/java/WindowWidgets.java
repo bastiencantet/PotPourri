@@ -28,6 +28,10 @@ public class WindowWidgets implements ToolWindowFactory {
         panel.add(new JScrollPane(tree));
         panel.add(list);
         panel.add(table);
+        var iconOnly = new JButton(UIManager.getIcon("OptionPane.informationIcon"));
+        com.intellij.ide.HelpTooltipKt.setToolTipText(iconOnly,
+                com.intellij.openapi.util.text.HtmlChunk.text("Details & logs"));
+        panel.add(iconOnly);
         var manager = window.getContentManager();
         manager.addContent(manager.getFactory().createContent(panel, "Widgets", false));
     }
@@ -266,13 +270,13 @@ public class WindowWidgets implements ToolWindowFactory {
             var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
             var notifications = new java.util.concurrent.atomic.AtomicInteger();
             host.requestUpdate = notifications::incrementAndGet;
-            assert frame(host, -1).equals(List.of("Widgets", "▸ Root", "Item first", "Item second"));
+            assert frame(host, -1).equals(List.of("Widgets", "▸ Root", "Item first", "Item second", "Details & logs"));
             assert frame(host, 0).contains("  Child");
             assert frame(host, 1).contains("  ✓ Child");
             assert tree.getSelectionRows()[0] == 1;
             assert frame(host, 3).contains("✓ Item second");
             assert list.getSelectedIndex() == 1;
-            assert frame(host, 0).size() == 4;
+            assert frame(host, 0).size() == 5;
             list.setListData(new String[]{"replacement"});
             try {
                 frame(host, 1);
