@@ -27,6 +27,8 @@ Le test CheckStyle exige l’onglet **Scan**, les commandes du plugin et le cons
 
 Le JAR exact du build 51 accepte aussi l’instantané en lecture seule d’un fichier `BadStyle.java` dans le projet jetable. Le bouton **Check Current File** reste désactivé après l’attachement et le fichier témoin conserve son contenu. Le banc n’a lancé aucune analyse. Le chemin du plugin vérifie l’appartenance au contenu source via `ProjectFileIndex` et le type de fichier Java avant analyse.
 
+Le parcours VFS borné passe la fixture locale de visite et de filtrage des liens symboliques. Dans un prototype qui expose la racine du projet jetable à CheckStyle, **Check Project** dépasse `VirtualFileVisitor` et revient de l’état de scan avec « Checkstyle found no problems in the file(s) ». Le PSI du fichier sur disque reste absent avec ce prototype. Le scénario ne valide donc aucun diagnostic de source. Une seconde sonde ajoute un PSI texte pour le fichier Java local et atteint ensuite `ModuleUtil`. La racine source et le PSI de ces sondes restent expérimentaux. La prochaine vérification doit relier le fichier à un module du projet et exiger un diagnostic sur une violation volontaire.
+
 ```sh
 script/test-checkstyle-plugin-mac "$CHECKSTYLE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --verify-no-file-selection --detect-rules
 ```

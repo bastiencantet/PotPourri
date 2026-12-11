@@ -5,6 +5,8 @@ import com.intellij.openapi.vfs.VirtualFileListener;
 import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.openapi.vfs.impl.BulkVirtualFileListenerAdapter;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.vfs.VirtualFileVisitor;
+import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.testFramework.LightVirtualFile;
 import com.intellij.testFramework.LightVirtualFileBase;
 import java.io.IOException;
@@ -20,7 +22,78 @@ public class LightFileTest {
         checkChangeNotifications();
         checkMetadataOnlyFile();
         checkJarFiles();
+        checkTraversal();
         System.out.println("Light virtual file checks passed");
+    }
+
+    private static void checkTraversal() throws Exception {
+        var fixture = java.nio.file.Files.createTempDirectory("vfs-visitor-");
+        try {
+            var rootPath = java.nio.file.Files.createDirectory(fixture.resolve("project"));
+            var branchPath = java.nio.file.Files.createDirectory(rootPath.resolve("src"));
+            var otherPath = java.nio.file.Files.createDirectory(fixture.resolve("other"));
+            java.nio.file.Files.writeString(branchPath.resolve("Fixture.java"), "class Fixture {}");
+            java.nio.file.Files.writeString(rootPath.resolve("readme.txt"), "fixture");
+            java.nio.file.Files.writeString(otherPath.resolve("outside.txt"), "other project");
+            java.nio.file.Files.createSymbolicLink(rootPath.resolve("other"), otherPath);
+            var root = VirtualFileManager.getInstance().findFileByNioPath(rootPath);
+
+            var visited = new ArrayList<String>();
+            var finished = new ArrayList<String>();
+            var visitor = new VirtualFileVisitor<String>() {
+                @Override public boolean visitFile(VirtualFile file) {
+                    visited.add(file.getName());
+                    if (file == root) setValueForChildren("project");
+                    if (file.getName().equals("src")) setValueForChildren("source");
+                    if (file.getName().equals("Fixture.java")) check("source".equals(getCurrentValue()), "Nested value");
+                    if (file.getName().equals("readme.txt")) check("project".equals(getCurrentValue()), "Sibling value");
+                    return true;
+                }
+                @Override public void afterChildrenVisited(VirtualFile file) { finished.add(file.getName()); }
+            };
+            check(VfsUtilCore.visitChildrenRecursively(root, visitor) == VirtualFileVisitor.CONTINUE,
+                  "Traversal completes normally");
+            check(java.util.Set.copyOf(visited).equals(java.util.Set.of("project", "src", "Fixture.java", "readme.txt")),
+                  "Visit the local files and exclude symlinks");
+            check(finished.indexOf("Fixture.java") < finished.indexOf("src")
+                  && finished.get(finished.size() - 1).equals("project"), "Child callbacks precede their parent's callback");
+            check(visitor.getCurrentValue() == null, "Restore the visitor state");
+
+            visited.clear();
+            VfsUtilCore.visitChildrenRecursively(root, new VirtualFileVisitor<Void>(
+                    VirtualFileVisitor.SKIP_ROOT, VirtualFileVisitor.ONE_LEVEL_DEEP) {
+                @Override public boolean visitFile(VirtualFile file) {
+                    visited.add(file.getName());
+                    return true;
+                }
+            });
+            check(java.util.Set.copyOf(visited).equals(java.util.Set.of("src", "readme.txt")), "Depth and root options");
+
+            visited.clear();
+            VfsUtilCore.visitChildrenRecursively(root, new VirtualFileVisitor<Void>() {
+                @Override public boolean visitFile(VirtualFile file) {
+                    visited.add(file.getName());
+                    return !file.getName().equals("src");
+                }
+            });
+            check(java.util.Set.copyOf(visited).equals(java.util.Set.of("project", "src", "readme.txt")), "Prune a subtree");
+
+            try {
+                VfsUtilCore.visitChildrenRecursively(root, new VirtualFileVisitor<Void>() {
+                    @Override public Iterable<VirtualFile> getChildrenIterable(VirtualFile file) {
+                        return List.of(file);
+                    }
+                });
+                throw new AssertionError("Cyclic children must reach the traversal limit");
+            } catch (IllegalStateException expected) {
+                check(expected.getMessage().contains("exceeds"), "Traversal limit diagnostic");
+            }
+        } finally {
+            try (var paths = java.nio.file.Files.walk(fixture)) {
+                for (var path : paths.sorted(java.util.Comparator.reverseOrder()).toList())
+                    java.nio.file.Files.delete(path);
+            }
+        }
     }
 
     private static void checkMemoryFile() throws Exception {
