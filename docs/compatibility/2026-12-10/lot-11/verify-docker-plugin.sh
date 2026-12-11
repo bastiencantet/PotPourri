@@ -5,14 +5,16 @@ exec > >(tee -a /var/log/jzedi-docker-smoke.log /dev/ttyAMA0) 2>&1
 operation=
 compose=false
 compose_cli=false
+devcontainer=false
 case "${1:-}" in
     --compose-tree) compose=true ;;
     --compose-cli) compose=true; compose_cli=true ;;
+    --devcontainer-inspect) devcontainer=true ;;
     --allow-fixture-stop) operation=stop ;;
     --allow-fixture-start) operation=start ;;
     --allow-fixture-delete) operation=delete ;;
     "") ;;
-    *) echo "Expected --compose-tree, --compose-cli, --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
+    *) echo "Expected --compose-tree, --compose-cli, --devcontainer-inspect, --allow-fixture-start, --allow-fixture-stop, --allow-fixture-delete or no arguments" >&2; exit 2 ;;
 esac
 seed=/mnt/jzedi-seed
 runtime=/run/jzedi-docker
@@ -65,6 +67,18 @@ YAML
         --label "com.docker.compose.project.config_files=$compose_dir/compose.yaml"
     )
 fi
+if $devcontainer; then
+    devcontainer_dir="$runtime/devcontainer"
+    mkdir -p "$devcontainer_dir"
+    printf '%s\n' '{"image":"rancher/mirrored-library-busybox:1.37.0"}' > "$devcontainer_dir/.devcontainer.json"
+    labels+=(
+        --label com.intellij.devcontainer.id=fixture-devcontainer
+        --label com.intellij.devcontainer.presentable.name=fixture-app
+        --label com.intellij.devcontainer.json.path=/fixture-dev/.devcontainer.json
+        --env DEVCONTAINER_CONFIG_PATH=/fixture-dev/.devcontainer.json
+        --mount "type=bind,source=$devcontainer_dir,target=/fixture-dev,readonly"
+    )
+fi
 if $compose_cli; then
     echo 'a1f85584584d0c3c489f31f015c97eb543f1f0949fdc5ce3ded88c05a5188729  docker-compose' \
         | (cd "$seed" && sha256sum -c -)
@@ -97,6 +111,10 @@ else
 fi
 [[ $(docker inspect --format '{{.State.Running}}' "$container") == true ]]
 docker logs "$container" | grep -qx fixture-log-line
+if $devcontainer; then
+    docker exec "$container" /bin/cat /fixture-dev/.devcontainer.json         | grep -Fxq '{"image":"rancher/mirrored-library-busybox:1.37.0"}'
+    echo 'JZEDI DOCKER DEVCONTAINER_RUNNING_VERIFIED'
+fi
 proxy_args=("$runtime/docker.sock")
 if [[ -n "$operation" ]]; then
     identity=$(docker inspect --format '{{.Id}}' "$container")
