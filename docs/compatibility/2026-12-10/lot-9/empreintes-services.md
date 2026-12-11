@@ -199,3 +199,6 @@ La sonde `MeasuredWindowPool` et `close-cycle.py` acceptent les scénarios `--fi
 ### Libération du premier chargeur Jupyter
 
 Le tas ASCII du worker jetable contient quatre entrées de registre Swing qui référencent directement le premier chargeur. Le registre est stocké dans l’AppContext et sa clé appartient à `JEditorPane`. Le pont initialise maintenant les éditeurs Swing avec son propre chargeur avant d’ouvrir un plugin. Le rejeu source confirme zéro chargeur restant après chacun des dix cycles Jupyter et des dix cycles GraphQL. L’empreinte au dixième cycle est de 53,4 Mio pour Jupyter et 60,3 Mio pour GraphQL. L’attribution de la mémoire native résiduelle reste ouverte. [Relevé après correction](fermetures-registre-swing.csv)
+
+
+Le [rejeu sur le JAR empaqueté du build 51](fermetures-build51.csv) confirme zéro chargeur après chacune des vingt fermetures. Au dixième cycle, le worker GraphQL occupe 60,2 Mio et celui de Jupyter 53,9 Mio.

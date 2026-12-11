@@ -71,7 +71,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 70,27164,Maven,263.7307.200,1212309,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 71,9333,Makefile Language,263.7307.101,1207125,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 72,1065,CheckStyle-IDEA,26.21.0,1232325,declarations,1,Lot 14 · analyser un vrai fichier source jetable et vérifier les actions VCS,partiel,macOS ARM64 OpenJ9 25 dans un projet jetable hors ligne,lot-14/fenetres-hors-ligne.md
-73,6610,PHP,263.8311.111,1229345,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
+73,6610,PHP,263.8311.111,1229345,no-entry,0,Vérifier des actions PHP dans un projet jetable avec un fichier PHP,partiel,"macOS ARM64 OpenJ9 isolé, JAR build 51",lot-15/rejeu-statique.md#rejeu-statique-avec-le-pont-du-build-51
 74,20011,Vite,263.8311.214,1233873,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 75,7007,Live Edit,263.7307.101,1207115,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 76,15075,JPA Buddy,263.7307.112,1207368,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,

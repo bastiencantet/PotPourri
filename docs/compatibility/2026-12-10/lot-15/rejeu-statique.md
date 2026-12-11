@@ -93,3 +93,10 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 ## Rejeu statique avec le pont du build 51
 
 Le [relevé des 100 archives épinglées](rejeu-statique-build51.csv) vérifie à nouveau les 100 empreintes avec l’inventaire du pont PotPourri `6b520b9`. Le compteur de références de classes absentes passe de 57 437 à 50 320. Les trois mêmes archives gardent une lecture partielle. L’archive PHP épinglée, rang 73, expose désormais 56 actions et une fenêtre au lecteur. Le classement statique compte 58 archives avec déclarations et 18 sans entrée reconnue. Il ne valide aucun appel au runtime PHP.
+
+Le [rejeu ciblé de PHP](rejeu-fenetres-build51.csv) sur le JAR empaqueté rend `No window content`. Dans l’archive épinglée, `PhpControlFlowViewerToolWindowFactory.isApplicableAsync` exige le mode interne de PhpStorm. `createToolWindowContent` exige également un éditeur texte sélectionné avant d’ajouter un panneau. Le banc utilise un projet jetable sans éditeur PHP. Consigner ce prérequis produit pour la fenêtre interne et vérifier à part les actions et inspections PHP.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --window '73:PHP Control Flow Viewer'
+```

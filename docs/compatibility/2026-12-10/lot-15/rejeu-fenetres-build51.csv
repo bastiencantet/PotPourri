@@ -1,0 +1,2 @@
+rank,window,status,diagnostic
+73,PHP Control Flow Viewer,blocked,java.lang.IllegalStateException: No window content
