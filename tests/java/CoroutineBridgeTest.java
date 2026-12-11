@@ -106,6 +106,33 @@ public final class CoroutineBridgeTest {
                 throw new AssertionError(failure);
             }
         });
+        var extensionChanges = new java.util.concurrent.atomic.AtomicInteger();
+        var vfsChanges = new java.util.concurrent.atomic.AtomicInteger();
+        var file = new com.intellij.testFramework.LightVirtualFile("fixture", "old");
+        BuildersKt.runBlocking(context, (scope, continuation) -> {
+            var point = com.intellij.openapi.extensions.ExtensionPointName.create("fixture.scoped");
+            point.addChangeListener(scope, extensionChanges::incrementAndGet);
+            point.register(new Object());
+            com.intellij.openapi.vfs.VirtualFileManager.getInstance().addAsyncFileListener(scope, events -> {
+                assert events.size() == 1 && events.get(0).getFile() == file;
+                assert file.getContent().toString().equals("old");
+                return new com.intellij.openapi.vfs.AsyncFileListener.ChangeApplier() {
+                    @Override public void afterVfsChange() {
+                        assert file.getContent().toString().equals("new");
+                        vfsChanges.incrementAndGet();
+                    }
+                };
+            });
+            file.setContent(null, "new", true);
+            return kotlin.Unit.INSTANCE;
+        });
+        BuildersKt.runBlocking(context, (scope, continuation) -> {
+            com.intellij.openapi.extensions.ExtensionPointName.create("fixture.scoped").register(new Object());
+            file.setContent(null, "after", true);
+            return kotlin.Unit.INSTANCE;
+        });
+        assert extensionChanges.get() == 1 && vfsChanges.get() == 1;
+
         Application app = BuildersKt.runBlocking(context, (scope, continuation) -> ApplicationManager.getApplication());
         assert !app.isDisposed();
         ApplicationManager.release(loader);

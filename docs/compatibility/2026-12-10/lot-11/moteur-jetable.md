@@ -76,13 +76,13 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
 
 Le mode invité `--compose-cli` utilise le binaire Linux ARM64 de Docker Compose 2.31.0, vérifié par SHA-256 avant exécution. Le client démarre le projet de test à partir de l’image déjà chargée et sans réseau de conteneur. Une modification de l’environnement suivie d’un deuxième `up` recrée le conteneur. Le test exige deux identifiants distincts et vérifie la variable du nouveau conteneur.
 
-Le plugin Docker du build 41 affiche et inspecte ce conteneur via le relais en lecture seule, qui refuse la mutation témoin. Après le rejeu, la VM exécute `stop` et vérifie l’état arrêté, exécute `down`, vérifie l’absence du conteneur et s’éteint. Le cycle est piloté par le client Compose de la VM. L’action de déploiement depuis le plugin et le scénario Dev Container actif restent ouverts. [Docker Compose 2.31.0](https://github.com/docker/compose/releases/tag/v2.31.0)
+Le plugin Docker du build 41 affiche et inspecte ce conteneur via le relais en lecture seule, qui refuse la mutation témoin. Après le rejeu, la VM exécute `stop` et vérifie l’état arrêté, exécute `down`, vérifie l’absence du conteneur et s’éteint. Le cycle est piloté par le client Compose de la VM. L’action de déploiement depuis le plugin reste ouverte. [Docker Compose 2.31.0](https://github.com/docker/compose/releases/tag/v2.31.0)
 
 ## Inspection d’un Dev Container actif
 
 Le mode invité `--devcontainer-inspect` démarre un conteneur témoin sans réseau. Il monte en lecture seule un répertoire jetable qui contient son manifeste. Le script vérifie que le conteneur est actif et que le fichier est lisible à l’intérieur. Le plugin repère la variable `DEVCONTAINER_CONFIG_PATH` renvoyée par l’inspection.
 
-Le plugin intact affiche **fixture-app** sous **Dev Containers** sur la socket simulée, puis sur Docker Engine 27.5.1 dans la VM. L’action **Dashboard** affiche la variable d’environnement du témoin. Le plugin se déconnecte. Le relais refuse la mutation témoin, puis le client de la VM arrête et retire le conteneur et la VM s’éteint. Le JAR de développement du rejeu a pour SHA-256 `8e82422a9732baac306c8d89cede9855d0df4cc82ae16220e919915d0572bf44`. L’ouverture d’un projet distant et le déploiement d’un Dev Container depuis le plugin restent ouverts.
+Le plugin intact affiche **fixture-app** sous **Dev Containers** sur la socket simulée, puis sur Docker Engine 27.5.1 dans la VM. L’action **Dashboard** affiche la variable d’environnement du témoin. Le plugin se déconnecte. Le relais refuse la mutation témoin, puis le client de la VM arrête et retire le conteneur et la VM s’éteint. Le JAR exact extrait du build 43 passe les deux variantes. Son SHA-256 est `ea949f78190316f8ba3c6b16a222182f8b59db9937516af9bfce7f2e544083e4`. L’ouverture d’un projet distant et le déploiement d’un Dev Container depuis le plugin restent ouverts.
 
 ```sh
 script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"   --scenario devcontainer-inspect --disposable-guest-port "$PORT"

@@ -47,4 +47,11 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 
 ## Rejeux ciblés du 11 décembre
 
-Pull Requests dépasse le raccourci Swing, le glyphe Locate et le chargement de `Dispatchers.Main` avec le dispatcher vérifié de Kotlin. La fenêtre reste bloquée pendant l’initialisation sur `com.intellij.collaboration.async.CoroutineUtilKt`, et le rejeu hors réseau ne présente aucun contenu. Le carnet Translation affiche ses contrôles et reste partiel sur `ApplicationInfo`. GraphQL bloque sur `IndexNotReadyException`. Aucun compte ni service externe n’a participé au rejeu. [Dispatcher Swing de Kotlin](https://github.com/Kotlin/kotlinx.coroutines/tree/1.11.0/ui/kotlinx-coroutines-swing)
+Pull Requests dépasse le raccourci Swing, le glyphe Locate et le chargement de `Dispatchers.Main` avec le dispatcher vérifié de Kotlin. La fenêtre reste bloquée pendant l’initialisation sur `com.intellij.collaboration.async.CoroutineUtilKt`, et le rejeu hors réseau ne présente aucun contenu. Le carnet Translation affiche ses contrôles et reste partiel sur `ApplicationInfo`. Aucun compte ni service externe n’a participé au rejeu. [Dispatcher Swing de Kotlin](https://github.com/Kotlin/kotlinx.coroutines/tree/1.11.0/ui/kotlinx-coroutines-swing)
+
+
+GraphQL 263.8311.30 ouvre **Schemas and Project Structure** et **Query Result** dans le banc isolé. Le premier onglet affiche les commandes d’ajout de configuration et de redécouverte, avec l’état « Schema discovery has not completed ». Dans un projet jetable comportant une configuration et un schéma locaux, le clic **Restart Schema Discovery** invalide le compteur PSI du projet, puis un appel asynchrone échoue sur `com.intellij.ui.EditorNotifications`. La découverte d’un schéma et l’interrogation restent à vérifier.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --rank 79
+```

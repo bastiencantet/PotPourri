@@ -7,7 +7,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 6,13710,Chinese (Simplified) Language Pack / 中文语言包,232.322,575323,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 7,26104,"Junie, the AI coding agent by JetBrains",263.2144.30,1223531,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 8,6954,Kotlin,263.8311.190-IJ,1231879,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
-9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · déployer une application Compose et vérifier une ressource Dev Container dans le banc jetable,partiel,macOS ARM64 OpenJ9 25 avec socket simulée et VM Docker Linux 27.5.1,lot-11/filtres.md | lot-11/moteur-jetable.md
+9,7724,Docker,262.13037.25,1231788,declarations,1,Lot 11 · déclencher Compose depuis le plugin et ouvrir un projet Dev Container distant,partiel,macOS ARM64 OpenJ9 25 avec socket simulée et VM Docker Linux 27.5.1,lot-11/filtres.md | lot-11/moteur-jetable.md
 10,9525,.env files,263.8311.214,1233876,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 11,6351,Dart,512.0.0,1234456,declarations,1,Lot 13 · lancer une analyse SDK dans un projet Dart jetable puis vérifier les diagnostics et la navigation,partiel,macOS ARM64 OpenJ9 25 hors ligne,lot-14/fenetres-hors-ligne.md
 12,13115,GitHub,263.8311.30,1224622,declarations,1,Lot 15 · résoudre le module de collaboration JetBrains et rejouer Pull Requests hors réseau,bloqué,macOS ARM64 OpenJ9 25 avec dispatcher Swing épinglé hors réseau,lot-15/rejeu-statique.md#rejeux-ciblés-du-11-décembre
@@ -77,7 +77,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 76,15075,JPA Buddy,263.7307.112,1207368,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 77,21738,Apache Velocity,263.7307.101,1207124,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 78,13123,Terminal,253.33813.51,1118010,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
-79,8097,GraphQL,263.8311.30,1224718,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
+79,8097,GraphQL,263.8311.30,1224718,declarations,1,Lot 14 · raccorder la mise à jour des notifications d’éditeur et vérifier la découverte du schéma local,partiel,macOS ARM64 OpenJ9 25 avec projet jetable sans réseau,lot-15/rejeu-statique.md
 80,9164,Gherkin,263.7307.101,1207222,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 81,7179,MavenHelper,5.1.0-IJ2026.1,1048484,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 82,10081,JetBrains Academy,2026.10-2026.2-725,1205975,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,
