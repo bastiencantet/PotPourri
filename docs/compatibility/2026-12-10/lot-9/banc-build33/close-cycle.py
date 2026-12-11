@@ -1,6 +1,7 @@
 """Measure a pinned tool window across ten closes in the same confined JVM."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -17,7 +18,10 @@ for name in ('repository', 'archive', 'inventory', 'host', 'runtime', 'java_home
     parser.add_argument(name, type=Path)
 parser.add_argument('probe', type=Path, nargs='?')
 parser.add_argument('--fixture', choices=('checkstyle', 'graphql', 'jupyter-variables'), default='checkstyle')
+parser.add_argument('--native', action='store_true', help='Sample OpenJ9 after the first and last close')
 args = parser.parse_args()
+if args.native and args.probe is None:
+    parser.error('--native requires a loader probe')
 sys.path.insert(0, str(args.repository / 'script'))
 from plugin_window_fixture import command, read_window_rows, stage
 
@@ -45,7 +49,28 @@ def filter_index(rows, expected):
     return hits[0]
 
 
-def measure(worker, initial):
+def native_snapshot(pid, dump):
+    dump.unlink(missing_ok=True)
+    os.kill(pid, signal.SIGQUIT)
+    labels = {'JRE': 'jre_bytes', 'Classes': 'classes_bytes', 'Java Heap': 'java_heap_reserved_bytes',
+              'Threads': 'threads_bytes', 'JIT': 'jit_bytes', 'JIT Code Cache': 'jit_code_cache_reserved_bytes'}
+    deadline = time.monotonic() + 6
+    while time.monotonic() < deadline:
+        if dump.is_file():
+            raw = dump.read_text(errors='replace')
+            used = re.search(r'^1STHEAPINUSE[^:\n]*:\s+([0-9]+)', raw, re.M)
+            counters = {}
+            for label, key in labels.items():
+                counter = re.search(rf'(?:\+--|\s){label}: ([\d,]+) bytes', raw)
+                if counter:
+                    counters[key] = int(counter[1].replace(',', ''))
+            if used and len(counters) == len(labels):
+                return {'heap_used_bytes': int(used[1]), **counters}
+        time.sleep(0.1)
+    raise RuntimeError('No complete OpenJ9 diagnostics for the closed window')
+
+
+def measure(worker, initial, dump):
     for cycle in range(1, 11):
         key = struct.pack('>q', cycle)
         rows = read_window_rows(worker, key + initial[8:])
@@ -65,6 +90,8 @@ def measure(worker, initial):
             worker.stdin.write(key + struct.pack('>i', -7))
             worker.stdin.flush()
             result['loaders_after_gc'], result['last_retained_cycle'] = struct.unpack('>ii', worker.stdout.read(8))
+        if args.native and cycle in (1, 10):
+            result.update(native_snapshot(worker.pid, dump))
         print(json.dumps(result), flush=True)
     worker.stdin.close()
     if worker.wait(timeout=10) != 0:
@@ -85,13 +112,16 @@ with tempfile.TemporaryDirectory(prefix='pp-window-cycles-', dir='/private/tmp')
         shutil.copyfile(args.probe, instrument)
         base.insert(0, instrument)
     worker_command = command(directory, scratch, java, base)
+    dump = scratch / 'after-close.txt'
+    if args.native:
+        worker_command[4:4] = ['-Xdump:none', f'-Xdump:java:events=user,file={dump}']
     if args.probe:
         worker_command[-1] = 'potpourri.MeasuredWindowPool'
     with subprocess.Popen(worker_command, cwd=scratch, env=env,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
         try:
             signal.alarm(55)
-            measure(worker, initial)
+            measure(worker, initial, dump)
         finally:
             signal.alarm(0)
             if worker.poll() is None:

@@ -227,3 +227,10 @@ Le [relevé par processus](empreintes-services-build51.csv) conserve les 33 pali
 Les [temps jusqu’au point de contrôle](points-de-mesure-build51.csv) mesurent les étapes du banc depuis le lancement de chaque processus. Jzedi atteint le journal de démarrage et crée sa première base en 0,537 s en médiane (0,484 à 1,673 s). Les médianes de Docker et Kubernetes atteignent 4,377 s et 5,989 s, installation temporaire des copies comprise. Ces temps mesurent l’atteinte du point de contrôle du banc. La première interaction à l’écran, le lancement des JVM par l’IDE, le CPU au repos et l’espace disque restent à mesurer.
 
 Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=51`, le ZIP 51 et le JAR exact qu’il contient.
+
+
+### Compteurs après fermeture sur le build 51
+
+Un passage instrumenté par plugin relève les compteurs après collecte et l’empreinte physique aux fermetures 1 et 10. GraphQL passe de 56,3 à 61,2 Mio d’empreinte physique, avec 1,11 Mio de tas utilisé supplémentaire. Jupyter passe de 49,0 à 54,1 Mio, avec 1,87 Mio de tas utilisé supplémentaire. Les compteurs de classes diminuent légèrement sur les deux passages. La réservation du tas et le cache de code JIT restent stables. Les réservations OpenJ9 et l’empreinte physique suivent des méthodes distinctes. Ces compteurs étayent une hausse du tas utilisé et laissent une partie de la hausse physique à attribuer. [Compteurs des fermetures 1 et 10](native-fermetures-build51.csv)
+
+Ajouter `--native` à la commande de la sonde de fermeture avec OpenJ9 et le JAR empaqueté du build 51.
