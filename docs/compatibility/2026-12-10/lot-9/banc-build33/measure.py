@@ -53,6 +53,37 @@ def measure(label, pids, checkpoint_seconds):
                       'total_rss_mib': round(sum(x['rss_mib'] for x in points.values()), 2),
                       'sum_physical_mib': round(sum(x['physical_mib'] for x in points.values()), 2)}), flush=True)
 
+def cpu_times(processes):
+    raw = subprocess.check_output(['/bin/ps', '-o', 'pid=,time=', '-p', ','.join(map(str, processes.values()))],
+                                  text=True)
+    values = {}
+    for line in raw.splitlines():
+        pid, elapsed = line.split()
+        seconds = 0.0
+        for part in elapsed.split(':'):
+            seconds = seconds * 60 + float(part)
+        values[int(pid)] = seconds
+    if set(values) != set(processes.values()):
+        missing = [kind for kind, pid in processes.items() if pid not in values]
+        raise RuntimeError(f'Measured processes exited during the idle checkpoint: {missing}')
+    return values
+
+
+def measure_idle(run, stage, coordination, processes):
+    before = cpu_times(processes)
+    started = time.monotonic()
+    time.sleep(5)
+    after = cpu_times(processes)
+    seconds = time.monotonic() - started
+    cpu_percent = {kind: round((after[pid] - before[pid]) / seconds * 100, 2)
+                   for kind, pid in processes.items()}
+    if any(value < 0 for value in cpu_percent.values()):
+        raise RuntimeError('A process CPU counter went backwards')
+    disk_kib = int(subprocess.check_output(['/usr/bin/du', '-sk', coordination], text=True).split()[0])
+    print(json.dumps({'run': run, 'idle_stage': stage, 'sample_seconds': round(seconds, 3),
+                      'cpu_percent': cpu_percent, 'scratch_disk_kib': disk_kib}), flush=True)
+
+
 def measure_heap(run, coordination, processes):
     for kind in (kind for kind in processes if kind != "jzedi"):
         dump = Path((coordination / (kind + "-heap")).read_text())
@@ -115,6 +146,7 @@ for run in range(1, 4):
                 time.sleep(1)
                 pids['jzedi'] = ide.pid
                 measure(f'{run}/0', pids, ready)
+                measure_idle(run, 'ide', scratch, pids)
                 checkpoint_started = time.monotonic()
                 docker = subprocess.Popen([sys.executable, '-B', worker, 'docker', potpourri, scratch,
                     lab / 'data/7724-1231788.zip', inventory, host,
@@ -169,6 +201,7 @@ for run in range(1, 4):
                     measured.append(process)
                     pids[kind] = wait_for_pid(scratch, kind, process)
                     measure(f'{run}/{len(measured)}', pids, time.monotonic() - checkpoint_started)
+                measure_idle(run, f'{len(measured)}-plugins' if len(measured) != 10 else 'ten-plugins', scratch, pids)
                 measure_heap(run, scratch, pids)
                 (scratch / 'release').touch()
                 for process in measured:

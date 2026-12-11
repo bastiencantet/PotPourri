@@ -47,10 +47,13 @@ def pause_at_checkpoint(worker):
     remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
     try:
         (coordination / kind).write_text(str(worker.pid))
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         while not (coordination / 'release').exists():
-            if time.monotonic() > deadline or worker.poll() is not None:
-                raise RuntimeError(f'{kind} worker did not stay ready')
+            status = worker.poll()
+            if status is not None:
+                raise RuntimeError(f'{kind} worker exited at the checkpoint with status {status}')
+            if time.monotonic() > deadline:
+                raise RuntimeError(f'Timed out waiting to release the {kind} checkpoint')
             time.sleep(0.05)
     finally:
         signal.setitimer(signal.ITIMER_REAL, remaining, interval)

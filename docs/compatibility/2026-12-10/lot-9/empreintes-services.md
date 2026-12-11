@@ -238,4 +238,31 @@ Ajouter `--native` à la commande de la sonde de fermeture avec OpenJ9 et le JAR
 
 ## Fermetures sur le build 52
 
-Le [rejeu sur le pont empaqueté](fermetures-build52.csv) confirme zéro chargeur après les dix fermetures Jupyter. GraphQL retient un chargeur à la première collecte du quatrième cycle des deux séries initiales. Le chargeur est absent au cycle suivant. Dans la troisième série, le chargeur du troisième cycle disparaît après 350 ms et une deuxième collecte, sans rouvrir de fenêtre. Les trois séries GraphQL se terminent avec zéro chargeur. Le dernier relevé complet avec dix workers actifs décrit le build 51. Ajouter `--retry-retained` à la commande de la sonde pour reproduire le rejeu avec collecte rapprochée.
+Le [rejeu sur le pont empaqueté](fermetures-build52.csv) confirme zéro chargeur après les dix fermetures Jupyter. GraphQL retient un chargeur à la première collecte du quatrième cycle des deux séries initiales. Le chargeur est absent au cycle suivant. Dans la troisième série, le chargeur du troisième cycle disparaît après 350 ms et une deuxième collecte, sans rouvrir de fenêtre. Les trois séries GraphQL se terminent avec zéro chargeur. Ajouter `--retry-retained` à la commande de la sonde pour reproduire le rejeu avec collecte rapprochée.
+
+
+## Dix plugins chargés sur macOS ARM64 · build 52
+
+Trois passages utilisent le ZIP Jzedi `429667e007` et le JAR empaqueté de PotPourri `ac73ea2`. Les dix parcours et les limites sont ceux du build 51. Le banc conserve les workers pendant les mesures et attend ensuite que chaque scénario termine son parcours. Deux tentatives initiales ont expiré sur le délai de coordination du banc Docker. Le passage complet porte ce délai à trois minutes.
+
+| Plugins chargés | RSS total médian | Empreintes physiques additionnées, médiane | Min.–max. |
+|---:|---:|---:|---:|
+| 0 | 246,45 Mio | 175,0 Mio | 45,3–194,0 Mio |
+| 1 | 452,70 Mio | 294,3 Mio | 294,2–294,5 Mio |
+| 2 | 591,28 Mio | 384,4 Mio | 384,0–386,1 Mio |
+| 3 | 679,67 Mio | 426,6 Mio | 426,4–427,7 Mio |
+| 4 | 734,56 Mio | 479,7 Mio | 477,9–482,3 Mio |
+| 5 | 765,21 Mio | 534,0 Mio | 533,2–534,6 Mio |
+| 6 | 799,36 Mio | 572,2 Mio | 571,1–573,6 Mio |
+| 7 | 834,00 Mio | 609,1 Mio | 608,6–610,8 Mio |
+| 8 | 905,06 Mio | 668,5 Mio | 667,7–668,7 Mio |
+| 9 | 990,32 Mio | 725,8 Mio | 724,6–726,7 Mio |
+| 10 | 1040,30 Mio | 776,4 Mio | 776,2–776,9 Mio |
+
+Le [relevé par processus](empreintes-services-build52.csv) conserve les 33 paliers. Les [tas](heap-build52.csv) et [compteurs OpenJ9](native-build52.csv) couvrent chacun les 30 JVM. Le banc relève aussi les [temps jusqu’aux points de contrôle](points-de-mesure-build52.csv).
+
+Sur cinq secondes après l’ouverture des dix workers, le CPU cumulé de Jzedi et des workers atteint 2,38 % d’un cœur en médiane (2,18 à 2,58 %). Le dossier jetable du profil et des workers occupe 2,22 Gio en médiane, avec les copies isolées Java et des archives. Le ZIP et l’application extraite sont en dehors de ce dossier. Jzedi seul, mesuré au premier point de contrôle pendant le démarrage du projet, consomme entre 8,38 et 19,55 % d’un cœur. [Relevés du CPU et de l’espace du banc](repos-build52.csv)
+
+Pour ce banc macOS ARM64, utiliser 850 Mio d’empreintes physiques cumulées comme budget provisoire avec dix workers. Le maximum des trois passages du build 52 est de 776,9 Mio. L’ouverture des workers depuis l’interface et le temps jusqu’à une interaction utilisateur restent à mesurer.
+
+Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=52`, le ZIP 52 et son JAR exact.
