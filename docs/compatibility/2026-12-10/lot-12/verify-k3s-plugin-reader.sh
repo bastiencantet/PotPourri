@@ -4,12 +4,15 @@ set -euo pipefail
 exec > >(tee -a /var/log/jzedi-kube-smoke.log /dev/ttyAMA0) 2>&1
 publish_events=false
 delete_proof=''
+apply_proof=''
 if [[ "${1:-}" == "--publish-events" && $# == 1 ]]; then
     publish_events=true
 elif [[ "${1:-}" == "--delete-pod" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
     delete_proof=$2
+elif [[ "${1:-}" == "--apply-configmap" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
+    apply_proof=$2
 elif [[ $# != 0 ]]; then
-    echo "Expected --publish-events, --delete-pod with the fixture proof, or no arguments" >&2
+    echo "Expected --publish-events, --delete-pod or --apply-configmap with the fixture proof, or no arguments" >&2
     exit 2
 fi
 seed=/mnt/jzedi-seed
@@ -57,6 +60,10 @@ kube create namespace "$namespace"
 if [[ -n "$delete_proof" ]]; then
     kube annotate namespace "$namespace" "potpourri.local/delete-proof=$delete_proof"
 fi
+if [[ -n "$apply_proof" ]]; then
+    kube annotate namespace "$namespace" "potpourri.local/apply-proof=$apply_proof"
+    kube -n "$namespace" create configmap fixture-config --from-literal=value=fixture-initial
+fi
 kube -n "$namespace" create serviceaccount services-fixture
 kube -n "$namespace" create serviceaccount fixture-reader
 resources=namespaces,pods,pods/log
@@ -94,6 +101,19 @@ if [[ -n "$delete_proof" ]]; then
         echo 'Fixture account unexpectedly has permissions beyond its one pod'
         exit 1
     fi
+fi
+if [[ -n "$apply_proof" ]]; then
+    kube -n "$namespace" create role fixture-configmap-patch --verb=get,patch         --resource=configmaps --resource-name=fixture-config
+    kube -n "$namespace" create rolebinding fixture-configmap-patch --role=fixture-configmap-patch         --serviceaccount="$namespace:fixture-reader"
+    read_kube auth can-i patch configmap/fixture-config --namespace "$namespace" --quiet
+    if read_kube auth can-i patch configmap/other-config --namespace "$namespace" --quiet ||
+       read_kube auth can-i patch configmap/fixture-config --namespace default --quiet ||
+       read_kube auth can-i create configmaps --namespace "$namespace" --quiet ||
+       read_kube auth can-i delete configmap/fixture-config --namespace "$namespace" --quiet; then
+        echo 'Fixture account unexpectedly has permissions beyond its one ConfigMap'
+        exit 1
+    fi
+    echo 'JZEDI K3S ONE_CONFIGMAP_PATCH_ONLY'
 fi
 echo 'JZEDI K3S READ_AND_DENIAL_VERIFIED'
 read_kube proxy --address=0.0.0.0 --port=18081 --accept-hosts='^127[.]0[.]0[.]1(:[0-9]+)?$' &
@@ -152,7 +172,20 @@ if [[ -n "$delete_proof" ]]; then
     sleep 12
 else
     echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
-    if $publish_events; then
+    if [[ -n "$apply_proof" ]]; then
+        for attempt in $(seq 1 95); do
+            value=$(kube -n "$namespace" get configmap fixture-config -o jsonpath='{.data.value}')
+            if [[ "$value" == fixture-revised ]]; then break; fi
+            if [[ "$attempt" == 95 ]]; then
+                kube delete namespace "$namespace" --wait=true --timeout=60s
+                echo 'The expected ConfigMap revision never reached the disposable guest'
+                exit 1
+            fi
+            sleep 1
+        done
+        echo 'JZEDI K3S CONFIGMAP_REVISED'
+        sleep 12
+    elif $publish_events; then
         sleep 22
         event fixture-event-later "a later fixture event without manual refresh"
         read_kube -n "$namespace" get events fixture-event-later -o jsonpath='{.message}' | grep -Fxq 'a later fixture event without manual refresh'
