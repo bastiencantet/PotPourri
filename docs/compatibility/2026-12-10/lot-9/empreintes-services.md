@@ -136,3 +136,24 @@ Le banc ajoute Flutter Inspector après les six autres extensions. Le septième 
 Les [empreintes par processus](empreintes-services-build39.csv) conservent 24 points, le [tas OpenJ9](heap-build39.csv) et les [compteurs du runtime](native-build39.csv) en conservent 21 chacun. Le banc pilote encore les sept JVM. La mesure de dix plugins et des JVM gérées par l’interface de Jzedi reste ouverte.
 
 Pour reproduire le relevé, préfixer la commande de mesure par `POTPOURRI_PERF_BUILD=39 POTPOURRI_PERF_DART_ARCHIVE="$DART_ZIP" POTPOURRI_PERF_FLUTTER_ARCHIVE="$FLUTTER_ZIP"` et fournir l’exécutable correspondant ainsi que le JAR du build 39.
+
+
+## Huit plugins actifs sur macOS ARM64 · build 45
+
+Trois démarrages du ZIP build 45 signés localement utilisent le JAR exact extrait du paquet, le banc OpenJ9 et des profils jetables. Le huitième plugin, Translation, atteint le tableau du carnet et exécute **Refresh** avant le point de mesure. Le banc observe aussi Docker, Kubernetes, Key Promoter X, PlantUML, CheckStyle, Dart et Flutter Inspector. Les workers tiers sont confinés et pilotés séparément par le banc.
+
+| Plugins actifs | RSS total médian | Empreintes physiques additionnées, médiane | Min.–max. |
+|---:|---:|---:|---:|
+| 0 | 284,48 Mio | 172,9 Mio | 44,8–173,3 Mio |
+| 1 | 452,72 Mio | 273,9 Mio | 273,6–275,9 Mio |
+| 2 | 584,80 Mio | 362,9 Mio | 362,4–363,0 Mio |
+| 3 | 639,10 Mio | 405,4 Mio | 404,4–406,8 Mio |
+| 4 | 689,58 Mio | 456,3 Mio | 455,2–456,6 Mio |
+| 5 | 769,37 Mio | 511,4 Mio | 510,9–512,1 Mio |
+| 6 | 796,43 Mio | 549,7 Mio | 548,6–550,5 Mio |
+| 7 | 840,14 Mio | 587,3 Mio | 585,2–587,6 Mio |
+| 8 | 895,04 Mio | 645,7 Mio | 645,0–646,4 Mio |
+
+Le [relevé par processus](empreintes-services-build45.csv) conserve les 27 paliers. Le [relevé du tas](heap-build45.csv) et les [compteurs OpenJ9](native-build45.csv) donnent chacun 24 échantillons. Le palier zéro varie pendant le démarrage de l’IDE. Les huit workers terminent leur scénario après les relevés. Deux plugins hétérogènes supplémentaires et la mesure des JVM ouvertes depuis l’interface de Jzedi restent à vérifier.
+
+Ajouter `POTPOURRI_PERF_TRANSLATION_ARCHIVE="$TRANSLATION_ZIP"`, `POTPOURRI_PERF_TRANSLATION_RUNTIME="$RUNTIME_WITH_JSVG"` et `POTPOURRI_PERF_TRANSLATION_DRIVER="$SQLITE_JDBC_JAR"` à la commande du build 39 pour reproduire le huitième scénario avec le build 45.
