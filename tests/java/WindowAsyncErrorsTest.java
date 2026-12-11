@@ -16,9 +16,18 @@ import kotlinx.coroutines.*;
 
 public final class WindowAsyncErrorsTest implements ToolWindowFactory {
     private static final List<ClassLoader> loaders = new ArrayList<>();
+    private static final List<ClassLoader> disposedLoaders = new ArrayList<>();
+
+    public static final class UiService implements com.intellij.openapi.Disposable {
+        @Override public void dispose() {
+            assert javax.swing.SwingUtilities.isEventDispatchThread();
+            disposedLoaders.add(Thread.currentThread().getContextClassLoader());
+        }
+    }
 
     @Override public void createToolWindowContent(Project project, ToolWindow window) {
         loaders.add(Thread.currentThread().getContextClassLoader());
+        com.intellij.openapi.application.ApplicationManager.getApplication().getService(UiService.class);
         var manager = window.getContentManager();
         manager.addContent(manager.getFactory().createContent(new JButton("Refresh"), "Test", false));
     }
@@ -107,6 +116,7 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(original);
         }
-        System.out.println("Asynchronous window error checks passed");
+        assert disposedLoaders.size() == 3 && disposedLoaders.containsAll(loaders);
+        System.out.println("Asynchronous window error and EDT disposal checks passed");
     }
 }
