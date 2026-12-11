@@ -66,6 +66,12 @@ fn services_expand_select_and_refresh() -> Result<()> {
         })
     )));
     session.service_action(2, true)?;
+    assert!(
+        session.controls.iter().any(|control| matches!(control,
+        Control::Button { label, enabled: true, .. } if label == "Inventory action for Test")),
+        "{:?}",
+        session.controls
+    );
     let selected = Control::Label("Selected local".into());
     assert!(
         session.controls.contains(&selected),

@@ -6,6 +6,7 @@ publish_events=false
 delete_proof=''
 apply_proof=''
 allow_fixture_creation=false
+allow_fixture_deletion=false
 if [[ "${1:-}" == "--publish-events" && $# == 1 ]]; then
     publish_events=true
 elif [[ "${1:-}" == "--delete-pod" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
@@ -15,8 +16,12 @@ elif [[ "${1:-}" == "--apply-configmap" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$
 elif [[ "${1:-}" == "--create-configmap" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
     apply_proof=$2
     allow_fixture_creation=true
+elif [[ "${1:-}" == "--configmap-lifecycle" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
+    apply_proof=$2
+    allow_fixture_creation=true
+    allow_fixture_deletion=true
 elif [[ $# != 0 ]]; then
-    echo "Expected --publish-events, --delete-pod, --apply-configmap or --create-configmap with the fixture proof, or no arguments" >&2
+    echo "Expected --publish-events, --delete-pod, --apply-configmap, --create-configmap or --configmap-lifecycle with the fixture proof, or no arguments" >&2
     exit 2
 fi
 seed=/mnt/jzedi-seed
@@ -66,6 +71,9 @@ if [[ -n "$delete_proof" ]]; then
 fi
 if [[ -n "$apply_proof" ]]; then
     kube annotate namespace "$namespace" "potpourri.local/apply-proof=$apply_proof"
+    if $allow_fixture_deletion; then
+        kube annotate namespace "$namespace" 'potpourri.local/configmap-lifecycle=true'
+    fi
     if ! $allow_fixture_creation; then
         kube -n "$namespace" create configmap fixture-config --from-literal=value=fixture-initial
     fi
@@ -113,9 +121,27 @@ if [[ -n "$apply_proof" ]]; then
     kube -n "$namespace" create rolebinding fixture-configmap-patch --role=fixture-configmap-patch         --serviceaccount="$namespace:fixture-reader"
     read_kube auth can-i patch configmap/fixture-config --namespace "$namespace" --quiet
     if read_kube auth can-i patch configmap/other-config --namespace "$namespace" --quiet ||
-       read_kube auth can-i patch configmap/fixture-config --namespace default --quiet ||
-       read_kube auth can-i delete configmap/fixture-config --namespace "$namespace" --quiet; then
+       read_kube auth can-i patch configmap/fixture-config --namespace default --quiet; then
         echo 'Fixture account unexpectedly has permissions beyond its one ConfigMap'
+        exit 1
+    fi
+    if $allow_fixture_deletion; then
+        kube -n "$namespace" create role fixture-configmap-delete --verb=delete --resource=configmaps --resource-name=fixture-config
+        kube -n "$namespace" create rolebinding fixture-configmap-delete --role=fixture-configmap-delete \
+            --serviceaccount="$namespace:fixture-reader"
+        kube -n "$namespace" create role fixture-configmap-list --verb=list,watch --resource=configmaps
+        kube -n "$namespace" create rolebinding fixture-configmap-list --role=fixture-configmap-list \
+            --serviceaccount="$namespace:fixture-reader"
+        read_kube auth can-i delete configmap/fixture-config --namespace "$namespace" --quiet
+        if read_kube auth can-i delete configmap/other-config --namespace "$namespace" --quiet ||
+           read_kube auth can-i delete configmap/fixture-config --namespace default --quiet ||
+           read_kube auth can-i deletecollection configmaps --namespace "$namespace" --quiet; then
+            echo 'Fixture account unexpectedly can delete other resources'
+            exit 1
+        fi
+        echo 'JZEDI K3S ONE_CONFIGMAP_DELETE_ONLY'
+    elif read_kube auth can-i delete configmap/fixture-config --namespace "$namespace" --quiet; then
+        echo 'Fixture account unexpectedly can delete the ConfigMap'
         exit 1
     fi
     if $allow_fixture_creation; then
@@ -247,6 +273,18 @@ else
             sleep 1
         done
         echo 'JZEDI K3S CONFIGMAP_REVISED'
+        if $allow_fixture_deletion; then
+            kube annotate namespace "$namespace" 'potpourri.local/configmap-revised=true'
+            for attempt in $(seq 1 50); do
+                if [[ -z $(kube -n "$namespace" get configmap fixture-config --ignore-not-found -o name) ]]; then break; fi
+                if [[ "$attempt" == 50 ]]; then
+                    echo 'The expected ConfigMap deletion never reached the disposable guest'
+                    exit 1
+                fi
+                sleep 1
+            done
+            echo 'JZEDI K3S CONFIGMAP_DELETED'
+        fi
         sleep 12
     elif $publish_events; then
         sleep 22

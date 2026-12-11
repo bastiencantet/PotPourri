@@ -168,6 +168,22 @@ int main(int argc, char **argv) {
                 && !strstr(argv[7], "/../") && strncmp(argv[7]+strlen(cwd), "/project/", 9)
                 && strstr(argv[7]+strlen(cwd), "fixture-configmap") && strstr(argv[7]+strlen(cwd), ".yaml"))
             return apply_configmap(argv[7]);
+        if (!backup && argc == 9 && !strcmp(argv[5], "delete") && !strcmp(argv[6], "configmap") &&
+            !strcmp(argv[7], "fixture-config") && !strcmp(argv[8], "--namespace=fixture-space")) {
+            if (record("delete configmap fixture-config --namespace=fixture-space\n")) return 3;
+            if (access("allow-configmap-delete", F_OK) != 0 || access("configmap-deleted", F_OK) == 0) {
+                record("premature delete\n");
+                return 2;
+            }
+            FILE *request = fopen("configmap-delete-request", "w");
+            if (!request || fclose(request)) return 3;
+            for (int attempt = 0; access("configmap-deleted", F_OK) != 0; attempt++) {
+                if (attempt == 100 || access("configmap-delete-failed", F_OK) == 0) return 4;
+                usleep(100000);
+            }
+            puts("configmap \"fixture-config\" deleted");
+            return 0;
+        }
         if (!backup && argc == 9 && !strcmp(argv[5], "delete") && !strcmp(argv[6], "pod") &&
             !strcmp(argv[7], "fixture-worker") && !strcmp(argv[8], "--namespace=fixture-space")) {
             if (record("delete pod fixture-worker --namespace=fixture-space\n")) return 3;
@@ -744,6 +760,59 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                 raise RuntimeError("The plugin changed the approved local manifest")
             print(f"The Apply action transmitted approved ConfigMap fixture revision {sequence}", flush=True)
 
+        if (scratch / "live-configmap-lifecycle").exists():
+            close = next(index for kind, index, _, label in controls
+                         if kind == 5 and label == "Close attached editor")
+            controls = rows(send(worker, close))
+            context = next((index for kind, index, depth, label in controls
+                            if kind == 13 and depth == 1 and f"[{NAMESPACE}]" in label), None)
+            if context is not None and not any(kind == 13 and depth == 2 for kind, _, depth, _ in controls):
+                controls = rows(send(worker, context))
+
+            def branch(current, name):
+                return next((index for kind, index, _, label in current if kind == 13 and label == name), None)
+
+            for label in ("Configuration", "Config Map"):
+                controls = await_rows(worker, controls, f"the {label} branch",
+                                      lambda current: branch(current, label) is not None)
+                controls = rows(send(worker, branch(controls, label)))
+            controls = await_rows(worker, controls, "the fixture ConfigMap in Services",
+                                  lambda current: branch(current, CONFIG_MAP) is not None)
+            controls = rows(send(worker, branch(controls, CONFIG_MAP) + 512))
+
+            def open_delete(current):
+                def action(choices):
+                    return next((index for kind, index, _, label in choices
+                                 if kind == 5 and label == "Delete Resource"), None)
+
+                current = await_rows(worker, current, "the enabled ConfigMap deletion action",
+                                     lambda choices: action(choices) is not None)
+                dialog = rows(send(worker, action(current)))
+                if not any(kind == 1 and CONFIG_MAP in label and NAMESPACE in label
+                           for kind, _, _, label in dialog):
+                    raise RuntimeError(f"The deletion confirmation does not name the ConfigMap and namespace: {dialog}")
+                return dialog
+
+            controls = open_delete(controls)
+            cancel = next(index for kind, index, _, label in controls if kind == 5 and label == "Cancel")
+            controls = rows(send(worker, cancel))
+            if (branch(controls, CONFIG_MAP) is None or (scratch / "configmap-delete-request").exists()
+                    or any(line.startswith("delete ") for line in (scratch / "calls").read_text().splitlines())):
+                raise RuntimeError("Cancel unexpectedly deleted the fixture ConfigMap")
+            controls = open_delete(controls)
+            confirm = next(index for kind, index, _, label in controls if kind == 5 and label == "Delete")
+            (scratch / "allow-configmap-delete").touch()
+            controls = rows(send(worker, confirm))
+            controls = await_rows(worker, controls, "the removed ConfigMap and deletion notification",
+                                  lambda current: (scratch / "configmap-deleted").exists()
+                                  and branch(current, CONFIG_MAP) is None
+                                  and any(kind == 1 and f'configmap "{CONFIG_MAP}" deleted' in label
+                                          for kind, _, _, label in current), timeout=15)
+            calls = (scratch / "calls").read_text().splitlines()
+            if calls.count(f"delete configmap {CONFIG_MAP} --namespace={NAMESPACE}") != 1:
+                raise RuntimeError(f"Unexpected deletion calls: {calls}")
+            print("Cancel issued no delete. Confirmation removed the same ConfigMap and displayed the result.", flush=True)
+
     if scenario == "two-contexts":
         def context_row(current, name, namespace):
             return next(index for kind, index, depth, label in current
@@ -1105,8 +1174,9 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
         finally:
             connection.close()
 
-    namespace = request("GET", f"/api/v1/namespaces/{NAMESPACE}")
-    if namespace["metadata"].get("annotations", {}).get("potpourri.local/apply-proof") != args.guest_apply_proof:
+    namespace_path = f"/api/v1/namespaces/{NAMESPACE}"
+    annotations = request("GET", namespace_path)["metadata"].get("annotations", {})
+    if annotations.get("potpourri.local/apply-proof") != args.guest_apply_proof:
         raise RuntimeError("The ConfigMap guest proof does not match the disposable namespace")
     collection = f"/api/v1/namespaces/{NAMESPACE}/configmaps"
     if args.create_guest_configmap:
@@ -1131,6 +1201,14 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
                         {"Content-Type": "application/merge-patch+json"}, status=403)
     if forbidden.get("reason") != "Forbidden":
         raise RuntimeError("The role did not refuse a patch of a different resource")
+    lifecycle = args.delete_guest_configmap
+    if lifecycle:
+        if annotations.get("potpourri.local/configmap-lifecycle") != "true":
+            raise RuntimeError("The disposable guest did not enable the ConfigMap lifecycle")
+        refused = request("DELETE", collection + "/other-config?dryRun=All", status=403)
+        if refused.get("reason") != "Forbidden":
+            raise RuntimeError("The role did not refuse deletion of a different resource")
+        (scratch / "live-configmap-lifecycle").touch()
     (scratch / "live-configmap-apply").touch()
     request_file = scratch / "configmap-apply-request"
     stopped = threading.Event()
@@ -1180,6 +1258,34 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
                 errors.append(failure)
                 (scratch / "configmap-apply-failed").touch()
                 return
+
+        if lifecycle:
+            request_delete = scratch / "configmap-delete-request"
+            while not stopped.is_set() and not request_delete.exists():
+                stopped.wait(0.05)
+            if stopped.is_set():
+                return
+            try:
+                if not (scratch / "allow-configmap-delete").exists():
+                    raise RuntimeError("The deletion intent was not approved")
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    current = request("GET", namespace_path)["metadata"].get("annotations", {})
+                    if current.get("potpourri.local/configmap-revised") == "true":
+                        break
+                    if stopped.wait(0.1):
+                        return
+                else:
+                    raise RuntimeError("K3s did not observe the revised ConfigMap before deletion")
+                options = json.dumps({"apiVersion": "v1", "kind": "DeleteOptions",
+                                      "preconditions": {"uid": identity, "resourceVersion": version}})
+                request("DELETE", endpoint, options, {"Content-Type": "application/json"})
+                if request("GET", endpoint, status=404).get("reason") != "NotFound":
+                    raise RuntimeError("The approved ConfigMap was not removed")
+                (scratch / "configmap-deleted").touch()
+            except Exception as failure:
+                errors.append(failure)
+                (scratch / "configmap-delete-failed").touch()
 
     watcher = threading.Thread(target=observe, daemon=True)
     watcher.start()
@@ -1233,6 +1339,8 @@ def run(args, directory):
         raise ValueError("The guest apply proof is only valid for a live fixture ConfigMap scenario")
     if getattr(args, "create_guest_configmap", False) and apply_proof is None:
         raise ValueError("Creating the disposable ConfigMap requires the fixture proof")
+    if getattr(args, "delete_guest_configmap", False) and not args.create_guest_configmap:
+        raise ValueError("Deleting the disposable ConfigMap requires the full fixture lifecycle")
     if args.disposable_guest_port is not None:
         if args.scenario not in ("pod-compare", "configmap-apply", "pod-logs", "events-reopen", "events-live-table", "pod-delete"):
             raise ValueError("This scenario requires a simulated API")
@@ -1363,8 +1471,12 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     calls = (scratch / "calls").read_text().splitlines()
     expected_calls = {"config view --raw"}
     allowed_calls = set()
+    delete_call = None
     if args.scenario == "pod-delete":
         delete_call = f"delete pod {POD} --namespace={NAMESPACE}"
+    elif getattr(args, "delete_guest_configmap", False):
+        delete_call = f"delete configmap {CONFIG_MAP} --namespace={NAMESPACE}"
+    if delete_call is not None:
         if calls.count(delete_call) != 1 or "premature delete" in calls:
             raise RuntimeError(f"Expected exactly one confirmed delete command: {calls}")
         expected_calls.add(delete_call)
@@ -1406,6 +1518,8 @@ if __name__ == "__main__":
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --apply-configmap")
     parser.add_argument("--create-guest-configmap", action="store_true",
                         help="Require absence before Apply and the guest admission policy for fixture creation")
+    parser.add_argument("--delete-guest-configmap", action="store_true",
+                        help="Confirm deletion of the created fixture against a --configmap-lifecycle guest")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
