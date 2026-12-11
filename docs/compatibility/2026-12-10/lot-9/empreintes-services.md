@@ -268,3 +268,8 @@ Pour ce banc macOS ARM64, utiliser 850 Mio d’empreintes physiques cumulées co
 Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=52`, le ZIP 52 et son JAR exact.
 
 Une mesure complémentaire du ZIP 52 démarre un profil neuf hors ligne et attend dix secondes après la création de la première base. Sur les 5,304 secondes suivantes, Jzedi consomme 1,51 % d’un cœur et les sondages de ses descendants à intervalles de 250 ms ne trouvent aucun exécutable enfant. Le dossier du profil occupe 632 Kio. Aucun plugin n’est ouvert pendant cet essai.
+
+
+## Fermetures sur le build 53
+
+Le [rejeu sur le JAR empaqueté](fermetures-build53.csv) observe zéro chargeur à la première collecte pour les vingt fermetures GraphQL et Jupyter. Au dixième cycle, les empreintes respectifs atteignent 59,9 et 53,6 Mio.

@@ -105,3 +105,8 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 ## Enrichissement du pont empaqueté au build 52
 
 La comparaison des JAR extraits des builds 51 et 52 trouve quatre classes de `VirtualFileVisitor` qui figuraient dans les diagnostics statiques de la campagne épinglée. Elles représentent 75 références dans 25 archives. Cette comparaison rapproche les classes nouvellement présentes du relevé existant par symbole et rang. Pour CheckStyle, le rejeu isolé avec une racine factice confirme aussi que le parcours dépasse cette interface. [Classes désormais présentes](classes-pont-build52.csv)
+
+
+## Rejeu des fenêtres sur le build 53
+
+Le [relevé du JAR empaqueté](rejeu-fenetres-build53.csv) reprend 23 fenêtres historiques. Huit affichent des contrôles sans diagnostic, deux ont un diagnostic de démarrage et treize restent bloquées. Flutter Widget Preview sans Dart épinglé signale désormais une classe `DartSdk` manquante. Avec Dart épinglé, cinq fenêtres s’affichent et Widget Preview garde un écran sans contrôle exploitable. Les trois rejeux ciblés ouvrent les écrans Material Theme et Jupyter attendus et reproduisent la fenêtre PHP vide. Le banc classe les écrans d’attente par ce qu’ils affichent, et les parcours complets restent à vérifier.
