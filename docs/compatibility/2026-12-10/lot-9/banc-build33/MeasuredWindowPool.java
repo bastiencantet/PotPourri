@@ -32,11 +32,20 @@ public final class MeasuredWindowPool {
                     return;
                 }
                 int event = input.readInt();
-                if (event == -6) {
+                if (event == -7) {
                     // Drain Swing events before measuring closed window loaders.
                     javax.swing.SwingUtilities.invokeAndWait(() -> {});
                     System.gc();
-                    output.writeInt((int) seen.stream().filter(reference -> reference.get() != null).count());
+                    int retained = 0;
+                    int lastRetained = 0;
+                    for (int index = 0; index < seen.size(); index++) {
+                        if (seen.get(index).get() != null) {
+                            retained++;
+                            lastRetained = index + 1;
+                        }
+                    }
+                    output.writeInt(retained);
+                    output.writeInt(lastRetained);
                 } else {
                     byte[] frame = pool.handle(input, key, event);
                     if (event == -1) seen.add(new WeakReference<>(loader(pool, key)));

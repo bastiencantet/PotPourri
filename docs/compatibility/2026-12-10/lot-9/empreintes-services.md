@@ -180,3 +180,17 @@ Trois passages utilisent le ZIP Jzedi `775966c553` et le pont exact PotPourri `4
 Le [relevé par processus](empreintes-services-build49.csv) conserve les 33 paliers. Le [relevé du tas](heap-build49.csv) et les [compteurs OpenJ9](native-build49.csv) donnent chacun 30 échantillons. Le banc place les copies des workers sous un répertoire temporaire commun pour le retirer après un arrêt forcé. La mesure des JVM lancées par l’interface et la répétition des fermetures avec plusieurs plugins restent ouvertes.
 
 Ajouter `POTPOURRI_PERF_GRAPHQL_ARCHIVE="$GRAPHQL_ZIP"`, `POTPOURRI_PERF_JUPYTER_ARCHIVE="$JUPYTER_ZIP"` et `POTPOURRI_PERF_WINDOW_RUNTIME="$RUNTIME_WITH_SWING"` aux variables du build 45. Utiliser `POTPOURRI_PERF_BUILD=49` et le ZIP 49 avec son pont exact.
+
+
+## Fermetures de GraphQL et Jupyter · build 50
+
+La sonde utilise le JAR exact du build 50 et des références faibles aux chargeurs. Chaque série ouvre et ferme dix fenêtres dans une JVM jetable. Le banc exige le panneau GraphQL ou le libellé d’attente Jupyter avant chaque fermeture. [Relevé des fermetures](fermetures-build50.csv)
+
+| Plugin | Empreinte après la première fermeture | Après la dixième | Chargeurs encore référencés après la collecte du dixième passage |
+|---|---:|---:|---:|
+| GraphQL | 55,7 Mio | 60,0 Mio | 0 |
+| Jupyter Variables | 49,7 Mio | 53,7 Mio | 1 |
+
+Le premier chargeur Jupyter reste référencé sur chacun des dix passages. Les neuf suivants sont collectés. Une seconde exécution de chaque série reproduit les nombres de chargeurs. L’attribution des octets résiduels et la référence exacte du premier chargeur Jupyter restent à vérifier.
+
+La sonde `MeasuredWindowPool` et `close-cycle.py` acceptent les scénarios `--fixture graphql` et `--fixture jupyter-variables`. Fournir les archives épinglées, le runtime de leurs rejeux et le JAR exact du build 50.
