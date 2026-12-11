@@ -202,3 +202,28 @@ Le tas ASCII du worker jetable contient quatre entrées de registre Swing qui r�
 
 
 Le [rejeu sur le JAR empaqueté du build 51](fermetures-build51.csv) confirme zéro chargeur après chacune des vingt fermetures. Au dixième cycle, le worker GraphQL occupe 60,2 Mio et celui de Jupyter 53,9 Mio.
+
+
+## Dix plugins chargés sur macOS ARM64 · build 51
+
+Trois passages utilisent le ZIP Jzedi `40d750eced` et le JAR empaqueté de PotPourri `6b520b9`. Ils reprennent les dix parcours indépendants du build 49. GraphQL choisit un sous-dossier puis annule, Jupyter Variables n’a pas de kernel et Flutter Inspector n’a pas d’application connectée.
+
+| Plugins chargés | RSS total médian | Empreintes physiques additionnées, médiane | Min.–max. |
+|---:|---:|---:|---:|
+| 0 | 257,33 Mio | 174,3 Mio | 31,0–194,1 Mio |
+| 1 | 453,24 Mio | 295,0 Mio | 289,0–295,6 Mio |
+| 2 | 592,80 Mio | 384,6 Mio | 384,4–387,8 Mio |
+| 3 | 653,11 Mio | 427,4 Mio | 426,7–428,3 Mio |
+| 4 | 743,78 Mio | 479,0 Mio | 477,2–479,6 Mio |
+| 5 | 769,41 Mio | 533,8 Mio | 532,8–534,5 Mio |
+| 6 | 818,22 Mio | 571,7 Mio | 570,6–572,6 Mio |
+| 7 | 843,19 Mio | 609,8 Mio | 608,6–610,2 Mio |
+| 8 | 904,11 Mio | 669,2 Mio | 667,3–669,7 Mio |
+| 9 | 994,48 Mio | 726,6 Mio | 724,7–727,6 Mio |
+| 10 | 1028,80 Mio | 777,9 Mio | 775,7–778,3 Mio |
+
+Le [relevé par processus](empreintes-services-build51.csv) conserve les 33 paliers. Les [tas](heap-build51.csv) et [compteurs OpenJ9](native-build51.csv) couvrent chacun les 30 JVM. L’empreinte physique cumulée reste entre 775,7 et 778,3 Mio avec l’IDE et les dix workers. La mesure du RSS varie avec la résidence des pages.
+
+Les [temps jusqu’au point de contrôle](points-de-mesure-build51.csv) mesurent les étapes du banc depuis le lancement de chaque processus. Jzedi atteint le journal de démarrage et crée sa première base en 0,537 s en médiane (0,484 à 1,673 s). Les médianes de Docker et Kubernetes atteignent 4,377 s et 5,989 s, installation temporaire des copies comprise. Ces temps mesurent l’atteinte du point de contrôle du banc. La première interaction à l’écran, le lancement des JVM par l’IDE, le CPU au repos et l’espace disque restent à mesurer.
+
+Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=51`, le ZIP 51 et le JAR exact qu’il contient.

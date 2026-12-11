@@ -38,7 +38,7 @@ def wait_for_pid(directory, kind, process):
     raise RuntimeError(f'{kind} did not reach the replay checkpoint')
 
 
-def measure(label, pids):
+def measure(label, pids, checkpoint_seconds):
     points = {}
     for kind, pid in pids.items():
         rss = int(subprocess.check_output(['/bin/ps', '-o', 'rss=', '-p', str(pid)])) / 1024
@@ -49,7 +49,7 @@ def measure(label, pids):
             raise ValueError(f'No physical footprint for {kind}')
         footprint = float(match[1]) * {'K': 1 / 1024, 'M': 1, 'G': 1024}[match[2]]
         points[kind] = {'rss_mib': round(rss, 2), 'physical_mib': footprint}
-    print(json.dumps({'stage': label, 'processes': points,
+    print(json.dumps({'stage': label, 'processes': points, 'checkpoint_seconds': round(checkpoint_seconds, 3),
                       'total_rss_mib': round(sum(x['rss_mib'] for x in points.values()), 2),
                       'sum_physical_mib': round(sum(x['physical_mib'] for x in points.values()), 2)}), flush=True)
 
@@ -98,6 +98,7 @@ for run in range(1, 4):
         pids = {}
         tasks = []
         with (scratch / 'ide.log').open('wb') as ide_log, (scratch / 'docker.log').open('wb') as docker_log, (scratch / 'kube.log').open('wb') as kube_log, (scratch / 'key.log').open('wb') as key_log, (scratch / 'plantuml.log').open('wb') as plantuml_log, (scratch / 'checkstyle.log').open('wb') as checkstyle_log:
+            checkpoint_started = time.monotonic()
             ide = subprocess.Popen(['/usr/bin/sandbox-exec', '-p', profile, jzedi, '--user-data-dir', data, fixture],
                                    cwd=jzedi.parents[2], env=env, stdout=ide_log, stderr=ide_log, start_new_session=True)
             tasks.append(ide)
@@ -110,39 +111,45 @@ for run in range(1, 4):
                     time.sleep(0.05)
                 else:
                     raise RuntimeError('IDE did not reach startup')
+                ready = time.monotonic() - checkpoint_started
                 time.sleep(1)
                 pids['jzedi'] = ide.pid
-                measure(f'{run}/0', pids)
+                measure(f'{run}/0', pids, ready)
+                checkpoint_started = time.monotonic()
                 docker = subprocess.Popen([sys.executable, '-B', worker, 'docker', potpourri, scratch,
                     lab / 'data/7724-1231788.zip', inventory, host,
                     lab / 'jackson-catalogue.Q3AhKm', java_home], stdout=docker_log, stderr=docker_log, start_new_session=True)
                 tasks.append(docker)
                 pids['docker'] = wait_for_pid(scratch, 'docker', docker)
-                measure(f'{run}/1', pids)
+                measure(f'{run}/1', pids, time.monotonic() - checkpoint_started)
+                checkpoint_started = time.monotonic()
                 kube = subprocess.Popen([sys.executable, '-B', worker, 'kubernetes', potpourri, scratch,
                     lab / 'data/10485-1227288.zip', inventory, host,
                     lab / 'lab/runtime-ktor', java_home, yaml], stdout=kube_log, stderr=kube_log, start_new_session=True)
                 tasks.append(kube)
                 pids['kubernetes'] = wait_for_pid(scratch, 'kubernetes', kube)
-                measure(f'{run}/2', pids)
+                measure(f'{run}/2', pids, time.monotonic() - checkpoint_started)
+                checkpoint_started = time.monotonic()
                 key = subprocess.Popen([sys.executable, '-B', worker, 'key-promoter', potpourri, scratch,
                     key_promoter, inventory, host, lab / 'lab/runtime', java_home],
                     stdout=key_log, stderr=key_log, start_new_session=True)
                 tasks.append(key)
                 pids['key-promoter'] = wait_for_pid(scratch, 'key-promoter', key)
-                measure(f'{run}/3', pids)
+                measure(f'{run}/3', pids, time.monotonic() - checkpoint_started)
+                checkpoint_started = time.monotonic()
                 plant = subprocess.Popen([sys.executable, '-B', worker, 'plantuml', potpourri, scratch,
                     plantuml, inventory, host, lab / 'lab/runtime', java_home],
                     stdout=plantuml_log, stderr=plantuml_log, start_new_session=True)
                 tasks.append(plant)
                 pids['plantuml'] = wait_for_pid(scratch, 'plantuml', plant)
-                measure(f'{run}/4', pids)
+                measure(f'{run}/4', pids, time.monotonic() - checkpoint_started)
+                checkpoint_started = time.monotonic()
                 check = subprocess.Popen([sys.executable, '-B', worker, 'checkstyle', potpourri, scratch,
                     checkstyle, inventory, host, lab / 'lab/runtime', java_home],
                     stdout=checkstyle_log, stderr=checkstyle_log, start_new_session=True)
                 tasks.append(check)
                 pids['checkstyle'] = wait_for_pid(scratch, 'checkstyle', check)
-                measure(f'{run}/5', pids)
+                measure(f'{run}/5', pids, time.monotonic() - checkpoint_started)
                 measured = [docker, kube, key, plant, check]
                 for kind, archive in extra_archives.items():
                     if not archive:
@@ -154,13 +161,14 @@ for run in range(1, 4):
                         elif kind in ('graphql', 'jupyter-variables'):
                             runtime = window_runtime
                         dependencies = [translation_driver] if kind == 'translation' else []
+                        checkpoint_started = time.monotonic()
                         process = subprocess.Popen([sys.executable, '-B', worker, kind, potpourri, scratch,
                             archive, inventory, host, runtime, java_home, *dependencies],
                             stdout=log, stderr=log, start_new_session=True)
                     tasks.append(process)
                     measured.append(process)
                     pids[kind] = wait_for_pid(scratch, kind, process)
-                    measure(f'{run}/{len(measured)}', pids)
+                    measure(f'{run}/{len(measured)}', pids, time.monotonic() - checkpoint_started)
                 measure_heap(run, scratch, pids)
                 (scratch / 'release').touch()
                 for process in measured:
