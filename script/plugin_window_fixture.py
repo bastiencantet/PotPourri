@@ -104,7 +104,10 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window
         if family not in ("base", "plugin", "jna") and family not in installed_families:
             continue
         target = d / f"{name}-{version}.jar"
-        shutil.copyfile(args.runtime / target.name, target)
+        source = args.runtime / target.name
+        if family == "desktop" and not source.is_file():
+            continue
+        shutil.copyfile(source, target)
         verify(target, digest)
         (base if family in ("base", "desktop", "reflect") else jars).append(target)
     if len(jars) > 128:

@@ -43,3 +43,11 @@ if (( present > 0 || $# >= 3 )); then
         java -ea -cp "$out" JacksonVersions "$legacy" "$runtime/jackson-core-2.23.0.jar"
     fi
 fi
+while IFS=$'\t' read -r group artifact version digest family; do
+    [[ "$artifact" == jsvg && "$family" == desktop ]] || continue
+    file="$runtime/$artifact-$version.jar"
+    [[ -f "$file" ]] || continue
+    [[ "$(shasum -a 256 "$file" | cut -d ' ' -f 1)" == "$digest" ]] || exit 1
+    javac --release 17 -proc:none -cp "$host" -d "$out" tests/java/IconLoaderTest.java
+    java -ea -Djava.awt.headless=true -cp "$host:$file:$out" IconLoaderTest "$out"
+done < src/bridge/runtime.tsv
