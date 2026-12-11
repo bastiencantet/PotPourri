@@ -1119,10 +1119,29 @@ fn console_streams_output_without_leaking_to_another_window() -> Result<()> {
     assert!(!other.watcher().changes_pending()?);
     other.snapshot()?;
     assert!(!other.controls.contains(&marker));
+    let output_link = Control::Button {
+        index: 2,
+        label: "output".into(),
+        enabled: true,
+    };
+    assert!(first.controls.contains(&output_link));
+    assert!(!other.controls.contains(&output_link));
+    first.click(2)?;
+    let visited = Control::Label("output from First project\nHandled in First project".into());
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !first.controls.contains(&visited) {
+        anyhow::ensure!(Instant::now() < deadline, "Console hyperlink callback did not run");
+        if watch.changes_pending()? {
+            first.snapshot()?;
+        } else {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
 
     first.click(1)?;
     let deadline = Instant::now() + Duration::from_secs(3);
-    while first.controls.contains(&marker) {
+    while first.controls.contains(&visited) || first.controls.contains(&output_link) {
         anyhow::ensure!(Instant::now() < deadline, "Console clear was not delivered");
         if watch.changes_pending()? {
             first.snapshot()?;

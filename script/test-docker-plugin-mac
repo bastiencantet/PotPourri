@@ -354,10 +354,26 @@ def exercise(worker, initial, scenario, engine):
                         lambda current: branch(current, "fixture-stack") is not None, poll)
         if branch(rows, "fixture-web") is not None:
             raise RuntimeError(f"The Compose service appeared before its project was expanded: {rows}")
-        rows = send(branch(rows, "fixture-stack")[0])
+        project = branch(rows, "fixture-stack")[0]
+        if engine.check_compose_selection:
+            rows = send(project + 512)
+            actions = {label for kind, _, label in rows if kind == 5}
+            if not {"Restart", "Stop", "Down", "Console"} <= actions:
+                raise RuntimeError(f"Missing Compose project controls: {rows}")
+            project = branch(rows, "fixture-stack")[0]
+        rows = send(project)
         rows = wait_for(rows, "the Compose project service",
                         lambda current: branch(current, "fixture-web") is not None, poll)
-        rows = send(branch(rows, "fixture-web")[0])
+        service = branch(rows, "fixture-web")[0]
+        if engine.check_compose_selection:
+            rows = send(service + 512)
+            actions = {label for kind, _, label in rows if kind == 5}
+            start_disabled = any(kind == 6 and label == "Start" for kind, _, label in rows)
+            if not {"Stop", "Delete Service", "Scale"} <= actions or not start_disabled:
+                raise RuntimeError(f"Missing Compose service controls: {rows}")
+            service = branch(rows, "fixture-web")[0]
+            print("Compose project and service controls were visible without dispatching a mutation", flush=True)
+        rows = send(service)
         rows = wait_for(rows, "the Compose service container",
                         lambda current: any(kind in (13, 14) and label == "fixture-app"
                                             for kind, _, label in current), poll)
@@ -544,6 +560,7 @@ def run(args, d):
         engine.follow_started = threading.Event()
         engine.follow_closed = threading.Event()
         engine.filter_fixtures = args.scenario == "filters"
+        engine.check_compose_selection = getattr(args, "check_compose_selection", False)
         engine.container_labels = labels
         engine.container_environment = environment
         engine.operation = args.scenario if args.scenario in ("start", "stop", "delete") else None
@@ -596,9 +613,13 @@ if __name__ == "__main__":
     for name in ("archive", "inventory", "host", "runtime", "java_home"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--scenario", choices=("connection", "settings", "compose-tree", "devcontainer-inspect", "details", "logs", "logs-only", "followed-logs", "unavailable", "reconnect", "filters", "stop", "start", "delete"), default="logs")
+    parser.add_argument("--check-compose-selection", action="store_true",
+                        help="Verify actions appear when selecting the Compose project and service")
     parser.add_argument("--disposable-guest-port", type=int, choices=range(1024, 65536), metavar="PORT")
     args = parser.parse_args()
 
+    if args.check_compose_selection and args.scenario != "compose-tree":
+        parser.error("--check-compose-selection requires --scenario compose-tree")
     if args.disposable_guest_port and args.scenario not in ("logs", "logs-only", "compose-tree", "devcontainer-inspect", "stop", "start", "delete"):
         parser.error("--disposable-guest-port requires --scenario logs, logs-only, compose-tree, devcontainer-inspect, start, stop or delete")
     if args.scenario in ("start", "stop", "delete") and not args.disposable_guest_port:
