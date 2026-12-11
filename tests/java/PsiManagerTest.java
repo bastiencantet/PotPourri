@@ -54,7 +54,8 @@ public final class PsiManagerTest {
         var document = editor.getDocument();
         long revision = file.getModificationStamp();
         check(editor instanceof com.intellij.openapi.editor.ex.EditorEx
-                && "kind: Demo".equals(snapshotText(file)), "The editor snapshot exposes its own file content");
+                && "kind: Demo".equals(snapshotText(file))
+                && file.getFileSystem().getNioPath(file) == null, "The editor exposes memory content and retains path metadata");
         var documentManager = PsiDocumentManager.getInstance(project);
         check(manager.findFile(file) == snapshot && documentManager.getPsiFile(document) == snapshot,
                 "Both managers return the attached PSI");

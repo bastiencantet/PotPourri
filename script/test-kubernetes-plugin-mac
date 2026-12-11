@@ -32,6 +32,7 @@ NAMESPACE_LIST = {"apiVersion": "v1", "kind": "NamespaceList", "items": [NAMESPA
                   "metadata": {"resourceVersion": "1"}}
 POD = "fixture-worker"
 POD_LOG = "fixture-pod-log-line"
+CONFIG_MAP = "fixture-config"
 POD_RESOURCE = {"apiVersion": "v1", "kind": "Pod",
                 "metadata": {"name": POD, "namespace": NAMESPACE, "uid": "fixture-pod", "resourceVersion": "1"},
                 "spec": {"containers": [{"name": "fixture-container", "image": "fixture-image"}]},
@@ -59,6 +60,7 @@ OTHER_CONTEXT = "test-backup"
 OTHER_NAMESPACE = "fixture-backup-space"
 
 FIXTURE = r'''
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -77,6 +79,32 @@ static int copy_response(const char *fixture) {
     while ((byte = fgetc(response)) != EOF) putchar(byte);
     int failed = ferror(response);
     return fclose(response) || failed ? 3 : 0;
+}
+
+static int apply_configmap(const char *file) {
+    if (access("allow-configmap-apply", F_OK) != 0) {
+        record("premature apply\n");
+        return 2;
+    }
+    int fd = open(file, O_RDONLY | O_NOFOLLOW);
+    if (fd < 0) return 3;
+    FILE *source = fdopen(fd, "r");
+    FILE *approved = fopen("approved-configmap.yaml", "r");
+    if (!source || !approved) return 3;
+    char actual[1024], expected[1024];
+    size_t size = fread(actual, 1, sizeof(actual), source);
+    size_t expected_size = fread(expected, 1, sizeof(expected), approved);
+    if (size >= sizeof(actual) || size != expected_size || memcmp(actual, expected, size)
+            || ferror(source) || ferror(approved)) return 3;
+    if (fclose(source) || fclose(approved)) return 3;
+    int exists = access("applied-configmap.yaml", F_OK) == 0;
+    FILE *output = fopen("pending-configmap.yaml", "w");
+    if (!output) return 3;
+    if (fwrite(actual, 1, size, output) != size || fclose(output)
+            || rename("pending-configmap.yaml", "applied-configmap.yaml")) return 3;
+    if (record("apply fixture-configmap.yaml\n")) return 3;
+    puts(exists ? "configmap/fixture-config configured" : "configmap/fixture-config created");
+    return 0;
 }
 
 static int proxy(int backup) {
@@ -123,6 +151,12 @@ int main(int argc, char **argv) {
             if (record("get namespace --output=json\n")) return 3;
             return copy_response(backup ? "backup-namespaces.json" : "namespaces.json");
         }
+        if (!backup && (argc == 8 || (argc == 9 && !strcmp(argv[8], "--namespace=fixture-space")))
+                && !strcmp(argv[5], "apply") && !strcmp(argv[6], "--filename")
+                && !strncmp(argv[7], cwd, strlen(cwd)) && argv[7][strlen(cwd)] == '/'
+                && !strstr(argv[7], "/../") && strncmp(argv[7]+strlen(cwd), "/project/", 9)
+                && strstr(argv[7]+strlen(cwd), "fixture-configmap") && strstr(argv[7]+strlen(cwd), ".yaml"))
+            return apply_configmap(argv[7]);
         if (!backup && argc == 9 && !strcmp(argv[5], "delete") && !strcmp(argv[6], "pod") &&
             !strcmp(argv[7], "fixture-worker") && !strcmp(argv[8], "--namespace=fixture-space")) {
             if (record("delete pod fixture-worker --namespace=fixture-space\n")) return 3;
@@ -407,6 +441,10 @@ def capture_guest_pod_yaml(scratch, port):
 def compare_editor_snapshot(path, comment="local-editor-marker"):
     source = (f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n"
               f"  namespace: {NAMESPACE}\n# {comment}\n")
+    return editor_snapshot(path, source)
+
+
+def editor_snapshot(path, source):
     assert source.isascii()  # Offsets below are UTF-16 code units.
     nodes = []
 
@@ -433,21 +471,41 @@ def compare_editor_snapshot(path, comment="local-editor-marker"):
 
     scalar_pair(mapping, "apiVersion")
     scalar_pair(mapping, "kind")
-    start = source.index("metadata:")
-    colon = start + len("metadata")
-    pair = node(mapping, start, end, "block_mapping_pair")
-    node(pair, start, colon, "flow_node")
-    node(pair, colon, colon + 1, ":")
-    nested_start = source.index("name:")
-    block = node(pair, nested_start, end, "block_node")
-    nested = node(block, nested_start, end, "block_mapping")
-    caret = scalar_pair(nested, "name")
-    scalar_pair(nested, "namespace")
+
+    def nested_mapping(key, first_key, last_value):
+        start = source.index(key + ":")
+        colon = start + len(key)
+        nested_end = source.index("\n", source.index(last_value + ":", colon))
+        pair = node(mapping, start, nested_end, "block_mapping_pair")
+        node(pair, start, colon, "flow_node")
+        node(pair, colon, colon + 1, ":")
+        nested_start = source.index(first_key + ":", colon)
+        block = node(pair, nested_start, nested_end, "block_node")
+        return node(block, nested_start, nested_end, "block_mapping")
+
+    metadata = nested_mapping("metadata", "name", "namespace")
+    caret = scalar_pair(metadata, "name")
+    scalar_pair(metadata, "namespace")
+    if "\ndata:" in source:
+        values = nested_mapping("data", "value", "value")
+        scalar_pair(values, "value")
     node(0, end + 1, len(source) - 1, "comment")
     packet = (struct.pack(">i", 0x4a5a0002) + text("Fixture") + text(path)
               + struct.pack(">iiii", 1, 0, caret, caret) + text(path.name) + text(source)
               + struct.pack(">i", len(nodes)) + b"".join(nodes))
     return struct.pack(">qii", 1, -6, len(packet)) + packet
+
+
+def choose_popup(worker, displayed, match):
+    item = next((index for kind, index, _, label in displayed if kind == 5 and match(label)), None)
+    if item is None:
+        raise RuntimeError(f"Missing enabled item in the context popup: {displayed}")
+    displayed = rows(send(worker, item))
+    select = next((index for kind, index, _, label in displayed
+                   if kind == 5 and label == "Select"), None)
+    if select is None:
+        raise RuntimeError(f"The context choice could not be confirmed: {displayed}")
+    return rows(send(worker, select))
 
 
 def exercise(worker, initial, scratch, scenario, guest_port=None):
@@ -505,7 +563,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -609,21 +667,10 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                               lambda current: compare_action(current) is not None, timeout=12)
         controls = rows(send(worker, compare_action(controls)))
 
-        def choose_popup(displayed, match):
-            item = next((index for kind, index, _, label in displayed if kind == 5 and match(label)), None)
-            if item is None:
-                raise RuntimeError(f"Missing enabled item in the context popup: {displayed}")
-            displayed = rows(send(worker, item))
-            select = next((index for kind, index, _, label in displayed
-                           if kind == 5 and label == "Select"), None)
-            if select is None:
-                raise RuntimeError(f"The context choice could not be confirmed: {displayed}")
-            return rows(send(worker, select))
-
         if any(kind == 6 and label == "Select" for kind, _, _, label in controls):
             if any(kind == 5 and "set current cluster" in label.casefold() for kind, _, _, label in controls):
-                controls = choose_popup(controls, lambda label: "set current cluster" in label.casefold())
-            controls = choose_popup(controls, lambda label: CONTEXT in label)
+                controls = choose_popup(worker, controls, lambda label: "set current cluster" in label.casefold())
+            controls = choose_popup(worker, controls, lambda label: CONTEXT in label)
             print("The context popup selected the only configured fixture cluster", flush=True)
         controls = await_rows(worker, controls, "comparison from the fixture cluster",
                               lambda current: any(kind == 5 and label == "Close comparison"
@@ -639,6 +686,52 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                 or path.read_text() != on_disk):
             raise RuntimeError(f"Comparison did not contain both independent copies: {texts}")
         print("Compare with Cluster displayed the editor snapshot and the fixture pod YAML", flush=True)
+    if scenario == "configmap-apply":
+        path = scratch / "project" / "fixture-configmap.yaml"
+        applied = scratch / "applied-configmap.yaml"
+        gate = scratch / "allow-configmap-apply"
+
+        def find_apply(current):
+            return next((index for kind, index, _, label in current
+                         if kind == 5 and (label == "Apply" or label.startswith(("Apply (", "Apply to Cluster ")))), None)
+
+        def revision(value):
+            return (f"apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {CONFIG_MAP}\n"
+                    f"  namespace: {NAMESPACE}\ndata:\n  value: {value}\n# apply-fixture\n")
+
+        for sequence, value in enumerate(("fixture-first", "fixture-revised"), start=1):
+            source = revision(value)
+            if sequence == 1:
+                path.write_text("# original-configmap-on-disk\n")
+            (scratch / "approved-configmap.yaml").write_text(source)
+            controls = rows(send(worker, editor_snapshot(path, source)))
+            controls = await_rows(worker, controls, "enabled Apply action",
+                                  lambda current: find_apply(current) is not None, timeout=8)
+            calls = (scratch / "calls").read_text().splitlines()
+            if "premature apply" in calls or calls.count("apply fixture-configmap.yaml") != sequence - 1:
+                raise RuntimeError(f"Unexpected apply command before selecting the action: {calls}")
+            gate.touch()
+            controls = rows(send(worker, find_apply(controls)))
+            if any(kind == 6 and label == "Select" for kind, _, _, label in controls):
+                if any(kind == 5 and "set current cluster" in label.casefold() for kind, _, _, label in controls):
+                    controls = choose_popup(worker, controls, lambda label: "set current cluster" in label.casefold())
+                controls = choose_popup(worker, controls, lambda label: CONTEXT in label)
+
+            def applied_fixture(current):
+                calls = (scratch / "calls").read_text().splitlines()
+                outcome = "created" if sequence == 1 else "configured"
+                return (calls.count("apply fixture-configmap.yaml") == sequence
+                        and applied.exists() and applied.read_text() == source
+                        and any(kind == 1 and f"configmap/{CONFIG_MAP} {outcome}" in label
+                                for kind, _, _, label in current)
+                        and not any(scratch.glob("fixture-configmap*.yaml")))
+
+            controls = await_rows(worker, controls, f"ConfigMap fixture revision {sequence}", applied_fixture, timeout=15)
+            gate.unlink()
+            if path.read_text() != "# original-configmap-on-disk\n":
+                raise RuntimeError("The plugin changed the approved local manifest")
+            print(f"The Apply action transmitted approved ConfigMap fixture revision {sequence}", flush=True)
+
     if scenario == "two-contexts":
         def context_row(current, name, namespace):
             return next(index for kind, index, depth, label in current
@@ -989,7 +1082,7 @@ def run(args, directory):
     dependencies = [(args.yaml, YAML)]
     if args.idea_app is not None:
         dependencies.extend(local_ktor(args.idea_app, directory))
-    project_root = directory / "scratch" / "project" if args.scenario == "pod-compare" else None
+    project_root = directory / "scratch" / "project" if args.scenario in ("pod-compare", "configmap-apply") else None
     scratch, java, base, initial = stage(args, directory, ARCHIVE, dependencies=dependencies,
                                          project_root=project_root)
     if project_root is not None:
@@ -1029,7 +1122,7 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
+    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
         with ExitStack() as servers:
             def start_server(namespaces, prefix=""):
                 api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
@@ -1113,7 +1206,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
         ) as worker:
             try:
                 signal.alarm({"proxy-timeout": 116, "events-reopen": 70, "events-live-table": 70,
-                              "reconnect-api": 70, "pod-compare": 60}.get(args.scenario, 40))
+                              "reconnect-api": 70, "pod-compare": 60, "configmap-apply": 65}.get(args.scenario, 40))
                 exercise(worker, initial, scratch, args.scenario, args.disposable_guest_port)
             except Exception as failure:
                 unexpected = scratch / "unexpected-calls"
@@ -1126,7 +1219,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
+    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -1157,6 +1250,11 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
         expected_calls.add("backup proxy --port=0")
     if args.scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
         allowed_calls.add("get pod --output=json")
+    if args.scenario == "configmap-apply":
+        apply_call = "apply fixture-configmap.yaml"
+        if calls.count(apply_call) != 2 or "premature apply" in calls:
+            raise RuntimeError(f"Expected two explicitly selected apply commands: {calls}")
+        expected_calls.add(apply_call)
     if args.scenario in ("pod-yaml", "pod-compare"):
         expected_calls.add(f"get pod {POD} --output=yaml")
     if not expected_calls <= set(calls) <= expected_calls | allowed_calls:
@@ -1167,7 +1265,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
     parser.add_argument("--guest-delete-proof",
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--idea-app", type=Path,
