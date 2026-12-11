@@ -15,4 +15,14 @@ script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_J
   "$RUNTIME" "$OPENJ9_HOME" "$YAML_JAR" --scenario pod-compare
 ```
 
-Le parcours confirmé concerne le simulateur. La comparaison et l’application depuis l’interface de Jzedi sur K3s restent à vérifier.
+## Rejeux du build 42
+
+Le JAR extrait du ZIP build 42 par comparaison avec les octets du binaire signé a pour SHA-256 `bb9a00f73f9ccd75b29795798b20ca5a033bb717d2cbd5956ba21a3f2aa5eb0d`. Il passe le scénario simulé et la suite de fixtures Java.
+
+Avec `--disposable-guest-port`, le banc lit le manifeste directement sur le proxy en lecture seule du K3s jetable. Il exige le type YAML, le nom du namespace, le nom du pod, le nom du nœud du banc et un UID attribué par le serveur. Le faux `kubectl` restitue cette réponse au plugin lorsqu’il demande le YAML de ce pod. Après le choix explicite du contexte, le test exige l’UID du serveur et le marqueur de l’instantané dans la comparaison. L’API du cluster de travail n’est pas utilisée. Le journal de la VM confirme l’interdiction de suppression pour le compte lecteur, la suppression finale du namespace par le script invité et l’arrêt de la VM.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBERNETES_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR"   "$RUNTIME" "$OPENJ9_HOME" "$YAML_JAR" --scenario pod-compare --disposable-guest-port "$PORT"
+```
+
+Le parcours depuis la palette et l’application d’un manifeste depuis le plugin sur K3s restent à vérifier.

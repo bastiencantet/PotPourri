@@ -378,6 +378,32 @@ def wait_for_guest_event(port):
     raise RuntimeError("The later event never appeared in the read-only guest API")
 
 
+def capture_guest_pod_yaml(scratch, port):
+    endpoint = f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}"
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        connection.request("GET", endpoint, headers={"Accept": "application/yaml"})
+        response = connection.getresponse()
+        payload = response.read(64 * 1024 + 1)
+        if response.status != 200 or "yaml" not in response.headers.get("Content-Type", "").casefold():
+            raise RuntimeError(f"The guest did not return Pod YAML: HTTP {response.status}")
+    finally:
+        connection.close()
+    if len(payload) > 64 * 1024:
+        raise RuntimeError("The guest pod YAML exceeds the editor limit")
+    source = payload.decode()
+    uid = re.search(r"^  uid: ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$", source, re.MULTILINE)
+    for line in ("kind: Pod", f"  namespace: {NAMESPACE}", f"  name: {POD}",
+                 "  nodeName: jzedi-k3s-fixture"):
+        if line not in source.splitlines():
+            raise RuntimeError(f"The manifest at the loopback port lacks the expected fixture line {line!r}")
+    if uid is None:
+        raise RuntimeError("The guest pod response did not contain its server-assigned UID")
+    (scratch / "pod.yaml").write_bytes(payload)
+    (scratch / "pod-compare-remote-marker").write_text(uid[1])
+    print("Captured the fixture pod YAML and UID from the read-only K3s API", flush=True)
+
+
 def compare_editor_snapshot(path, comment="local-editor-marker"):
     source = (f"apiVersion: v1\nkind: Pod\nmetadata:\n  name: {POD}\n"
               f"  namespace: {NAMESPACE}\n# {comment}\n")
@@ -606,8 +632,9 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
                             if kind == 5 and label == "Close attached editor")
         controls = rows(send(worker, close_editor))
         texts = [label for kind, _, _, label in controls if kind == 1]
+        marker = "fixture-image" if guest_port is None else (scratch / "pod-compare-remote-marker").read_text()
         if (not any("local-editor-marker" in value for value in texts)
-                or not any("fixture-image" in value for value in texts)
+                or not any(marker in value for value in texts)
                 or any("original-disk-marker" in value for value in texts)
                 or path.read_text() != on_disk):
             raise RuntimeError(f"Comparison did not contain both independent copies: {texts}")
@@ -984,7 +1011,7 @@ def run(args, directory):
             or not re.fullmatch(r"[0-9a-f]{32}", guest_proof)):
         raise ValueError("The guest proof is only valid for a live fixture pod-delete scenario")
     if args.disposable_guest_port is not None:
-        if args.scenario not in ("pod-logs", "events-reopen", "events-live-table", "pod-delete"):
+        if args.scenario not in ("pod-compare", "pod-logs", "events-reopen", "events-live-table", "pod-delete"):
             raise ValueError("This scenario requires a simulated API")
         if args.scenario == "pod-delete" and guest_proof is None:
             raise ValueError("Deleting a guest pod requires the disposable guest proof")
@@ -992,6 +1019,8 @@ def run(args, directory):
         (scratch / "namespaces.json").write_text(json.dumps(NAMESPACE_LIST))
         # The real Kubernetes watch supplies the pod. This mock cannot provide it.
         (scratch / "pods.json").write_text(json.dumps({**POD_LIST, "items": []}))
+        if args.scenario == "pod-compare":
+            capture_guest_pod_yaml(scratch, args.disposable_guest_port)
         if args.scenario == "pod-delete":
             replay_guest_delete(args, directory, scratch, java, base, initial, kubectl, config)
         else:
