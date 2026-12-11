@@ -100,3 +100,8 @@ Le [rejeu ciblé de PHP](rejeu-fenetres-build51.csv) sur le JAR empaqueté rend 
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --window '73:PHP Control Flow Viewer'
 ```
+
+
+## Enrichissement du pont empaqueté au build 52
+
+La comparaison des JAR extraits des builds 51 et 52 trouve quatre classes de `VirtualFileVisitor` qui figuraient dans les diagnostics statiques de la campagne épinglée. Elles représentent 75 références dans 25 archives. Cette comparaison rapproche les classes nouvellement présentes du relevé existant par symbole et rang. Pour CheckStyle, le rejeu isolé avec une racine factice confirme aussi que le parcours dépasse cette interface. [Classes désormais présentes](classes-pont-build52.csv)
