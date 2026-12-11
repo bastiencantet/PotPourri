@@ -17,7 +17,7 @@ Le test exige que `Reset Statistics` soit présent et que les deux clics fassent
 script/test-key-promoter-plugin-mac "$KEY_PROMOTER_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 ```
 
-Le test PlantUML exige l’écran d’accueil, ouvre le menu des réglages et vérifie que deux clics sur **Show Border Around Links** changent puis rétablissent l’état. Le rendu d’un diagramme, son actualisation et son enregistrement restent ouverts.
+Le test PlantUML exige l’écran d’accueil, ouvre le menu des réglages et vérifie que deux clics sur **Show Border Around Links** changent puis rétablissent l’état. Le rendu d’un diagramme, son actualisation et son enregistrement restent ouverts. Dans un prototype limité aux interfaces des anciens composants, la commande **Reload PlantUml Diagrams** apparaît et accepte un clic. Le fichier factice joint en lecture seule reste visible dans l’éditeur et la fenêtre PlantUML conserve l’écran d’accueil. Aucun rendu n’a été observé.
 
 ```sh
 script/test-plantuml-plugin-mac "$PLANTUML_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
