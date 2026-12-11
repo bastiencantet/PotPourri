@@ -115,6 +115,26 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
                 assert pool.handle(null, 2, -4)[0] == 0;
                 assert refresh(pool, 1).contains("missing/LoggedLibrary");
                 assert pool.handle(null, 1, -4)[0] == 0;
+                var thread = Thread.currentThread();
+                var current = thread.getContextClassLoader();
+                try {
+                    thread.setContextClassLoader(loaders.get(0));
+                    var application = com.intellij.openapi.application.ApplicationManager.getApplication();
+                    var future = application.executeOnPooledThread((java.util.concurrent.Callable<Void>) () -> {
+                        throw new NoSuchMethodError("missing/PooledMethod");
+                    });
+                    try {
+                        future.get(5, TimeUnit.SECONDS);
+                        throw new AssertionError("Pooled linkage failure did not reach its caller");
+                    } catch (java.util.concurrent.ExecutionException failure) {
+                        assert failure.getCause() instanceof NoSuchMethodError;
+                    }
+                } finally {
+                    thread.setContextClassLoader(current);
+                }
+                assert refresh(pool, 2).isEmpty();
+                assert refresh(pool, 1).contains("missing/PooledMethod");
+                assert refresh(pool, 1).isEmpty();
                 pool.handle(null, 1, -2);
                 failOnThread(loaders.get(0), "late failure");
                 open(pool, 1);
