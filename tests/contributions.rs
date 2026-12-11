@@ -43,6 +43,43 @@ fn rejects_multiple_plugin_roots() {
 }
 
 #[test]
+fn ordinary_windows_receive_declared_extensions() -> anyhow::Result<()> {
+    let package = archive(&[(
+        "META-INF/plugin.xml",
+        br#"<idea-plugin><id>example.window</id>
+          <extensionPoints><extensionPoint name="example"/></extensionPoints>
+          <extensions defaultExtensionNs="example.window">
+            <example implementation="example.Extension"/>
+          </extensions>
+          <extensions defaultExtensionNs="com.intellij">
+            <fileEditorProvider implementation="example.Editor"/>
+            <editorNotificationProvider implementation="example.Notification"/>
+            <toolWindow id="Example" factoryClass="example.Factory"/>
+          </extensions>
+        </idea-plugin>"#,
+    )]);
+    let mut file = tempfile::NamedTempFile::new()?;
+    file.write_all(&package)?;
+    let spec = &inspect(file.path())?.windows[0];
+    assert_eq!(spec.id, "Example");
+    assert_eq!(
+        spec.extensions,
+        vec![
+            ("example.window.example".into(), "example.Extension".into()),
+            (
+                "com.intellij.fileEditorProvider".into(),
+                "example.Editor".into()
+            ),
+            (
+                "com.intellij.editorNotificationProvider".into(),
+                "example.Notification".into()
+            ),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
 fn services_respect_namespaces_and_order_named_extensions() {
     let bundle = archive(&[(
         "META-INF/plugin.xml",

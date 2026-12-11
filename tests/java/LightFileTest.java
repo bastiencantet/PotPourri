@@ -19,6 +19,7 @@ public class LightFileTest {
         checkWrites();
         checkChangeNotifications();
         checkMetadataOnlyFile();
+        checkJarFiles();
         System.out.println("Light virtual file checks passed");
     }
 
@@ -123,6 +124,47 @@ public class LightFileTest {
             check(values.equals(List.of("before", "after")), "Only a requested text change publishes VFS events");
         } finally {
             connection.disconnect();
+        }
+        var owner = com.intellij.openapi.util.Disposer.newDisposable("fixture listener");
+        var phases = new ArrayList<String>();
+        VirtualFileManager.getInstance().addAsyncFileListener(events -> {
+            check(events.size() == 1 && events.get(0).getFile() == file, "Async listener identifies its file");
+            return new com.intellij.openapi.vfs.AsyncFileListener.ChangeApplier() {
+                @Override public void beforeVfsChange() { phases.add(file.getContent().toString()); }
+                @Override public void afterVfsChange() { phases.add(file.getContent().toString()); }
+            };
+        }, owner);
+        file.setContent(origin, "published", true);
+        com.intellij.openapi.util.Disposer.dispose(owner);
+        file.setContent(origin, "disposed", true);
+        check(phases.equals(List.of("silent", "published")), "Disposed listeners are disconnected");
+    }
+
+    private static void checkJarFiles() throws Exception {
+        var directory = java.nio.file.Files.createTempDirectory("plugin jar fixture ");
+        var archive = directory.resolve("definitions test.jar");
+        try {
+            try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(archive))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("definitions/schema.graphql"));
+                zip.write("type Query { fixture: String }".getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+                zip.putNextEntry(new java.util.zip.ZipEntry("large.txt"));
+                zip.write(new byte[2 * 1024 * 1024 + 1]);
+                zip.closeEntry();
+            }
+            var resource = new java.net.URL("jar:" + archive.toUri() + "!/definitions/schema.graphql");
+            String address = com.intellij.openapi.vfs.VfsUtilCore.convertFromUrl(resource);
+            var file = VirtualFileManager.getInstance().findFileByUrl(address);
+            check(file != null && !file.isWritable() && !file.isInLocalFileSystem(), "Read-only JAR resource");
+            check(com.intellij.openapi.vfs.VfsUtilCore.loadText(file).contains("fixture"), "Read exact entry contents");
+            var definitions = file.getParent();
+            check(definitions.isDirectory() && definitions.getChildren().length == 1, "Implicit JAR directory");
+            check(definitions.findChild("..") == null && definitions.findChild("/other") == null, "Reject path traversal");
+            var large = definitions.getParent().findChild("large.txt");
+            expectIOException(large::contentsToByteArray);
+        } finally {
+            java.nio.file.Files.deleteIfExists(archive);
+            java.nio.file.Files.deleteIfExists(directory);
         }
     }
 

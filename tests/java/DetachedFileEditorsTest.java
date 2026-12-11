@@ -95,6 +95,26 @@ public final class DetachedFileEditorsTest {
         assert FileDocumentManager.getInstance().getDocument(file) == document;
         assert FileDocumentManager.getInstance().getFile(document) == file;
         assert FileDocumentManager.getInstance().getUnsavedDocuments().length == 0;
+        var documentEvents = new ArrayList<String>();
+        var parent = com.intellij.openapi.util.Disposer.newDisposable("preview document listener");
+        com.intellij.openapi.editor.EditorFactory.getInstance().getEventMulticaster()
+                .addDocumentListener(new com.intellij.openapi.editor.event.DocumentListener() {
+                    @Override public void beforeDocumentChange(com.intellij.openapi.editor.event.DocumentEvent event) {
+                        assert event.getDocument() == document && event.getOffset() == 0;
+                        assert event.getOldLength() == 7 && event.getNewLength() == 7;
+                        assert event.getDocument().getText().equals("fixture output");
+                        documentEvents.add(event.getOldFragment().toString());
+                    }
+                    @Override public void documentChanged(com.intellij.openapi.editor.event.DocumentEvent event) {
+                        assert event.getDocument().getText().equals("updated output");
+                        documentEvents.add(event.getNewFragment().toString());
+                    }
+                }, parent);
+        document.replaceString(0, 7, "updated");
+        assert documentEvents.equals(List.of("fixture", "updated"));
+        com.intellij.openapi.util.Disposer.dispose(parent);
+        document.setText("fixture output");
+        assert documentEvents.equals(List.of("fixture", "updated"));
         var message = new java.util.concurrent.atomic.AtomicReference<>("initial notice");
         com.intellij.ui.EditorNotificationProvider notification = (project, candidate) -> {
             assert com.intellij.openapi.application.ApplicationManager.getApplication().isReadAccessAllowed();
