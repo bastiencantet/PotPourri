@@ -191,6 +191,11 @@ La sonde utilise le JAR exact du build 50 et des références faibles aux charge
 | GraphQL | 55,7 Mio | 60,0 Mio | 0 |
 | Jupyter Variables | 49,7 Mio | 53,7 Mio | 1 |
 
-Le premier chargeur Jupyter reste référencé sur chacun des dix passages. Les neuf suivants sont collectés. Une seconde exécution de chaque série reproduit les nombres de chargeurs. L’attribution des octets résiduels et la référence exacte du premier chargeur Jupyter restent à vérifier.
+Le premier chargeur Jupyter reste référencé sur chacun des dix passages. Les neuf suivants sont collectés. Une seconde exécution de chaque série reproduit les nombres de chargeurs. Ce relevé a servi à rechercher la référence au premier chargeur Jupyter.
 
 La sonde `MeasuredWindowPool` et `close-cycle.py` acceptent les scénarios `--fixture graphql` et `--fixture jupyter-variables`. Fournir les archives épinglées, le runtime de leurs rejeux et le JAR exact du build 50.
+
+
+### Libération du premier chargeur Jupyter
+
+Le tas ASCII du worker jetable contient quatre entrées de registre Swing qui référencent directement le premier chargeur. Le registre est stocké dans l’AppContext et sa clé appartient à `JEditorPane`. Le pont initialise maintenant les éditeurs Swing avec son propre chargeur avant d’ouvrir un plugin. Le rejeu source confirme zéro chargeur restant après chacun des dix cycles Jupyter et des dix cycles GraphQL. L’empreinte au dixième cycle est de 53,4 Mio pour Jupyter et 60,3 Mio pour GraphQL. L’attribution de la mémoire native résiduelle reste ouverte. [Relevé après correction](fermetures-registre-swing.csv)
