@@ -95,19 +95,23 @@ def stage(args, directory, archive_digest, *, jna=False, dependencies=(), window
         jars.append(target)
     base = [d / "host.jar"]
     shutil.copyfile(args.host, base[0])
-    catalog = [line.split("\t") for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines()]
-    installed_families = {family for _, name, version, _, family in catalog
-                          if (args.runtime / f"{name}-{version}.jar").is_file()}
-    for _, name, version, digest, family in catalog:
+    catalog = []
+    for line in (ROOT / "src/bridge/runtime.tsv").read_text().splitlines():
+        _, name, version, digest, family, *classifier = line.split("\t")
+        stem = "-".join((name, version, *classifier))
+        catalog.append((stem + ".jar", digest, family))
+    installed_families = {family for name, _, family in catalog if (args.runtime / name).is_file()}
+    for name, digest, family in catalog:
         if family == "jna" and not jna:
             continue
         if family not in ("base", "plugin", "jna") and family not in installed_families:
             continue
-        target = d / f"{name}-{version}.jar"
+        target = d / name
         source = args.runtime / target.name
         if family == "desktop" and not source.is_file():
             continue
-        shutil.copyfile(source, target)
+        # APFS makes the isolated runtime copy cheap even when several workers run together.
+        subprocess.run(["/bin/cp", "-c", source, target], check=True)
         verify(target, digest)
         (base if family in ("base", "desktop", "reflect") else jars).append(target)
     if len(jars) > 128:

@@ -45,11 +45,19 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVES" "$WINDOW_INVENTORY" "$HOST_J
 
 ## Carnet Translation hors ligne
 
-Translation 3.9.4 passe de `INITIALIZING` à `RUNNING` avec le profil de compatibilité `252.28539.166`, l’identité Jzedi et le pilote SQLite JDBC `3.44.1.0` vérifié dans le banc. Le plugin affiche le tableau **ALL**, accepte **Refresh**, puis libère ses services Swing à la fermeture. Le banc ouvre la base `wordbook.sqlite` en lecture seule après l’arrêt et vérifie son schéma et `PRAGMA quick_check`. Le pilote est fourni au banc séparément. Les fournisseurs de traduction et l’ajout de mots restent à vérifier. [SQLite JDBC 3.44.1.0](https://github.com/xerial/sqlite-jdbc/discussions/1025)
+Translation 3.9.4 passe de `INITIALIZING` à `RUNNING` avec le profil de compatibilité `252.28539.166`, l’identité Jzedi et le pilote SQLite JDBC `3.44.1.0` vérifié dans le banc. Le plugin affiche le tableau **ALL**, accepte **Refresh**, puis libère ses services Swing à la fermeture. Le banc ouvre la base `wordbook.sqlite` en lecture seule après l’arrêt et vérifie son schéma et `PRAGMA quick_check`. Ce premier rejeu utilise le pilote fourni manuellement. Les fournisseurs de traduction et l’ajout de mots restent à vérifier. [SQLite JDBC 3.44.1.0](https://github.com/xerial/sqlite-jdbc/discussions/1025)
 
 Le pont donne à chaque fenêtre son propre stockage d’identifiants en mémoire et l’efface à la fermeture. Les tests utilisent une valeur factice. Le lecteur d’icônes SVG respecte les limites d’octets, de dimensions et de complexité du document. La fixture vérifie le pixel produit et le refus d’une référence de fichier externe. [Moteur JSVG](https://github.com/weisJ/jsvg)
 
 ```sh
 script/test-translation-plugin-mac "$TRANSLATION_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" \
   "$RUNTIME_WITH_JSVG" "$OPENJ9_HOME" "$SQLITE_JDBC_JAR"
+```
+
+Le rejeu suivant passe aussi avec SQLite JDBC `3.55.0.0` en deux JAR qui totalisent environ 1,5 Mio. L’installateur accepte `--sqlite-jdbc` et vérifie les deux empreintes. L’installation dans un profil jetable alimente le rejeu standard qui ouvre, rafraîchit et contrôle le carnet sans argument de pilote. Le paquet build 45 réussit ce rejeu Java. Son résolveur Rust embarqué précède la prise en charge des artefacts classifiés. [SQLite JDBC 3.55.0.0](https://github.com/xerial/sqlite-jdbc/releases/tag/3.55.0.0)
+
+```sh
+script/install-kotlin-mac --sqlite-jdbc
+script/test-translation-plugin-mac "$TRANSLATION_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" \
+  "$RUNTIME_WITH_JSVG_AND_SQLITE" "$OPENJ9_HOME"
 ```
