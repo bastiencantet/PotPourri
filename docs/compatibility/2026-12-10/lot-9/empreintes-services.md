@@ -266,3 +266,5 @@ Sur cinq secondes après l’ouverture des dix workers, le CPU cumulé de Jzedi 
 Pour ce banc macOS ARM64, utiliser 850 Mio d’empreintes physiques cumulées comme budget provisoire avec dix workers. Le maximum des trois passages du build 52 est de 776,9 Mio. L’ouverture des workers depuis l’interface et le temps jusqu’à une interaction utilisateur restent à mesurer.
 
 Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=52`, le ZIP 52 et son JAR exact.
+
+Une mesure complémentaire du ZIP 52 démarre un profil neuf hors ligne et attend dix secondes après la création de la première base. Sur les 5,304 secondes suivantes, Jzedi consomme 1,51 % d’un cœur et les sondages de ses descendants à intervalles de 250 ms ne trouvent aucun exécutable enfant. Le dossier du profil occupe 632 Kio. Aucun plugin n’est ouvert pendant cet essai.

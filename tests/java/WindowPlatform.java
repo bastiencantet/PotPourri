@@ -49,6 +49,14 @@ public class WindowPlatform {
         scopes.setScopes(new com.intellij.psi.search.scope.packageSet.NamedScope[0]);
         assert scopes.getScope("Local") == null && changes.get() == 1;
         assert ReadAction.computeBlocking(app::isReadAccessAllowed);
+        ReadAction.runBlocking(() -> { assert app.isReadAccessAllowed(); });
+        var checked = new java.io.IOException("Read fixture error");
+        try {
+            ReadAction.runBlocking(() -> { throw checked; });
+            throw new AssertionError("A checked read failure must propagate");
+        } catch (java.io.IOException failure) {
+            assert failure == checked;
+        }
         assert !app.isReadAccessAllowed();
         ApplicationManager.bindService(loader, "@advancedSetting:width", "23");
         ApplicationManager.bindService(loader, "@registryKey:count", "7");
@@ -67,6 +75,8 @@ public class WindowPlatform {
             var local = LocalFileSystem.getInstance();
             assert local.findFileByPath(path.toString()) == file;
             assert local.findFileByIoFile(path.toFile()) == file;
+            assert local.exists(file);
+            assert !local.exists(new com.intellij.testFramework.LightVirtualFile("memory.txt"));
             assert local.findFileByPath(path.resolve("missing").toString()) == null;
             assert file == manager.findFileByNioPath(path.resolveSibling(".").resolve(path.getFileName()));
             assert manager.findFileByUrl(file.getUrl()) == file;
@@ -96,6 +106,7 @@ public class WindowPlatform {
             assert OverrideFileTypeManager.getInstance().removeFile(file);
             assert file.getFileType() == UnknownFileType.INSTANCE;
             Files.delete(path);
+            assert !local.exists(file);
             var done = new CountDownLatch(1);
             RefreshQueue.getInstance().refresh(true, false, () -> {
                 assert Thread.currentThread().getContextClassLoader() == loader;

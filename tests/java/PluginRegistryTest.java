@@ -27,13 +27,13 @@ public final class PluginRegistryTest {
              var alone = new URLClassLoader(new URL[]{a}, null)) {
             thread.setContextClassLoader(both);
             assert PluginManagerCore.getPlugins().length == 2;
-            assert PluginManager.isPluginInstalled(second);
+            assert PluginManager.isPluginInstalled(second) && PluginManagerCore.isPluginInstalled(second);
             var plugin = PluginManagerCore.getPlugin(first);
             assert plugin.getPluginId() == first && plugin.isEnabled();
             assert plugin.getVersion().equals("1.2") && plugin.getName().equals("Example");
             thread.setContextClassLoader(alone);
             assert PluginManager.isPluginInstalled(first);
-            assert !PluginManager.isPluginInstalled(second);
+            assert !PluginManager.isPluginInstalled(second) && !PluginManagerCore.isPluginInstalled(second);
             assert PluginManagerCore.getPlugin(second) == null;
             var previous = PluginManagerCore.getPlugin(first);
             PluginManagerCore.release(alone);
