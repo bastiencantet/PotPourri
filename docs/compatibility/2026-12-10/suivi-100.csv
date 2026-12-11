@@ -26,7 +26,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 25,10485,Kubernetes,252.28539.170,1227288,declarations,0,Lot 12 · vérifier la mise à jour en direct du journal d’éditeur et les autres charges,partiel,macOS ARM64 OpenJ9 25 avec API simulée et cluster K3s jetable à accès limité,lot-12/deux-contextes.md | lot-12/cluster-jetable.md | lot-12/comparaison-yaml.md | lot-12/application-yaml.md
 26,21962,Dev Containers,263.8311.197,1232304,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 27,7495,.ignore,4.5.7,936603,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
-28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Établir les conditions d’accès avant essai,à qualifier,,
+28,8006,Material Theme UI,14.3.1,1229476,pricing,0,Vérifier la rotation et les conditions de licence,partiel,JVM isolée macOS ARM64 sans réseau,lot-15/rejeu-statique.md#rejeux-ciblés-du-11-décembre
 29,22814,Jupyter,263.8311.30,1224742,declarations,0,Exécuter un notebook jetable et lire ses variables,partiel,JVM isolée macOS ARM64 sans réseau,lot-15/rejeu-statique.md#rejeux-ciblés-du-11-décembre
 30,24880,Notebook Files,263.8311.100,1228827,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 31,17562,JavaScript Debugger,263.8311.100,1228862,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
@@ -77,7 +77,7 @@ rank,id,name,version,update,initial_store,initial_java_test,next_check,workflow_
 76,15075,JPA Buddy,263.7307.112,1207368,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
 77,21738,Apache Velocity,263.7307.101,1207124,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 78,13123,Terminal,253.33813.51,1118010,declarations,0,Identifier la première contribution testable et ses prérequis,à qualifier,,
-79,8097,GraphQL,263.8311.30,1224718,declarations,1,Lot 14 · fournir l’arbre de projet et vérifier la découverte et la sélection du schéma local,partiel,macOS ARM64 OpenJ9 25 avec projet jetable sans réseau,lot-15/rejeu-statique.md
+79,8097,GraphQL,263.8311.30,1224718,declarations,1,Vérifier la création de configuration puis la découverte et l’interrogation du schéma local,partiel,macOS ARM64 OpenJ9 25 avec projet jetable sans réseau,lot-15/rejeu-statique.md#rejeux-ciblés-du-11-décembre
 80,9164,Gherkin,263.7307.101,1207222,no-entry,0,Identifier les extensions déclaratives et modules,à qualifier,,
 81,7179,MavenHelper,5.1.0-IJ2026.1,1048484,declarations,1,Rejouer les contributions avec le contexte du projet,à qualifier,,
 82,10081,JetBrains Academy,2026.10-2026.2-725,1205975,size,0,Mesurer les JAR en flux et vérifier les limites,à qualifier,,

@@ -50,14 +50,14 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 Pull Requests dépasse le raccourci Swing, le glyphe Locate et le chargement de `Dispatchers.Main` avec le dispatcher vérifié de Kotlin. La fenêtre reste bloquée pendant l’initialisation sur `com.intellij.collaboration.async.CoroutineUtilKt`, et le rejeu hors réseau ne présente aucun contenu. Le build 40 laisse le carnet Translation partiel sur `ApplicationInfo`. Le [rejeu ciblé du carnet](../lot-14/fenetres-hors-ligne.md#carnet-translation-hors-ligne) atteint ensuite l’état actif avec le profil explicite et le pilote vérifié. Aucun compte ni service externe n’a participé au rejeu. [Dispatcher Swing de Kotlin](https://github.com/Kotlin/kotlinx.coroutines/tree/1.11.0/ui/kotlinx-coroutines-swing)
 
 
-GraphQL 263.8311.30 ouvre **Schemas and Project Structure** et **Query Result** dans le banc isolé. Le premier onglet affiche les commandes d’ajout de configuration et de redécouverte, avec l’état « Schema discovery has not completed ». Dans un projet jetable comportant une configuration et un schéma locaux, **Restart Schema Discovery** invalide le compteur PSI du projet. Le build 44 signale un appel à `com.intellij.ui.EditorNotifications` pendant cette action. Après raccordement des notifications d’éditeur, le même clic ne signale plus ce symbole et le panneau conserve l’état d’attente. **Add Schema Configuration** dépend encore de `AbstractProjectTreeStructure`. La découverte d’un schéma et l’interrogation restent à vérifier.
+GraphQL 263.8311.30 ouvre **Schemas and Project Structure** et **Query Result** dans le banc isolé. Le premier onglet affiche les commandes d’ajout de configuration et de redécouverte, avec l’état « Schema discovery has not completed ». Dans un projet jetable comportant une configuration et un schéma locaux, **Restart Schema Discovery** invalide le compteur PSI du projet. Le build 44 signale un appel à `com.intellij.ui.EditorNotifications` pendant cette action. Après raccordement des notifications d’éditeur, le même clic ne signale plus ce symbole et le panneau conserve l’état d’attente. **Add Schema Configuration** ouvre désormais le sélecteur de dossier du projet. Le banc sélectionne un sous-dossier, annule et vérifie que le dossier reste vide. Un lien symbolique vers un dossier témoin hors du projet est absent du sélecteur. La confirmation du dossier atteint `VirtualFile.createChildData` et ne crée pas de fichier. La création de configuration, la découverte et l’interrogation restent à vérifier.
 
 ```sh
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --rank 79
 ```
 
 
-Le pont transmet les extensions déclarées aux fenêtres ordinaires, y compris les fournisseurs de notifications d’éditeur. Les tests vérifient les avis par projet, les fragments avant et après édition, le retrait des écouteurs et la lecture d’une entrée JAR depuis un chemin encodé. Dans le prototype de démarrage GraphQL, les services progressent jusqu’à la lecture des définitions locales et à `com.intellij.platform.backend.workspace.WorkspaceModel`. Le prototype de démarrage reste hors de l’intégration. Le modèle d’espace de travail et l’interface de sélection de projet restent à raccorder.
+Le pont transmet les extensions déclarées aux fenêtres ordinaires, y compris les fournisseurs de notifications d’éditeur. Les tests vérifient les avis par projet, les fragments avant et après édition, le retrait des écouteurs et la lecture d’une entrée JAR depuis un chemin encodé. Dans le prototype de démarrage GraphQL, les services progressent jusqu’à la lecture des définitions locales et à `com.intellij.platform.backend.workspace.WorkspaceModel`. Le prototype de démarrage reste hors de l’intégration. Le modèle d’espace de travail reste à raccorder pour le démarrage de la découverte.
 
 La progression de Makefile s’arrête sur `ProjectUtil`, `StringStubIndexExtension` et `ToolWindowManagerEx.getLayout`. Les autres fenêtres découvertes par le relevé des petites archives comprennent Space Code Reviews, les deux fenêtres Material Theme, Jupyter Variables, PHP Control Flow Viewer et Terminal. Elles font l’objet de rejeux ciblés.
 
@@ -68,3 +68,10 @@ Le rejeu par nom de fenêtre ouvre **Jupyter Variables** (Jupyter 263.8311.30, r
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
   --window '29:Jupyter Variables'
 ```
+
+
+```sh
+script/test-graphql-project-chooser-mac "$GRAPHQL_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+```
+
+La fenêtre **Material Theme: Favorite Themes Shuffle** (14.3.1, rang 28) affiche « Not running » et « Next Themes » sans diagnostic JVM dans le banc hors ligne. Le rejeu couvre son ouverture. La rotation et la disponibilité des fonctions selon la licence restent à vérifier.
