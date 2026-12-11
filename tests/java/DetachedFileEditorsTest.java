@@ -95,6 +95,21 @@ public final class DetachedFileEditorsTest {
         assert FileDocumentManager.getInstance().getDocument(file) == document;
         assert FileDocumentManager.getInstance().getFile(document) == file;
         assert FileDocumentManager.getInstance().getUnsavedDocuments().length == 0;
+        var message = new java.util.concurrent.atomic.AtomicReference<>("initial notice");
+        com.intellij.ui.EditorNotificationProvider notification = (project, candidate) -> {
+            assert com.intellij.openapi.application.ApplicationManager.getApplication().isReadAccessAllowed();
+            if (project != firstProject || candidate != file) return null;
+            return selected -> selected.getFile() == candidate ? new JLabel(message.get()) : null;
+        };
+        com.intellij.ui.EditorNotificationProvider.EP_NAME.register(notification);
+        var notices = com.intellij.ui.EditorNotifications.getInstance(firstProject);
+        assert ((JLabel)notices.getPanels(editor).get(0)).getText().equals("initial notice");
+        assert com.intellij.ui.EditorNotifications.getInstance(secondProject).getPanels(editor).isEmpty();
+        message.set("revised notice");
+        assert ((JLabel)notices.getPanels(editor).get(0)).getText().equals("initial notice");
+        notices.updateAllNotifications();
+        assert ((JLabel)notices.getPanels(editor).get(0)).getText().equals("revised notice");
+        java.lang.ref.Reference.reachabilityFence(notification);
         var textFile = new LightVirtualFile("second.txt");
         var text = (TextEditor) first.openFile(textFile, null, options).getAllEditors().get(0);
         assert first.getSelectedTextEditor() == text.getEditor() && first.getSelectedFiles()[0] == textFile;
