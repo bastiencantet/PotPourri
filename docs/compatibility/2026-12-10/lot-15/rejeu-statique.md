@@ -60,3 +60,11 @@ script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOS
 Le pont transmet les extensions déclarées aux fenêtres ordinaires, y compris les fournisseurs de notifications d’éditeur. Les tests vérifient les avis par projet, les fragments avant et après édition, le retrait des écouteurs et la lecture d’une entrée JAR depuis un chemin encodé. Dans le prototype de démarrage GraphQL, les services progressent jusqu’à la lecture des définitions locales et à `com.intellij.platform.backend.workspace.WorkspaceModel`. Le prototype de démarrage reste hors de l’intégration. Le modèle d’espace de travail et l’interface de sélection de projet restent à raccorder.
 
 La progression de Makefile s’arrête sur `ProjectUtil`, `StringStubIndexExtension` et `ToolWindowManagerEx.getLayout`. Les autres fenêtres découvertes par le relevé des petites archives comprennent Space Code Reviews, les deux fenêtres Material Theme, Jupyter Variables, PHP Control Flow Viewer et Terminal. Elles font l’objet de rejeux ciblés.
+
+
+Le rejeu par nom de fenêtre ouvre **Jupyter Variables** (Jupyter 263.8311.30, rang 29) dans une JVM isolée sans réseau. Il affiche « Open and run a Jupyter notebook file to preview Jupyter variables » sans diagnostic JVM. Un notebook exécuté et la lecture de ses variables restent à vérifier.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --window '29:Jupyter Variables'
+```

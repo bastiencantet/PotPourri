@@ -5,14 +5,17 @@ import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.ex.ComboBoxAction;
 import com.intellij.openapi.actionSystem.ex.CustomComponentAction;
+import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBList;
 import com.intellij.ui.components.JBTextArea;
 import com.intellij.ui.treeStructure.Tree;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.DefaultListModel;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
@@ -39,8 +42,20 @@ public class SwingWidgetsTest {
             checkToolbarComponents();
             checkAutoNavigation();
             checkIconLayers();
+            checkLazyColor();
         });
         System.out.println("Swing widget checks passed");
+    }
+
+    private static void checkLazyColor() {
+        var selected = new AtomicReference<Color>();
+        JBColor color = JBColor.lazy(selected::get);
+        selected.set(Color.RED);
+        check(color.getRed() == 255 && color.getAlpha() == 255, "Lazy color resolves on use");
+        Color transparent = new Color(0, 0, 255, 64);
+        selected.set(transparent);
+        check(color.getBlue() == 255 && color.getAlpha() == 64 && color.equals(transparent)
+              && color.hashCode() == transparent.hashCode(), "Lazy color reflects palette changes");
     }
 
     private static void checkLoadingDecorator() {
