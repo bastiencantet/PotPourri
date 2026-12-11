@@ -67,6 +67,50 @@ public class WindowWidgets implements ToolWindowFactory {
         } catch (IOException error) { throw new AssertionError(error); }
     }
 
+    public static final class ProgressWidget implements ToolWindowFactory {
+        private static JProgressBar bar;
+
+        @Override public void createToolWindowContent(Project project, ToolWindow window) {
+            bar = new JProgressBar(0, 100);
+            bar.setIndeterminate(true);
+            var contents = window.getContentManager();
+            contents.addContent(contents.getFactory().createContent(bar, "Progress", false));
+        }
+    }
+
+    private static void progressBarReportsReadOnlyState() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
+            var updates = new java.util.concurrent.atomic.AtomicInteger();
+            host.requestUpdate = updates::incrementAndGet;
+            assert frame(host, -1, ProgressWidget.class).contains("Working…");
+
+            var bar = ProgressWidget.bar;
+            int startingUpdates = updates.get();
+            bar.setIndeterminate(false);
+            bar.setValue(25);
+            assert updates.get() > startingUpdates;
+            assert frame(host, -3, ProgressWidget.class).contains("25%");
+
+            bar.setStringPainted(true);
+            bar.setString("Parsing module");
+            assert frame(host, -3, ProgressWidget.class).contains("Parsing module");
+
+            bar.setVisible(false);
+            assert !frame(host, -3, ProgressWidget.class).contains("Parsing module");
+            int hiddenUpdates = updates.get();
+            bar.setValue(50);
+            assert updates.get() == hiddenUpdates;
+
+            bar.setVisible(true);
+            frame(host, -3, ProgressWidget.class);
+            host.close();
+            int closedUpdates = updates.get();
+            bar.setValue(75);
+            assert updates.get() == closedUpdates;
+        });
+    }
+
     private static void tableSortingAndNavigation() {
         var items = new ArrayList<>(List.of("path-z"));
         var model = new com.intellij.util.ui.ListTableModel<String>(emptyColumns(), items, 0, SortOrder.ASCENDING);
@@ -266,6 +310,7 @@ public class WindowWidgets implements ToolWindowFactory {
     }
 
     public static void main(String[] args) throws Exception {
+        progressBarReportsReadOnlyState();
         SwingUtilities.invokeAndWait(() -> {
             var host = new WindowHost("Fixture", () -> "Example", new DataOutputStream(bytes));
             var notifications = new java.util.concurrent.atomic.AtomicInteger();
