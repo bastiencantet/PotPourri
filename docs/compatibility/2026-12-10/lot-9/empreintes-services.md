@@ -234,3 +234,8 @@ Pour reproduire, reprendre la commande du build 49 avec `POTPOURRI_PERF_BUILD=51
 Un passage instrumenté par plugin relève les compteurs après collecte et l’empreinte physique aux fermetures 1 et 10. GraphQL passe de 56,3 à 61,2 Mio d’empreinte physique, avec 1,11 Mio de tas utilisé supplémentaire. Jupyter passe de 49,0 à 54,1 Mio, avec 1,87 Mio de tas utilisé supplémentaire. Les compteurs de classes diminuent légèrement sur les deux passages. La réservation du tas et le cache de code JIT restent stables. Les réservations OpenJ9 et l’empreinte physique suivent des méthodes distinctes. Ces compteurs étayent une hausse du tas utilisé et laissent une partie de la hausse physique à attribuer. [Compteurs des fermetures 1 et 10](native-fermetures-build51.csv)
 
 Ajouter `--native` à la commande de la sonde de fermeture avec OpenJ9 et le JAR empaqueté du build 51.
+
+
+## Fermetures sur le build 52
+
+Le [rejeu sur le pont empaqueté](fermetures-build52.csv) confirme zéro chargeur après les dix fermetures Jupyter. GraphQL retient un chargeur à la première collecte du quatrième cycle des deux séries initiales. Le chargeur est absent au cycle suivant. Dans la troisième série, le chargeur du troisième cycle disparaît après 350 ms et une deuxième collecte, sans rouvrir de fenêtre. Les trois séries GraphQL se terminent avec zéro chargeur. Le dernier relevé complet avec dix workers actifs décrit le build 51. Ajouter `--retry-retained` à la commande de la sonde pour reproduire le rejeu avec collecte rapprochée.

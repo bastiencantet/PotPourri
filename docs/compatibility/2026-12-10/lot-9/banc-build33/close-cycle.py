@@ -19,7 +19,11 @@ for name in ('repository', 'archive', 'inventory', 'host', 'runtime', 'java_home
 parser.add_argument('probe', type=Path, nargs='?')
 parser.add_argument('--fixture', choices=('checkstyle', 'graphql', 'jupyter-variables'), default='checkstyle')
 parser.add_argument('--native', action='store_true', help='Sample OpenJ9 after the first and last close')
+parser.add_argument('--retry-retained', action='store_true',
+                    help='Retry collection before the next open when a loader remains after close')
 args = parser.parse_args()
+if args.retry_retained and args.probe is None:
+    parser.error('--retry-retained requires a loader probe')
 if args.native and args.probe is None:
     parser.error('--native requires a loader probe')
 sys.path.insert(0, str(args.repository / 'script'))
@@ -92,6 +96,17 @@ def measure(worker, initial, dump):
             result['loaders_after_gc'], result['last_retained_cycle'] = struct.unpack('>ii', worker.stdout.read(8))
         if args.native and cycle in (1, 10):
             result.update(native_snapshot(worker.pid, dump))
+        if args.retry_retained and result['loaders_after_gc']:
+            settled = []
+            for _ in range(3):
+                time.sleep(0.35)
+                worker.stdin.write(key + struct.pack('>i', -7))
+                worker.stdin.flush()
+                count, last = struct.unpack('>ii', worker.stdout.read(8))
+                settled.append({'count': count, 'cycle': last})
+                if count == 0:
+                    break
+            result['settled_collections'] = settled
         print(json.dumps(result), flush=True)
     worker.stdin.close()
     if worker.wait(timeout=10) != 0:
