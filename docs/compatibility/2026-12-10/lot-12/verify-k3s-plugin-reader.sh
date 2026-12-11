@@ -5,14 +5,18 @@ exec > >(tee -a /var/log/jzedi-kube-smoke.log /dev/ttyAMA0) 2>&1
 publish_events=false
 delete_proof=''
 apply_proof=''
+allow_fixture_creation=false
 if [[ "${1:-}" == "--publish-events" && $# == 1 ]]; then
     publish_events=true
 elif [[ "${1:-}" == "--delete-pod" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
     delete_proof=$2
 elif [[ "${1:-}" == "--apply-configmap" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
     apply_proof=$2
+elif [[ "${1:-}" == "--create-configmap" && $# == 2 && "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then
+    apply_proof=$2
+    allow_fixture_creation=true
 elif [[ $# != 0 ]]; then
-    echo "Expected --publish-events, --delete-pod or --apply-configmap with the fixture proof, or no arguments" >&2
+    echo "Expected --publish-events, --delete-pod, --apply-configmap or --create-configmap with the fixture proof, or no arguments" >&2
     exit 2
 fi
 seed=/mnt/jzedi-seed
@@ -62,7 +66,9 @@ if [[ -n "$delete_proof" ]]; then
 fi
 if [[ -n "$apply_proof" ]]; then
     kube annotate namespace "$namespace" "potpourri.local/apply-proof=$apply_proof"
-    kube -n "$namespace" create configmap fixture-config --from-literal=value=fixture-initial
+    if ! $allow_fixture_creation; then
+        kube -n "$namespace" create configmap fixture-config --from-literal=value=fixture-initial
+    fi
 fi
 kube -n "$namespace" create serviceaccount services-fixture
 kube -n "$namespace" create serviceaccount fixture-reader
@@ -108,12 +114,69 @@ if [[ -n "$apply_proof" ]]; then
     read_kube auth can-i patch configmap/fixture-config --namespace "$namespace" --quiet
     if read_kube auth can-i patch configmap/other-config --namespace "$namespace" --quiet ||
        read_kube auth can-i patch configmap/fixture-config --namespace default --quiet ||
-       read_kube auth can-i create configmaps --namespace "$namespace" --quiet ||
        read_kube auth can-i delete configmap/fixture-config --namespace "$namespace" --quiet; then
         echo 'Fixture account unexpectedly has permissions beyond its one ConfigMap'
         exit 1
     fi
-    echo 'JZEDI K3S ONE_CONFIGMAP_PATCH_ONLY'
+    if $allow_fixture_creation; then
+        kube apply -f - <<'YAML'
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: jzedi-one-fixture-configmap
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["configmaps"]
+        scope: Namespaced
+  matchConditions:
+    - name: fixture-account
+      expression: "request.userInfo.username == 'system:serviceaccount:fixture-space:fixture-reader'"
+  validations:
+    - expression: "request.namespace == 'fixture-space' && object.metadata.name == 'fixture-config'"
+      message: Only the named disposable ConfigMap may be created
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: jzedi-one-fixture-configmap
+spec:
+  policyName: jzedi-one-fixture-configmap
+  validationActions: [Deny]
+YAML
+        kube -n "$namespace" create role fixture-configmap-create --verb=create --resource=configmaps
+        kube -n "$namespace" create rolebinding fixture-configmap-create --role=fixture-configmap-create \
+            --serviceaccount="$namespace:fixture-reader"
+        read_kube auth can-i create configmaps --namespace "$namespace" --quiet
+        if read_kube auth can-i create configmaps --namespace default --quiet; then
+            echo 'Fixture account unexpectedly has create permission outside the namespace'
+            exit 1
+        fi
+        for attempt in $(seq 1 15); do
+            denial=$(read_kube -n "$namespace" create configmap other-config --dry-run=server \
+                --from-literal=value=denied 2>&1 || true)
+            if [[ "$denial" == *'Only the named disposable ConfigMap may be created'* ]]; then break; fi
+            if [[ "$attempt" == 15 ]]; then
+                echo 'The admission policy did not reject the dry run for the wrong ConfigMap'
+                exit 1
+            fi
+            sleep 1
+        done
+        read_kube -n "$namespace" create configmap fixture-config --dry-run=server --from-literal=value=probe
+        [[ -z $(kube -n "$namespace" get configmap fixture-config --ignore-not-found -o name) ]]
+        echo 'JZEDI K3S ONE_CONFIGMAP_CREATE_ONLY'
+    else
+        if read_kube auth can-i create configmaps --namespace "$namespace" --quiet; then
+            echo 'Fixture account unexpectedly has create permission'
+            exit 1
+        fi
+        echo 'JZEDI K3S ONE_CONFIGMAP_PATCH_ONLY'
+    fi
 fi
 echo 'JZEDI K3S READ_AND_DENIAL_VERIFIED'
 read_kube proxy --address=0.0.0.0 --port=18081 --accept-hosts='^127[.]0[.]0[.]1(:[0-9]+)?$' &
@@ -174,7 +237,7 @@ else
     echo 'JZEDI K3S READ_ONLY_LOOPBACK_READY'
     if [[ -n "$apply_proof" ]]; then
         for attempt in $(seq 1 95); do
-            value=$(kube -n "$namespace" get configmap fixture-config -o jsonpath='{.data.value}')
+            value=$(kube -n "$namespace" get configmap fixture-config --ignore-not-found -o jsonpath='{.data.value}')
             if [[ "$value" == fixture-revised ]]; then break; fi
             if [[ "$attempt" == 95 ]]; then
                 kube delete namespace "$namespace" --wait=true --timeout=60s
@@ -197,4 +260,8 @@ else
     kube -n "$namespace" delete pod fixture-worker --grace-period=2 --wait=true
 fi
 kube delete namespace "$namespace" --wait=true --timeout=60s
+if $allow_fixture_creation; then
+    kube delete validatingadmissionpolicybinding jzedi-one-fixture-configmap
+    kube delete validatingadmissionpolicy jzedi-one-fixture-configmap
+fi
 echo 'JZEDI K3S LIVE_REPLAY_NAMESPACE_REMOVED'

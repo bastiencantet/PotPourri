@@ -109,7 +109,7 @@ static int apply_configmap(const char *file) {
         }
         if (unlink("configmap-apply-ack") || rename("configmap-apply-request", "applied-configmap.yaml"))
             return 3;
-        exists = 1;
+        if (access("live-configmap-create", F_OK) != 0) exists = 1;
     } else if (rename("pending-configmap.yaml", "applied-configmap.yaml")) {
         return 3;
     }
@@ -730,7 +730,8 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
 
             def applied_fixture(current):
                 calls = (scratch / "calls").read_text().splitlines()
-                outcome = "created" if sequence == 1 and guest_port is None else "configured"
+                may_create = guest_port is None or (scratch / "live-configmap-create").exists()
+                outcome = "created" if sequence == 1 and may_create else "configured"
                 return (calls.count("apply fixture-configmap.yaml") == sequence
                         and applied.exists() and applied.read_text() == source
                         and any(kind == 1 and f"configmap/{CONFIG_MAP} {outcome}" in label
@@ -1107,11 +1108,25 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
     namespace = request("GET", f"/api/v1/namespaces/{NAMESPACE}")
     if namespace["metadata"].get("annotations", {}).get("potpourri.local/apply-proof") != args.guest_apply_proof:
         raise RuntimeError("The ConfigMap guest proof does not match the disposable namespace")
-    before = request("GET", endpoint)
-    identity = before["metadata"]["uid"]
-    version = before["metadata"]["resourceVersion"]
-    if before["data"]["value"] != "fixture-initial" or not identity:
-        raise RuntimeError("The fixture ConfigMap is not in its expected initial state")
+    collection = f"/api/v1/namespaces/{NAMESPACE}/configmaps"
+    if args.create_guest_configmap:
+        missing = request("GET", endpoint, status=404)
+        if missing.get("reason") != "NotFound":
+            raise RuntimeError("The ConfigMap must be absent before the first Apply")
+        wrong = json.dumps({"apiVersion": "v1", "kind": "ConfigMap",
+                           "metadata": {"name": "other-config", "namespace": NAMESPACE}, "data": {"value": "probe"}})
+        rejected = request("POST", collection + "?dryRun=All", wrong,
+                           {"Content-Type": "application/json"}, status=403)
+        if "Only the named disposable ConfigMap may be created" not in rejected.get("message", ""):
+            raise RuntimeError("The admission policy did not reject the dry run for another ConfigMap")
+        identity = version = None
+        (scratch / "live-configmap-create").touch()
+    else:
+        before = request("GET", endpoint)
+        identity = before["metadata"]["uid"]
+        version = before["metadata"]["resourceVersion"]
+        if before["data"]["value"] != "fixture-initial" or not identity:
+            raise RuntimeError("The fixture ConfigMap is not in its expected initial state")
     forbidden = request("PATCH", f"/api/v1/namespaces/{NAMESPACE}/configmaps/other-config", "{}",
                         {"Content-Type": "application/merge-patch+json"}, status=403)
     if forbidden.get("reason") != "Forbidden":
@@ -1123,7 +1138,7 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
     errors = []
 
     def observe():
-        nonlocal version
+        nonlocal identity, version
         for value in ("fixture-first", "fixture-revised"):
             while not stopped.is_set() and not request_file.exists():
                 stopped.wait(0.05)
@@ -1135,8 +1150,16 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
                             f"  namespace: {NAMESPACE}\ndata:\n  value: {value}\n# apply-fixture\n")
                 if contents != expected or not (scratch / "allow-configmap-apply").exists():
                     raise RuntimeError("The apply intent did not match the approved fixture")
-                patch = json.dumps({"metadata": {"uid": identity, "resourceVersion": version}, "data": {"value": value}})
-                reply = request("PATCH", endpoint, patch, {"Content-Type": "application/merge-patch+json"})
+                if identity is None:
+                    manifest = json.dumps({"apiVersion": "v1", "kind": "ConfigMap",
+                                           "metadata": {"name": CONFIG_MAP, "namespace": NAMESPACE},
+                                           "data": {"value": value}})
+                    reply = request("POST", collection, manifest, {"Content-Type": "application/json"}, status=201)
+                    identity = reply["metadata"]["uid"]
+                else:
+                    patch = json.dumps({"metadata": {"uid": identity, "resourceVersion": version},
+                                        "data": {"value": value}})
+                    reply = request("PATCH", endpoint, patch, {"Content-Type": "application/merge-patch+json"})
                 current = request("GET", endpoint)
                 metadata = current["metadata"]
                 if (metadata["uid"] != identity or metadata["name"] != CONFIG_MAP or metadata["namespace"] != NAMESPACE
@@ -1146,7 +1169,12 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
                 version = metadata["resourceVersion"]
                 revisions.append(value)
                 (scratch / "configmap-apply-ack").touch()
-                while not stopped.is_set() and request_file.exists():
+                while not stopped.is_set():
+                    try:
+                        if request_file.read_text() != expected:
+                            break
+                    except FileNotFoundError:
+                        break
                     stopped.wait(0.01)
             except Exception as failure:
                 errors.append(failure)
@@ -1168,7 +1196,10 @@ def replay_guest_apply(args, directory, scratch, java, base, initial, kubectl, c
         raise errors[0]
     if revisions != ["fixture-first", "fixture-revised"]:
         raise RuntimeError(f"Unexpected ConfigMap revisions observed on K3s: {revisions}")
-    print("The two explicit Apply actions changed the same ConfigMap on disposable K3s", flush=True)
+    if args.create_guest_configmap:
+        print("The explicit Apply actions created and patched the same ConfigMap on disposable K3s", flush=True)
+    else:
+        print("The two explicit Apply actions changed the same ConfigMap on disposable K3s", flush=True)
 
 
 def run(args, directory):
@@ -1196,10 +1227,12 @@ def run(args, directory):
     if guest_proof is not None and (args.scenario != "pod-delete" or args.disposable_guest_port is None
             or not re.fullmatch(r"[0-9a-f]{32}", guest_proof)):
         raise ValueError("The guest proof is only valid for a live fixture pod-delete scenario")
-    apply_proof = args.guest_apply_proof
+    apply_proof = getattr(args, "guest_apply_proof", None)
     if apply_proof is not None and (args.scenario != "configmap-apply" or args.disposable_guest_port is None
             or not re.fullmatch(r"[0-9a-f]{32}", apply_proof)):
         raise ValueError("The guest apply proof is only valid for a live fixture ConfigMap scenario")
+    if getattr(args, "create_guest_configmap", False) and apply_proof is None:
+        raise ValueError("Creating the disposable ConfigMap requires the fixture proof")
     if args.disposable_guest_port is not None:
         if args.scenario not in ("pod-compare", "configmap-apply", "pod-logs", "events-reopen", "events-live-table", "pod-delete"):
             raise ValueError("This scenario requires a simulated API")
@@ -1371,6 +1404,8 @@ if __name__ == "__main__":
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--guest-apply-proof",
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --apply-configmap")
+    parser.add_argument("--create-guest-configmap", action="store_true",
+                        help="Require absence before Apply and the guest admission policy for fixture creation")
     parser.add_argument("--idea-app", type=Path,
                         help="Use Ktor from the pinned IDEA Community 252.28539.166 bundle for this lab replay")
 
