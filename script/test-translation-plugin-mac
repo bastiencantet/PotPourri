@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Initialize the pinned Translation Wordbook with an offline, disposable database."""
+import argparse
+from pathlib import Path
+import signal
+import sqlite3
+import struct
+import subprocess
+import tempfile
+import time
+
+from plugin_window_fixture import command, read_window_rows, stage
+
+ARCHIVE = 'cb17a3eada0d954afeacc955de0d88783a27c9837aef92a11f9cb69a69c8a3cf'
+DRIVER = 'e7f9ac47f4ae61f2e63157a1f97e0750cb6fd90c9d0bf25f188260e732f284fa'
+HOST_PROPERTIES = ['-Dpotpourri.host.name=Jzedi', '-Dpotpourri.host.product=JZ',
+                   '-Dpotpourri.host.version=0.1.19', '-Dpotpourri.host.compatibility-build=252.28539.166']
+
+
+def exercise(worker, initial, ready=None):
+    controls = read_window_rows(worker, initial)
+    deadline = time.monotonic() + 10
+    refresh = struct.pack('>qi', 1, -3)
+    while True:
+        labels = {label for _, _, label in controls}
+        if 'ALL' in labels and 'Refresh' in labels and any(kind == 2 for kind, _, _ in controls):
+            break
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'The Wordbook did not display its initialized table: {controls}')
+        time.sleep(0.1)
+        controls = read_window_rows(worker, refresh)
+    button = next(index for kind, index, label in controls if kind == 5 and label == 'Refresh')
+    read_window_rows(worker, struct.pack('>qi', 1, button))
+    if ready is not None:
+        ready(worker)
+    worker.stdin.close()
+    if worker.wait(timeout=5):
+        raise RuntimeError('Translation worker failed on shutdown')
+
+
+def timeout(*_):
+    raise TimeoutError('Translation window worker timed out')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('archive', 'inventory', 'host', 'runtime', 'java_home', 'driver'):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    signal.signal(signal.SIGALRM, timeout)
+    with tempfile.TemporaryDirectory(dir='/private/tmp', prefix='pp-translation-') as tmp:
+        directory = Path(tmp)
+        project = directory / 'fixture-project'
+        project.mkdir()
+        scratch, java, base, initial = stage(args, directory, ARCHIVE, window_name='Translation.Wordbook',
+                                              project_root=project, dependencies=[(args.driver, DRIVER)])
+        launch = command(directory, scratch, java, base)
+        launch[4:4] = HOST_PROPERTIES
+        env = {'HOME': str(scratch), 'TMPDIR': str(scratch), 'PATH': '/usr/bin:/bin'}
+        diagnostics = directory / 'worker.log'
+        with diagnostics.open('wb') as log:
+            try:
+                with subprocess.Popen(launch, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      stderr=log) as worker:
+                    try:
+                        signal.alarm(20)
+                        exercise(worker, initial)
+                    finally:
+                        signal.alarm(0)
+                        if worker.poll() is None:
+                            worker.kill()
+            except Exception as failure:
+                failure.add_note(diagnostics.read_text(errors='replace')[-3500:])
+                raise
+        log = diagnostics.read_text(errors='replace')
+        if 'INITIALIZING -> RUNNING' not in log or any(text in log for text in (
+                'INITIALIZATION_ERROR', 'NO_DRIVER', ' must only be used from the Event Dispatch Thread')):
+            raise RuntimeError(f'Translation did not reach a clean RUNNING state: {log[-3500:]}')
+        databases = list(scratch.rglob('wordbook.sqlite'))
+        if len(databases) != 1:
+            raise RuntimeError(f'Expected one disposable Wordbook database, got {databases}')
+        with sqlite3.connect(databases[0].as_uri() + '?mode=ro', uri=True) as db:
+            if db.execute('PRAGMA quick_check').fetchone() != ('ok',):
+                raise RuntimeError('The Wordbook database failed its integrity check')
+            if not db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' LIMIT 1").fetchone():
+                raise RuntimeError('The plugin did not initialize the Wordbook schema')
+    print('Verified offline Translation Wordbook initialization, refresh, SQLite integrity and clean shutdown')

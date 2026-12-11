@@ -6,7 +6,7 @@ Le banc macOS ARM64 a vérifié l’empreinte des archives épinglées avant cha
 |---|---|---|
 | Flutter | Flutter Inspector | Fenêtre ouverte avec **No running applications**. Une application Flutter active reste à tester. |
 | Dart | Dart Analysis | Fenêtre ouverte. **Group by Severity** et **Autoscroll to Source** changent puis rétablissent chacun leur état dans la même JVM. |
-| Translation | Translation.Wordbook | Onglet ouvert avec les actions d’en-tête et le chargement. L’initialisation échoue sur `ApplicationInfo` |
+| Translation | Translation.Wordbook | Carnet initialisé et rafraîchi hors ligne avec une base SQLite jetable |
 | Key Promoter X | Key Promoter X | Fenêtre ouverte. Activation puis désactivation de `Snooze Notifications` visibles dans le même worker |
 | CheckStyle | CheckStyle | Onglet Scan ouvert. Le filtre **Display Warnings** change puis rétablit son état. Analyses et intégration VCS à vérifier |
 | PlantUML | PlantUML | Écran d’accueil ouvert. Le menu change puis rétablit l’option de bordure autour des liens |
@@ -41,4 +41,15 @@ Le rejeu Flutter Inspector ouvre son écran vide après la prise en charge des t
 script/test-flutter-inspector-plugin-mac "$FLUTTER_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVES" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --rank 15 --rank 72
 script/replay-pinned-windows-mac "$PWD" "$ARCHIVES" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" --rank 15 --provider-rank 11
+```
+
+## Carnet Translation hors ligne
+
+Translation 3.9.4 passe de `INITIALIZING` à `RUNNING` avec le profil de compatibilité `252.28539.166`, l’identité Jzedi et le pilote SQLite JDBC `3.44.1.0` vérifié dans le banc. Le plugin affiche le tableau **ALL**, accepte **Refresh**, puis libère ses services Swing à la fermeture. Le banc ouvre la base `wordbook.sqlite` en lecture seule après l’arrêt et vérifie son schéma et `PRAGMA quick_check`. Le pilote est fourni au banc séparément. Les fournisseurs de traduction et l’ajout de mots restent à vérifier. [SQLite JDBC 3.44.1.0](https://github.com/xerial/sqlite-jdbc/discussions/1025)
+
+Le pont donne à chaque fenêtre son propre stockage d’identifiants en mémoire et l’efface à la fermeture. Les tests utilisent une valeur factice. Le lecteur d’icônes SVG respecte les limites d’octets, de dimensions et de complexité du document. La fixture vérifie le pixel produit et le refus d’une référence de fichier externe. [Moteur JSVG](https://github.com/weisJ/jsvg)
+
+```sh
+script/test-translation-plugin-mac "$TRANSLATION_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" \
+  "$RUNTIME_WITH_JSVG" "$OPENJ9_HOME" "$SQLITE_JDBC_JAR"
 ```

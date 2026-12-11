@@ -14,7 +14,12 @@ build = os.environ.get('POTPOURRI_PERF_BUILD', '33')
 extra_archives = {
     'dart': os.environ.get('POTPOURRI_PERF_DART_ARCHIVE'),
     'flutter-inspector': os.environ.get('POTPOURRI_PERF_FLUTTER_ARCHIVE'),
+    'translation': os.environ.get('POTPOURRI_PERF_TRANSLATION_ARCHIVE'),
 }
+translation_runtime = os.environ.get('POTPOURRI_PERF_TRANSLATION_RUNTIME')
+translation_driver = os.environ.get('POTPOURRI_PERF_TRANSLATION_DRIVER')
+if extra_archives['translation'] and (not translation_runtime or not translation_driver):
+    raise ValueError('Translation needs its verified desktop runtime and SQLite JDBC driver')
 if not re.fullmatch(r'[0-9]+', build):
     raise ValueError('POTPOURRI_PERF_BUILD must be a build number')
 
@@ -140,8 +145,10 @@ for run in range(1, 4):
                     if not archive:
                         continue
                     with (scratch / f'{kind}.log').open('wb') as log:
+                        runtime = translation_runtime if kind == 'translation' else lab / 'lab/runtime'
+                        dependencies = [translation_driver] if kind == 'translation' else []
                         process = subprocess.Popen([sys.executable, '-B', worker, kind, potpourri, scratch,
-                            archive, inventory, host, lab / 'lab/runtime', java_home],
+                            archive, inventory, host, runtime, java_home, *dependencies],
                             stdout=log, stderr=log, start_new_session=True)
                     tasks.append(process)
                     measured.append(process)

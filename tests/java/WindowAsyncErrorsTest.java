@@ -17,6 +17,9 @@ import kotlinx.coroutines.*;
 public final class WindowAsyncErrorsTest implements ToolWindowFactory {
     private static final List<ClassLoader> loaders = new ArrayList<>();
     private static final List<ClassLoader> disposedLoaders = new ArrayList<>();
+    private static final List<com.intellij.ide.passwordSafe.PasswordSafe> stores = new ArrayList<>();
+    private static final com.intellij.credentialStore.CredentialAttributes CREDENTIAL =
+            new com.intellij.credentialStore.CredentialAttributes("fixture-service", "fixture-user", null, true);
 
     public static final class UiService implements com.intellij.openapi.Disposable {
         @Override public void dispose() {
@@ -28,6 +31,11 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
     @Override public void createToolWindowContent(Project project, ToolWindow window) {
         loaders.add(Thread.currentThread().getContextClassLoader());
         com.intellij.openapi.application.ApplicationManager.getApplication().getService(UiService.class);
+        var store = com.intellij.ide.passwordSafe.PasswordSafe.Companion.getInstance();
+        assert store.getPassword(CREDENTIAL) == null;
+        store.setPassword(CREDENTIAL, "fixture-value-" + loaders.size());
+        assert store.getPassword(CREDENTIAL).equals("fixture-value-" + loaders.size());
+        stores.add(store);
         var manager = window.getContentManager();
         manager.addContent(manager.getFactory().createContent(new JButton("Refresh"), "Test", false));
     }
@@ -117,6 +125,7 @@ public final class WindowAsyncErrorsTest implements ToolWindowFactory {
             Thread.setDefaultUncaughtExceptionHandler(original);
         }
         assert disposedLoaders.size() == 3 && disposedLoaders.containsAll(loaders);
-        System.out.println("Asynchronous window error and EDT disposal checks passed");
+        assert stores.size() == 3 && stores.stream().allMatch(store -> store.getPassword(CREDENTIAL) == null);
+        System.out.println("Asynchronous window error, EDT disposal and credential isolation checks passed");
     }
 }

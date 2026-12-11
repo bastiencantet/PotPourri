@@ -20,7 +20,7 @@ marker = {'docker': b'fixture-log-line', 'kubernetes': b'fixture-worker',
           'plantuml': b'Show Border Around Links',
           'checkstyle': '☐ Display Warnings'.encode(),
           'dart': '☐ Group by Severity'.encode(),
-          'flutter-inspector': b'No running applications'}[kind]
+          'flutter-inspector': b'No running applications'}.get(kind)
 scenario = 'logs' if kind == 'docker' else 'workloads'
 window_names = {
     'key-promoter': 'Key Promoter X',
@@ -28,6 +28,7 @@ window_names = {
     'checkstyle': 'CheckStyle',
     'dart': 'Dart Analysis',
     'flutter-inspector': 'Flutter Inspector',
+    'translation': 'Translation.Wordbook',
 }
 
 
@@ -35,11 +36,27 @@ def instrument_command(directory, scratch, java, base, **kwargs):
     arguments = original_command(directory, scratch, java, base, **kwargs)
     heap = scratch / "heap.txt"
     (coordination / (kind + "-heap")).write_text(str(heap))
-    arguments[4:4] = ["-Xdump:none", f"-Xdump:java:events=user,file={heap}"]
+    arguments[4:4] = ["-Xdump:none", f"-Xdump:java:events=user,file={heap}",
+                      *module.get("HOST_PROPERTIES", ())]
     return arguments
 
 
+def pause_at_checkpoint(worker):
+    remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
+    try:
+        (coordination / kind).write_text(str(worker.pid))
+        deadline = time.monotonic() + 90
+        while not (coordination / 'release').exists():
+            if time.monotonic() > deadline or worker.poll() is not None:
+                raise RuntimeError(f'{kind} worker did not stay ready')
+            time.sleep(0.05)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, remaining, interval)
+
+
 def measure(worker, *args):
+    if kind == 'translation':
+        return exercise(worker, *args, ready=pause_at_checkpoint)
     stream = worker.stdout
     class Observed:
         ready = False
@@ -48,16 +65,7 @@ def measure(worker, *args):
             value = stream.read(size)
             if not self.ready and marker in value:
                 self.ready = True
-                remaining, interval = signal.setitimer(signal.ITIMER_REAL, 0)
-                try:
-                    (coordination / kind).write_text(str(worker.pid))
-                    deadline = time.monotonic() + 90
-                    while not (coordination / 'release').exists():
-                        if time.monotonic() > deadline or worker.poll() is not None:
-                            raise RuntimeError(f'{kind} worker did not stay ready')
-                        time.sleep(0.05)
-                finally:
-                    signal.setitimer(signal.ITIMER_REAL, remaining, interval)
+                pause_at_checkpoint(worker)
             return value
 
     worker.stdout = Observed()
@@ -75,7 +83,12 @@ with tempfile.TemporaryDirectory(prefix=f'pp-measure-{kind}-', dir='/private/tmp
     directory = Path(directory)
     if kind in window_names:
         from plugin_window_fixture import stage
-        scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_names[kind])
+        dependencies = [(extra[0], module['DRIVER'])] if kind == 'translation' else []
+        project = directory / 'fixture-project' if kind == 'translation' else None
+        if project is not None:
+            project.mkdir()
+        scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_names[kind],
+                                              dependencies=dependencies, project_root=project)
         env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
         with subprocess.Popen(instrument_command(directory, scratch, java, base), cwd=scratch, env=env,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
