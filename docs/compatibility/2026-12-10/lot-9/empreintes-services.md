@@ -157,3 +157,26 @@ Trois démarrages du ZIP build 45 signés localement utilisent le JAR exact extr
 Le [relevé par processus](empreintes-services-build45.csv) conserve les 27 paliers. Le [relevé du tas](heap-build45.csv) et les [compteurs OpenJ9](native-build45.csv) donnent chacun 24 échantillons. Le palier zéro varie pendant le démarrage de l’IDE. Les huit workers terminent leur scénario après les relevés. Deux plugins hétérogènes supplémentaires et la mesure des JVM ouvertes depuis l’interface de Jzedi restent à vérifier.
 
 Ajouter `POTPOURRI_PERF_TRANSLATION_ARCHIVE="$TRANSLATION_ZIP"`, `POTPOURRI_PERF_TRANSLATION_RUNTIME="$RUNTIME_WITH_JSVG"` et `POTPOURRI_PERF_TRANSLATION_DRIVER="$SQLITE_JDBC_JAR"` à la commande du build 39 pour reproduire le huitième scénario avec le build 45.
+
+
+## Dix plugins chargés sur macOS ARM64 · build 49
+
+Trois passages utilisent le ZIP Jzedi `775966c553` et le pont exact PotPourri `475f3d1`, SHA-256 `0efbda49a47965c2cec49f08102a5d98b642d350e1de77ff9acf1b5de4d29b85`. Le banc rejoint les huit parcours du build 45 avec GraphQL et Jupyter. GraphQL ouvre le sélecteur, sélectionne un sous-dossier et annule. Jupyter Variables affiche l’écran d’attente sans kernel. Flutter Inspector conserve son écran d’attente sans application. Les JVM sont pilotées séparément de Jzedi. Chaque worker reste ouvert jusqu’au relevé des dix JVM et termine ensuite son scénario.
+
+| Plugins chargés | RSS total médian | Empreintes physiques additionnées, médiane | Min.–max. |
+|---:|---:|---:|---:|
+| 0 | 256,08 Mio | 125,2 Mio | 33,4–193,5 Mio |
+| 1 | 453,37 Mio | 295,0 Mio | 294,3–298,2 Mio |
+| 2 | 588,90 Mio | 384,0 Mio | 383,2–384,4 Mio |
+| 3 | 611,54 Mio | 426,9 Mio | 425,4–427,3 Mio |
+| 4 | 707,97 Mio | 477,8 Mio | 477,1–479,9 Mio |
+| 5 | 764,51 Mio | 534,1 Mio | 533,3–537,1 Mio |
+| 6 | 809,65 Mio | 572,3 Mio | 571,4–573,7 Mio |
+| 7 | 835,64 Mio | 610,3 Mio | 609,1–611,4 Mio |
+| 8 | 897,22 Mio | 668,6 Mio | 668,3–670,0 Mio |
+| 9 | 970,17 Mio | 725,9 Mio | 725,6–727,5 Mio |
+| 10 | 893,35 Mio | 776,8 Mio | 776,1–777,7 Mio |
+
+Le [relevé par processus](empreintes-services-build49.csv) conserve les 33 paliers. Le [relevé du tas](heap-build49.csv) et les [compteurs OpenJ9](native-build49.csv) donnent chacun 30 échantillons. Le banc place les copies des workers sous un répertoire temporaire commun pour le retirer après un arrêt forcé. La mesure des JVM lancées par l’interface et la répétition des fermetures avec plusieurs plugins restent ouvertes.
+
+Ajouter `POTPOURRI_PERF_GRAPHQL_ARCHIVE="$GRAPHQL_ZIP"`, `POTPOURRI_PERF_JUPYTER_ARCHIVE="$JUPYTER_ZIP"` et `POTPOURRI_PERF_WINDOW_RUNTIME="$RUNTIME_WITH_SWING"` aux variables du build 45. Utiliser `POTPOURRI_PERF_BUILD=49` et le ZIP 49 avec son pont exact.

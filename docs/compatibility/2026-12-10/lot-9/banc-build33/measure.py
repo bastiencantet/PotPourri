@@ -15,9 +15,12 @@ extra_archives = {
     'dart': os.environ.get('POTPOURRI_PERF_DART_ARCHIVE'),
     'flutter-inspector': os.environ.get('POTPOURRI_PERF_FLUTTER_ARCHIVE'),
     'translation': os.environ.get('POTPOURRI_PERF_TRANSLATION_ARCHIVE'),
+    'graphql': os.environ.get('POTPOURRI_PERF_GRAPHQL_ARCHIVE'),
+    'jupyter-variables': os.environ.get('POTPOURRI_PERF_JUPYTER_ARCHIVE'),
 }
 translation_runtime = os.environ.get('POTPOURRI_PERF_TRANSLATION_RUNTIME')
 translation_driver = os.environ.get('POTPOURRI_PERF_TRANSLATION_DRIVER')
+window_runtime = Path(os.environ.get('POTPOURRI_PERF_WINDOW_RUNTIME', lab / 'lab/runtime'))
 if extra_archives['translation'] and (not translation_runtime or not translation_driver):
     raise ValueError('Translation needs its verified desktop runtime and SQLite JDBC driver')
 if not re.fullmatch(r'[0-9]+', build):
@@ -72,7 +75,7 @@ def measure_heap(run, coordination, processes):
 
 
 for run in range(1, 4):
-    with tempfile.TemporaryDirectory(prefix='jzedi-services-measure-', dir='/private/tmp') as temporary:
+    with tempfile.TemporaryDirectory(prefix='pp-m-', dir='/private/tmp') as temporary:
         scratch = Path(temporary)
         home = scratch / 'home'
         data = scratch / 'data'
@@ -145,7 +148,11 @@ for run in range(1, 4):
                     if not archive:
                         continue
                     with (scratch / f'{kind}.log').open('wb') as log:
-                        runtime = translation_runtime if kind == 'translation' else lab / 'lab/runtime'
+                        runtime = lab / 'lab/runtime'
+                        if kind == 'translation':
+                            runtime = translation_runtime
+                        elif kind in ('graphql', 'jupyter-variables'):
+                            runtime = window_runtime
                         dependencies = [translation_driver] if kind == 'translation' else []
                         process = subprocess.Popen([sys.executable, '-B', worker, kind, potpourri, scratch,
                             archive, inventory, host, runtime, java_home, *dependencies],

@@ -21,7 +21,7 @@ def button(controls, label, enabled=True):
     return found[0]
 
 
-def exercise(worker, initial):
+def exercise(worker, initial, ready=None):
     def click(controls, label):
         return read_window_rows(worker, struct.pack(">qi", 1, button(controls, label)))
 
@@ -35,6 +35,8 @@ def exercise(worker, initial):
     selection = click(chooser, "fixture-subdirectory")
     button(selection, "OK")
     button(click(selection, "Cancel"), "Add Schema Configuration")
+    if ready is not None:
+        ready(worker)
     worker.stdin.close()
     if worker.wait(timeout=10) != 0:
         raise RuntimeError("GraphQL worker failed on shutdown")

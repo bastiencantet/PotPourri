@@ -11,7 +11,7 @@ from types import SimpleNamespace
 kind, repo, coordination, *files = sys.argv[1:]
 repo, coordination = Path(repo), Path(coordination)
 sys.path.insert(0, str(repo / 'script'))
-script = repo / f'script/test-{kind}-plugin-mac'
+script = repo / ('script/test-graphql-project-chooser-mac' if kind == 'graphql' else f'script/test-{kind}-plugin-mac')
 module = runpy.run_path(str(script))
 exercise = module['exercise']
 original_command = module["command"]
@@ -29,6 +29,8 @@ window_names = {
     'dart': 'Dart Analysis',
     'flutter-inspector': 'Flutter Inspector',
     'translation': 'Translation.Wordbook',
+    'graphql': 'GraphQL',
+    'jupyter-variables': 'Jupyter Variables',
 }
 
 
@@ -55,7 +57,7 @@ def pause_at_checkpoint(worker):
 
 
 def measure(worker, *args):
-    if kind == 'translation':
+    if kind in ('translation', 'graphql', 'jupyter-variables'):
         return exercise(worker, *args, ready=pause_at_checkpoint)
     stream = worker.stdout
     class Observed:
@@ -79,14 +81,16 @@ archive, inventory, host, runtime, java_home, *extra = map(Path, files)
 args = SimpleNamespace(archive=archive, inventory=inventory, host=host, runtime=runtime,
                        java_home=java_home, scenario=scenario, idea_app=None,
                        yaml=extra[0] if extra else None, disposable_guest_port=None)
-with tempfile.TemporaryDirectory(prefix=f'pp-measure-{kind}-', dir='/private/tmp') as directory:
+with tempfile.TemporaryDirectory(prefix=f'{kind}-', dir=coordination) as directory:
     directory = Path(directory)
     if kind in window_names:
         from plugin_window_fixture import stage
         dependencies = [(extra[0], module['DRIVER'])] if kind == 'translation' else []
-        project = directory / 'fixture-project' if kind == 'translation' else None
+        project = directory / 'fixture-project' if kind in ('translation', 'graphql') else None
         if project is not None:
             project.mkdir()
+        if kind == 'graphql':
+            (project / 'fixture-subdirectory').mkdir()
         scratch, java, base, initial = stage(args, directory, module["ARCHIVE"], window_name=window_names[kind],
                                               dependencies=dependencies, project_root=project)
         env = {"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"}
