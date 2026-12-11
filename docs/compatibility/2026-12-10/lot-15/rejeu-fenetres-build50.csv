@@ -1,0 +1,32 @@
+rank,window,provider_rank,status,first_diagnostic,visible_labels
+9,Services · Docker,,displayed,,View options | Docker | Docker Registries | Kubernetes | Add default configuration · Docker
+11,Dart Analysis,,displayed,,Restart Dart Analysis Server | ☐ Analyzer Settings | ☐ Autoscroll to Source | ☑ Group by Severity | ☐ Filter
+12,Pull Requests,,blocked,java.lang.IllegalStateException: No window content,
+13,Merge Requests,,blocked,java.lang.ClassNotFoundException: com.intellij.collaboration.async.CoroutineUtilKt,
+15,Flutter Inspector,,displayed,,No running applications
+15,Flutter Deep Links,,blocked,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,
+15,Flutter DevTools,,blocked,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,
+15,Flutter DevTools Extensions,,blocked,java.lang.ClassNotFoundException: com.jetbrains.lang.dart.sdk.DartSdk,
+15,Flutter Property Editor,,displayed,,<html>The Flutter Property Editor requires a</html> | <html>newer version of the Dart plugin.</html>
+15,Flutter Widget Preview,,no actionable content,,
+46,Plots,,blocked,java.lang.ClassNotFoundException: com.intellij.ui.tabs.impl.JBEditorTabs,
+46,SciView,,blocked,java.lang.ClassNotFoundException: com.jetbrains.python.debugger.containerview.PyDataView,
+52,Translation.Wordbook,,displayed,,Refresh | Word of the Day | Window actions | Working… | Initializing...
+54,Endpoints,,blocked,java.lang.ClassNotFoundException: com.intellij.microservices.endpoints.EndpointsProjectModel,
+68,Key Promoter X,,displayed,,Reset Statistics | ☐ Snooze Notifications | Sponsor | | | YouTube
+71,make,,blocked,java.lang.ClassNotFoundException: com.intellij.openapi.project.ProjectUtil,
+72,CheckStyle,,partial,java.lang.NoClassDefFoundError: com.intellij.openapi.vcs.changes.ChangeListManager,Close CheckStyle Window | Stop the Running Scan | Refresh Results | Check Current File | Check Module | Check Project | Check All Modified Files | Check Files in the Current Change List
+79,GraphQL,,displayed,,Add Schema Configuration | Edit Selected Schema Configuration | Restart Schema Discovery | Help | Expand All | Collapse All | Schema discovery has not completed
+86,Remote Host,,blocked,java.lang.ClassNotFoundException: com.intellij.ui.ComboboxWithBrowseButton,
+86,File Transfer,,blocked,java.lang.IllegalStateException: No window content,
+95,PlantUML,,displayed,,Reload PlantUml Diagrams · Unavailable (java.lang.NoClassDefFoundError: com.intellij.openapi.components.ApplicationComponent) | Copy Current Diagram to Clipboard | Save Current Diagram Only | Save All Pages | Zoom In | Zoom Out | Actual Zoom | Previous Page
+97,String Manipulation,,blocked,"java.lang.reflect.InaccessibleObjectException: Unable to make field private transient java.util.NavigableMap java.util.TreeSet.m accessible: module java.base does not ""opens java.util"" to unnamed module @d3ed0c45",
+99,Tabnine Chat,,blocked,java.lang.ClassNotFoundException: com.intellij.util.text.SemVer,
+28,Material Theme: Favorite Themes Shuffle,,displayed,,Not running | Previous Theme | Next Theme | Disable Selected Theme | Next Themes | Re-shuffle Themes
+29,Jupyter Variables,,displayed,,Open and run a Jupyter notebook file to preview Jupyter variables
+15,Flutter Inspector,11,displayed,,No running applications
+15,Flutter Deep Links,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter DevTools,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter DevTools Extensions,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter Property Editor,11,displayed,,"<html>Set the Flutter SDK path in</html> | <html>Settings > Languages & Frameworks > Flutter,</html> | <html>and then restart the IDE.</html>"
+15,Flutter Widget Preview,11,no actionable content,,

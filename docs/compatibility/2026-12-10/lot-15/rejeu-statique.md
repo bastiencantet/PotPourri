@@ -75,3 +75,16 @@ script/test-graphql-project-chooser-mac "$GRAPHQL_ZIP" "$WINDOW_INVENTORY" "$HOS
 ```
 
 La fenêtre **Material Theme: Favorite Themes Shuffle** (14.3.1, rang 28) affiche « Not running » et « Next Themes » sans diagnostic JVM dans le banc hors ligne. Le rejeu couvre son ouverture. La rotation et la disponibilité des fonctions selon la licence restent à vérifier.
+
+
+## Rejeu des fenêtres sur le build 50
+
+Le [relevé du paquet build 50](rejeu-fenetres-build50.csv) couvre les 23 fenêtres historiques avec leur premier diagnostic dans le JAR empaqueté. Huit affichent des contrôles sans diagnostic JVM observé au démarrage, une les affiche avec un diagnostic, treize sont bloquées et une reste sans contrôle exploitable. Les deux rejeux ciblés Material Theme et Jupyter ouvrent leurs écrans attendus. Les six rejeux Flutter avec le fournisseur Dart épinglé donnent cinq écrans visibles et un Widget Preview sans contrôle exploitable. Les écrans d’attente et les diagnostics d’actions indisponibles restent distincts des parcours fonctionnels. Les preuves Docker et Kubernetes de ce paquet utilisent leurs tests de scénario.
+
+```sh
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME"
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --window '28:Material Theme: Favorite Themes Shuffle' --window '29:Jupyter Variables'
+script/replay-pinned-windows-mac "$PWD" "$ARCHIVE_DIR" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" \
+  --rank 15 --provider-rank 11
+```
