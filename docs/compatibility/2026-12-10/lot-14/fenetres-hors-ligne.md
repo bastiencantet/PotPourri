@@ -61,3 +61,5 @@ script/install-kotlin-mac --sqlite-jdbc
 script/test-translation-plugin-mac "$TRANSLATION_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" \
   "$RUNTIME_WITH_JSVG_AND_SQLITE" "$OPENJ9_HOME"
 ```
+
+La sonde Rust dédiée du carnet observait qu’OpenJ9 résolvait encore `user.home` hors du profil de test. Chaque JVM du pont reçoit désormais un dossier personnel et un dossier temporaire sous son répertoire de travail jetable. Avec les deux JAR installés et le dossier privé, le parcours normal `Session::open_with_project_root` atteint `RUNNING` et rafraîchit le carnet sans accès au dossier personnel du Mac. Le contrôle automatique des arguments confirme que `HOME`, `user.home` et `java.io.tmpdir` se trouvent dans ce répertoire jetable. Les données de ces workers sont éphémères.
