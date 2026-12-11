@@ -683,6 +683,86 @@ fn standalone_action_can_read_an_explicitly_staged_provider() -> Result<()> {
 }
 
 #[test]
+#[ignore = "Runs three synthetic windows concurrently in the shared JVM"]
+fn optional_provider_versions_stay_in_their_own_windows() -> Result<()> {
+    use potpourri::bridge::windows::{Control, Session, WindowDependencies, WindowMode};
+    use std::io::Write;
+
+    let client = fixture_with_descriptor(
+        "ProviderWindow",
+        r#"<idea-plugin><id>fixture.client</id>
+            <depends optional="true">fixture.provider</depends>
+            <extensions defaultExtensionNs="com.intellij"><toolWindow id="Provider"
+                factoryClass="ProviderWindow"/></extensions></idea-plugin>"#,
+    )?;
+    let make_provider = |version: &str| -> Result<_> {
+        let mut archive = tempfile::NamedTempFile::new()?;
+        let mut zip = zip::ZipWriter::new(archive.as_file_mut());
+        let options = zip::write::FileOptions::default();
+        zip.start_file("META-INF/plugin.xml", options)?;
+        write!(
+            zip,
+            "<idea-plugin><id>fixture.provider</id><version>{version}</version></idea-plugin>"
+        )?;
+        zip.start_file("fixture-provider-data.txt", options)?;
+        zip.write_all(version.as_bytes())?;
+        zip.finish()?;
+        drop(zip);
+        Ok(archive)
+    };
+    let first_provider = make_provider("Version one")?;
+    let second_provider = make_provider("Version two")?;
+    let manifest = potpourri::contributions::inspect(client.path())?;
+    let chosen = ["plugin:fixture.provider".to_owned()];
+    let open = |project, provider: Option<&Path>| -> Result<Session> {
+        let plan = if let Some(provider) = provider {
+            WindowDependencies::resolve_with_optional(
+                &manifest,
+                vec![provider.to_owned()],
+                &chosen,
+            )?
+        } else {
+            WindowDependencies::resolve(&manifest, vec![])?
+        };
+        Session::open_with_dependencies(
+            client.path(),
+            &manifest.windows[0],
+            project,
+            WindowMode::Shared,
+            plan,
+        )
+    };
+    let first = open("First", Some(first_provider.path()))?;
+    let mut second = open("Second", Some(second_provider.path()))?;
+    let absent = open("Third", None)?;
+    assert_eq!(first.process_id(), second.process_id());
+    assert_eq!(first.process_id(), absent.process_id());
+    for (window, expected) in [
+        (&first, "Version one"),
+        (&second, "Version two"),
+        (&absent, "Provider not staged"),
+    ] {
+        let labels: Vec<_> = window
+            .controls
+            .iter()
+            .filter_map(|control| match control {
+                Control::Label(label) => Some(label.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(labels, [expected]);
+    }
+    drop(first);
+    second.snapshot()?;
+    assert!(
+        second
+            .controls
+            .contains(&Control::Label("Version two".into()))
+    );
+    Ok(())
+}
+
+#[test]
 #[ignore = "Runs an action changing only editor selections"]
 fn restores_reversed_carets_without_editing_text() -> Result<()> {
     let _worker = ACTION.lock().unwrap();
