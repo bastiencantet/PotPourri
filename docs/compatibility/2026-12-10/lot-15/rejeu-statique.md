@@ -110,3 +110,8 @@ La comparaison des JAR extraits des builds 51 et 52 trouve quatre classes de `Vi
 ## Rejeu des fenêtres sur le build 53
 
 Le [relevé du JAR empaqueté](rejeu-fenetres-build53.csv) reprend 23 fenêtres historiques. Huit affichent des contrôles sans diagnostic, deux ont un diagnostic de démarrage et treize restent bloquées. Flutter Widget Preview sans Dart épinglé signale désormais une classe `DartSdk` manquante. Avec Dart épinglé, cinq fenêtres s’affichent et Widget Preview garde un écran sans contrôle exploitable. Les trois rejeux ciblés ouvrent les écrans Material Theme et Jupyter attendus et reproduisent la fenêtre PHP vide. Le banc classe les écrans d’attente par ce qu’ils affichent, et les parcours complets restent à vérifier.
+
+
+## Rejeu statique avec le pont du build 53
+
+Le [relevé du 11 décembre](rejeu-statique-build53.csv) vérifie les versions et empreintes des mêmes 100 archives avec le lecteur PotPourri `8907234`. Les références sans classe correspondante passent de 50 320 à 50 189 depuis le build 51. `VirtualFileVisitor` et ses types associés représentent 75 de ces correspondances à partir du build 52. `ThrowableRunnable`, présent dans le JAR empaqueté du build 53, en représente 56. Le lecteur signale trois lectures partielles (Qoder CN (Formerly Lingma) - Alibaba Cloud AI Coding Assistant, Kotlin, Terraform and HCL). Il compte 58 archives avec déclarations et 18 sans entrée reconnue. Les parcours d’exécution restent suivis dans les rapports par scénario.
