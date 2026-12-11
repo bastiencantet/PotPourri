@@ -303,16 +303,22 @@ class ApiFixture(http.server.BaseHTTPRequestHandler):
                      "reason": EVENT_REASON, "message": EVENT_MESSAGE, "type": "Normal",
                      "source": {"component": "fixture-scheduler"}, "eventTime": now,
                      "firstTimestamp": now, "lastTimestamp": now, "count": 1}
+            later = None
+            if self.server.event_gate is not None:
+                later_time = self.server.fixture_event_later_time
+                later = {**event, "message": EVENT_UPDATE, "eventTime": later_time,
+                         "firstTimestamp": later_time, "lastTimestamp": later_time,
+                         "metadata": {**event["metadata"], "name": EVENT + "-later", "uid": EVENT + "-later",
+                                      "resourceVersion": "3", "creationTimestamp": later_time}}
             if parse_qs(request.query).get("watch") == ["true"]:
                 self.server.requests.add(path + "?watch=true")
-                later = None
-                if self.server.event_gate is not None:
-                    later = {**event, "message": EVENT_UPDATE,
-                             "metadata": {**event["metadata"], "name": EVENT + "-later",
-                                          "uid": EVENT + "-later", "resourceVersion": "3"}}
                 self.watch(event, later)
                 return
-            result = {**EVENT_LIST, "items": [event]}
+            items = [event]
+            if later is not None and self.server.event_list_updates and self.server.event_gate.exists():
+                items.append(later)
+                self.server.requests.add(path + ":second-event")
+            result = {**EVENT_LIST, "items": items}
         elif path == f"/api/v1/namespaces/{NAMESPACE}/pods/{POD}":
             if (self.server.scratch / "pod-deleted").exists():
                 self.reply({"kind": "Status", "status": "Failure", "code": 404}, status=404)
@@ -590,7 +596,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             controls = rows(send(worker, confirm))
         controls = await_rows(worker, controls, "fixture context replacing the placeholder", has_context)
         print("Fixture context is visible in Services", flush=True)
-    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table", "events-live-editor"):
         context = next(index for kind, index, depth, label in controls
                        if kind in (13, 14) and depth == 1 and CONTEXT in label)
         controls = rows(send(worker, context + 512))
@@ -846,7 +852,7 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             raise RuntimeError(f"Disconnecting the backup changed the primary context: {controls}")
         print("Both contexts connected with distinct namespaces and disconnecting the backup left the primary connected",
               flush=True)
-    if scenario in ("events", "events-reopen", "event-settings", "events-live-table"):
+    if scenario in ("events", "events-reopen", "event-settings", "events-live-table", "events-live-editor"):
         def events_branch(current):
             return next((index for kind, index, _, label in current if kind == 13 and label == "Event"), None)
 
@@ -952,6 +958,25 @@ def exercise(worker, initial, scratch, scenario, guest_port=None):
             )
             print("The reopened events tab displayed the newly published event", flush=True)
             close_events(controls, EVENT_UPDATE)
+        elif scenario == "events-live-editor":
+            def later_in_editor(current):
+                return any(kind in (1, 2) and EVENT_UPDATE in label for kind, _, _, label in current)
+
+            if later_in_editor(controls):
+                raise RuntimeError("The second event appeared before the publication checkpoint")
+            if guest_port is None:
+                (scratch / "stream-event-update").touch()
+            else:
+                wait_for_guest_event(guest_port)
+            try:
+                controls = await_rows(worker, controls, "the later event in the existing editor log",
+                                      later_in_editor, timeout=20)
+            except RuntimeError as failure:
+                direct_snapshot = rows(send(worker, -3))
+                failure.add_note(f"The later event was present in a direct snapshot: {later_in_editor(direct_snapshot)}")
+                raise
+            close_events(controls, EVENT_UPDATE)
+            print("The same Kubernetes editor log received the later event", flush=True)
         else:
             close_events(controls, EVENT_MESSAGE)
     if scenario in ("workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete"):
@@ -1342,7 +1367,7 @@ def run(args, directory):
     if getattr(args, "delete_guest_configmap", False) and not args.create_guest_configmap:
         raise ValueError("Deleting the disposable ConfigMap requires the full fixture lifecycle")
     if args.disposable_guest_port is not None:
-        if args.scenario not in ("pod-compare", "configmap-apply", "pod-logs", "events-reopen", "events-live-table", "pod-delete"):
+        if args.scenario not in ("pod-compare", "configmap-apply", "pod-logs", "events-reopen", "events-live-table", "events-live-editor", "pod-delete"):
             raise ValueError("This scenario requires a simulated API")
         if args.scenario == "pod-delete" and guest_proof is None:
             raise ValueError("Deleting a guest pod requires the disposable guest proof")
@@ -1364,7 +1389,7 @@ def run(args, directory):
         return
     if args.scenario == "events-reopen":
         raise ValueError("The events-reopen scenario requires the disposable guest")
-    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table"):
+    if args.scenario in ("namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "event-settings", "events-live-table", "events-live-editor"):
         with ExitStack() as servers:
             def start_server(namespaces, prefix=""):
                 api = servers.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), ApiFixture))
@@ -1373,8 +1398,11 @@ def run(args, directory):
                 api.allow_pod_delete = args.scenario == "pod-delete"
                 api.closed = threading.Event()
                 api.namespaces = namespaces
-                api.event_gate = scratch / "stream-event-update" if args.scenario == "events-live-table" else None
-                api.fixture_event_time = (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat()
+                api.event_gate = scratch / "stream-event-update" if args.scenario in ("events-live-table", "events-live-editor") else None
+                api.event_list_updates = args.scenario == "events-live-editor"
+                now = datetime.now(timezone.utc)
+                api.fixture_event_time = (now - timedelta(seconds=5)).isoformat()
+                api.fixture_event_later_time = (now - timedelta(seconds=1)).isoformat()
                 (scratch / f"{prefix}proxy-port").write_text(str(api.server_port))
                 (scratch / f"{prefix}namespaces.json").write_text(json.dumps(namespaces))
                 thread = threading.Thread(target=api.serve_forever, daemon=True)
@@ -1412,7 +1440,7 @@ def run(args, directory):
                 expected.add(f"/api/v1/namespaces/{NAMESPACE}/pods?watch=true")
             if args.scenario == "reconnect-api":
                 expected.add("/apis/authorization.k8s.io/v1/selfsubjectaccessreviews?fixture=forbidden")
-            if args.scenario == "events":
+            if args.scenario in ("events", "events-live-editor"):
                 expected.add(EVENT_ENDPOINT)
             if args.scenario == "events-live-table":
                 expected.update({EVENT_ENDPOINT + "?watch=true", EVENT_ENDPOINT + "?watch=true:second-event"})
@@ -1447,7 +1475,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
             worker_command, cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
         ) as worker:
             try:
-                signal.alarm({"proxy-timeout": 116, "events-reopen": 70, "events-live-table": 70,
+                signal.alarm({"proxy-timeout": 116, "events-reopen": 70, "events-live-table": 70, "events-live-editor": 70,
                               "reconnect-api": 70, "pod-compare": 60, "configmap-apply": 65}.get(args.scenario, 40))
                 exercise(worker, initial, scratch, args.scenario, args.disposable_guest_port)
             except Exception as failure:
@@ -1461,7 +1489,7 @@ def replay(args, directory, scratch, java, base, initial, kubectl, config, api_p
     finally:
         worker_errors = diagnostics.read_text(errors="replace")
         print(worker_errors, file=sys.stderr, end="")
-    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table") and re.search(
+    if args.scenario in ("two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table", "events-live-editor") and re.search(
             r"java\.lang\.(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|ClassNotFoundException|"
             r"IncompatibleClassChangeError|AbstractMethodError|VerifyError)", worker_errors):
         raise RuntimeError("The Kubernetes tab reported a JVM compatibility error")
@@ -1511,7 +1539,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "inventory", "host", "runtime", "java_home", "yaml"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table"), default="context")
+    parser.add_argument("--scenario", choices=("config", "context", "namespace", "two-contexts", "reconnect-api", "proxy-timeout", "pod-compare", "configmap-apply", "workloads", "pod-details", "pod-logs", "pod-yaml", "pod-delete", "events", "events-reopen", "event-settings", "events-live-table", "events-live-editor"), default="context")
     parser.add_argument("--guest-delete-proof",
                         help="Fixture-only nonce installed by verify-k3s-plugin-reader.sh --delete-pod")
     parser.add_argument("--guest-apply-proof",

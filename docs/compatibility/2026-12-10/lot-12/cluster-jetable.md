@@ -54,6 +54,17 @@ Le rejeu avec le JAR extrait du ZIP ARM64 du build 35 a réussi sur l’API simu
 
 La progression en direct est vérifiée dans la table. Le journal de l’éditeur ouvert automatiquement est vide dans le banc simulé. Après fermeture de cet onglet et clic sur **Open Logs Tab**, le journal affiche de nouveau l’événement témoin. La mise à jour continue de ce journal reste ouverte.
 
+### Rejeu du journal maintenu ouvert
+
+Sur PotPourri `05f3888`, le scénario `events-live-editor` affiche le premier événement et attend le second sans fermer le journal ni cliquer sur Refresh. Sur K3s jetable, l’API confirme la publication du second événement. Le texte de l’onglet reste inchangé pendant les 20 secondes suivantes. La VM supprime le namespace de test et s’arrête. Le simulateur reproduit le délai dépassé après avoir transmis le second événement sur la surveillance. Un instantané direct du même onglet ne contient pas non plus le second événement. Le banc conserve une commande séparée pour ce diagnostic. Le scénario `events-live-table` continue à passer avec le JAR exact du build 48.
+
+```sh
+script/test-kubernetes-plugin-mac "$KUBE_ZIP" "$WINDOW_INVENTORY" "$HOST_JAR" "$RUNTIME" "$OPENJ9_HOME" "$YAML_ZIP" \
+  --scenario events-live-editor
+```
+
+Le prototype de viewport détaché atteint le calcul de position et le défilement Swing. Le prototype laisse également expirer l’attente du second événement. La prochaine vérification doit suivre l’ouverture de la surveillance propre au journal après la première mise en page, indépendamment de la surveillance de la table Services.
+
 ## Confirmation de suppression dans le banc simulé
 
 Le scénario `pod-delete` sélectionne le pod `fixture-worker` dans le namespace simulé `fixture-space`. Le dialogue affiche les deux noms et propose **Delete** et **Cancel**. **Cancel** conserve le pod et le journal des appels ne contient aucune commande de suppression. Après **Delete**, le banc exige exactement une invocation `delete pod fixture-worker --namespace=fixture-space` sur son faux `kubectl`. Le simulateur envoie ensuite l’événement de suppression, le pod disparaît de Services et la notification affiche la réponse de la commande. Le test utilise un port loopback éphémère. Le banc n’autorise ni un autre exécutable ni une suppression dans un autre namespace.

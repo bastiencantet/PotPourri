@@ -76,7 +76,7 @@ script/test-docker-plugin-mac "$DOCKER_PLUGIN_ZIP" "$WINDOW_INVENTORY" "$HOST_JA
 
 Le mode invité `--compose-cli` utilise le binaire Linux ARM64 de Docker Compose 2.31.0, vérifié par SHA-256 avant exécution. Le client démarre le projet de test à partir de l’image déjà chargée et sans réseau de conteneur. Une modification de l’environnement suivie d’un deuxième `up` recrée le conteneur. Le test exige deux identifiants distincts et vérifie la variable du nouveau conteneur.
 
-Le plugin Docker du build 41 affiche et inspecte ce conteneur via le relais en lecture seule, qui refuse la mutation témoin. Après le rejeu, la VM exécute `stop` et vérifie l’état arrêté, exécute `down`, vérifie l’absence du conteneur et s’éteint. Le cycle est piloté par le client Compose de la VM. L’action de déploiement depuis le plugin reste ouverte. [Docker Compose 2.31.0](https://github.com/docker/compose/releases/tag/v2.31.0)
+Le plugin Docker du build 41 affiche et inspecte ce conteneur via le relais en lecture seule, qui refuse la mutation témoin. Après le rejeu, la VM exécute `stop` et vérifie l’état arrêté, exécute `down`, vérifie l’absence du conteneur et s’éteint. Le cycle est piloté par le client Compose de la VM. L’action de déploiement depuis le plugin reste ouverte. Dans un rejeu du plugin sur la socket simulée, le prototype local pour le terminal et EEL atteint ensuite `com.intellij.platform.ijent.IjentMachine`. Le banc observe zéro requête de déploiement. La gestion de la machine d’exécution reste à raccorder avant de lancer les actions Compose. [Docker Compose 2.31.0](https://github.com/docker/compose/releases/tag/v2.31.0)
 
 ## Inspection d’un Dev Container actif
 
